@@ -62,6 +62,9 @@ mod kbd {
 mod label {
     pub mod field;
 }
+mod link {
+    pub mod address;
+}
 mod progress {
     pub mod values;
 }
@@ -224,6 +227,9 @@ components! {
     }
     label, "Label", "Names a form control." => {
         field, "With a field", "Click the text to focus the field." => View::new;
+    }
+    link, "Link", "Text that opens an address or a screen." => {
+        address, "Address", "Opens in the browser of the system." => |_| View;
     }
     progress, "Progress", "Shows how much of a task is done." => {
         values, "Values", "The bar fills the width of its container." => |_| View;
