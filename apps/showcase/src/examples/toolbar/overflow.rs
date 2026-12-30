@@ -16,29 +16,32 @@ pub struct Example {
 
 impl Render for Example {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut toolbar = Toolbar::new("message", "Message")
-            .p_1()
-            .border_1()
-            .border_color(cx.theme().colors.border)
-            .rounded(cx.theme().radius);
-        for (name, icon) in ACTIONS {
-            toolbar = toolbar.item(
-                ToolbarItem::new(name, name)
-                    .icon(icon)
-                    .show_label()
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.last = Some(name);
-                        cx.notify();
-                    })),
-            );
-        }
         div()
             .flex()
             .flex_col()
             .gap_3()
             .w_full()
             .max_w(px(300.))
-            .child(toolbar)
+            .child(
+                ACTIONS.into_iter().fold(
+                    Toolbar::new("message", "Message")
+                        .p_1()
+                        .border_1()
+                        .border_color(cx.theme().colors.border)
+                        .rounded(cx.theme().radius),
+                    |toolbar, (name, icon)| {
+                        toolbar.item(
+                            ToolbarItem::new(name, name)
+                                .icon(icon)
+                                .show_label()
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.last = Some(name);
+                                    cx.notify();
+                                })),
+                        )
+                    },
+                ),
+            )
             .child(match self.last {
                 Some(name) => format!("Last action: {name}"),
                 None => "Choose an action".into(),
