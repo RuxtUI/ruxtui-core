@@ -5,6 +5,8 @@ mod page;
 mod showcase;
 #[cfg(test)]
 mod testing;
+mod theme_options;
+mod theme_panel;
 #[cfg(target_family = "wasm")]
 mod web;
 
@@ -27,7 +29,7 @@ fn init(cx: &mut App) -> Result<()> {
 /// Loads the fonts and opens the Showcase window.
 pub fn open(cx: &mut App) -> Result<()> {
     init(cx)?;
-    let bounds = Bounds::centered(None, size(px(1200.), px(820.)), cx);
+    let bounds = Bounds::centered(None, size(px(1480.), px(920.)), cx);
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),

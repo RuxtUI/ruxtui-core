@@ -1,21 +1,24 @@
 use gpui::{
-    AnyView, Context, IntoElement, ParentElement, Render, ScrollHandle, Styled, Window, div, point,
-    prelude::*, px,
+    AnyView, Context, Entity, IntoElement, ParentElement, Render, ScrollHandle, Styled, Window,
+    div, point, prelude::*, px,
 };
 use ruxtui::{
-    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, IconName, Theme, ThemeMode, app_root,
+    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, IconName, ThemeMode, Toggle, app_root,
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
 use crate::{
     examples::{COMPONENTS, SCREENS, overview::Overview},
     page::Page,
+    theme_panel::ThemePanel,
 };
 
 pub struct Showcase {
     pages: Vec<(&'static str, AnyView)>,
     selected: usize,
     scroll: ScrollHandle,
+    theme_panel: Entity<ThemePanel>,
+    customizing: bool,
 }
 
 impl Showcase {
@@ -36,6 +39,8 @@ impl Showcase {
             pages,
             selected: 0,
             scroll: ScrollHandle::new(),
+            theme_panel: cx.new(ThemePanel::new),
+            customizing: true,
         }
     }
 
@@ -70,10 +75,24 @@ impl Showcase {
             )
             .child(div().flex_1())
             .child(
+                div().debug_selector(|| "customize".into()).child(
+                    Toggle::new("customize", "Theme")
+                        .icon(IconName::Palette)
+                        .pressed(self.customizing)
+                        .on_change(cx.listener(|this, pressed: &bool, _, cx| {
+                            this.customizing = *pressed;
+                            cx.notify();
+                        })),
+                ),
+            )
+            .child(
                 div().debug_selector(|| "theme".into()).child(
                     Button::icon_only("theme", label, icon)
                         .variant(ButtonVariant::Ghost)
-                        .on_click(move |_, _, cx| Theme::for_mode(next_mode).apply(cx)),
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.theme_panel
+                                .update(cx, |panel, cx| panel.set_mode(next_mode, cx));
+                        })),
                 ),
             )
     }
@@ -141,7 +160,8 @@ impl Render for Showcase {
                         .pt(space::XL)
                         .pb(space::XXL)
                         .child(page.clone()),
-                ),
+                )
+                .children(self.customizing.then(|| self.theme_panel.clone())),
         )
     }
 }
@@ -149,6 +169,8 @@ impl Render for Showcase {
 #[cfg(test)]
 mod tests {
     use gpui::{Modifiers, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext};
+
+    use ruxtui::Theme;
 
     use super::*;
 
@@ -194,6 +216,18 @@ mod tests {
         for expected in [ThemeMode::Dark, ThemeMode::Light] {
             click(cx, "theme");
             assert_eq!(cx.update(|_, cx| cx.theme().mode), expected);
+        }
+    }
+
+    #[gpui::test]
+    fn header_hides_the_theme_panel(cx: &mut TestAppContext) {
+        let (showcase, cx) = open(cx);
+        for expected in [false, true] {
+            click(cx, "customize");
+            assert_eq!(
+                showcase.read_with(cx, |showcase, _| showcase.customizing),
+                expected
+            );
         }
     }
 }
