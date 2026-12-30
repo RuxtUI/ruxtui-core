@@ -120,6 +120,11 @@ mod radio_group {
     pub mod disabled;
     pub mod interaction;
 }
+mod rating {
+    pub mod disabled;
+    pub mod interaction;
+    pub mod read_only;
+}
 mod scroll_area {
     pub mod horizontal;
     pub mod vertical;
@@ -351,6 +356,11 @@ components! {
     radio_group, "Radio Group", "Picks one option and shows all of them." => {
         interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();
         disabled, "Disabled", "The selected option stays visible." => |_| View;
+    }
+    rating, "Rating", "A score shown as stars." => {
+        interaction, "Selection", "The pointer previews the score. Tab stops once and the arrows select." => |_| View::default();
+        read_only, "Read only", "Without a change handler it can show part of a star." => |_| View;
+        disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
     }
     scroll_area, "Scroll Area", "Scrolls content that does not fit." => {
         vertical, "Vertical", "Drag the thumb, click the track, or focus the area and use the arrows." => |_| View;
