@@ -56,6 +56,9 @@ mod field {
     pub mod form;
     pub mod validation;
 }
+mod group_box {
+    pub mod settings;
+}
 mod icon {
     pub mod sizes;
 }
@@ -236,6 +239,9 @@ components! {
     field, "Field", "A control with its label, help text and error." => {
         validation, "Validation", "The error takes the place of the help text." => View::new;
         form, "Form", "Every control works with the keyboard." => View::new;
+    }
+    group_box, "Group Box", "An outlined box with a title." => {
+        settings, "Settings", "Groups controls about the same subject." => |_| View::default();
     }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;
