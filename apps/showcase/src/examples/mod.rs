@@ -79,6 +79,10 @@ mod dialog {
     pub mod confirmation;
     pub mod form;
 }
+mod document_tabs {
+    pub mod editor;
+    pub mod overflow;
+}
 mod dropdown_button {
     pub mod actions;
     pub mod states;
@@ -367,6 +371,10 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    document_tabs, "Document Tabs", "The open documents of an editor or a browser." => {
+        editor, "Editor", "Tabs close, move and show changes that are not saved." => |_| View::default();
+        overflow, "Many documents", "The row scrolls and keeps the active tab in sight." => |_| View::default();
     }
     dropdown_button, "Dropdown Button", "A main action joined to a menu of related ones." => {
         actions, "Main action and menu", "Tab stops at both halves. Down opens the menu from the second one." => |_| View::default();
