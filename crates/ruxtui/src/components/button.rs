@@ -119,7 +119,7 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 #[derive(IntoElement)]
 pub struct Button {
     id: ElementId,
-    label: SharedString,
+    pub(super) label: SharedString,
     icon: Option<IconName>,
     trailing_icon: Option<IconName>,
     icon_only: bool,

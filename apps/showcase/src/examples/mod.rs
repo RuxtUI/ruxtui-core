@@ -94,6 +94,10 @@ mod link {
 mod pagination {
     pub mod pages;
 }
+mod popover {
+    pub mod form;
+    pub mod placement;
+}
 mod progress {
     pub mod values;
 }
@@ -298,6 +302,10 @@ components! {
     }
     pagination, "Pagination", "Moves through the pages of a list." => {
         pages, "Pages", "The buttons keep their place near the ends." => |_| View::default();
+    }
+    popover, "Popover", "Content that opens next to a button." => {
+        form, "With controls", "Focus moves in when it opens. Escape or a click outside closes it." => View::new;
+        placement, "Side and alignment", "It moves to the opposite side when there is no room." => |_| View::default();
     }
     progress, "Progress", "Shows how much of a task is done." => {
         values, "Values", "The bar fills the width of its container." => |_| View;
