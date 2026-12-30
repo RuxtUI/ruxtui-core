@@ -119,18 +119,22 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 #[derive(IntoElement)]
 pub struct Button {
     id: ElementId,
-    label: SharedString,
+    pub(super) label: SharedString,
     icon: Option<IconName>,
     trailing_icon: Option<IconName>,
-    icon_only: bool,
+    pub(super) icon_only: bool,
     children: Vec<AnyElement>,
-    variant: ButtonVariant,
-    size: ControlSize,
-    disabled: bool,
-    loading: bool,
+    pub(super) variant: ButtonVariant,
+    pub(super) size: ControlSize,
+    pub(super) disabled: bool,
+    pub(super) loading: bool,
+    /// Whether another button shows the spinner while this one is loading.
+    pub(super) hides_spinner: bool,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     pub(super) joined: Option<Joined>,
+    /// Whether the popup it opens is showing, for a button that has one.
+    pub(super) expanded: Option<bool>,
 }
 
 impl Button {
@@ -147,9 +151,11 @@ impl Button {
             size: ControlSize::default(),
             disabled: false,
             loading: false,
+            hides_spinner: false,
             on_click: None,
             style: StyleRefinement::default(),
             joined: None,
+            expanded: None,
         }
     }
 
@@ -230,7 +236,12 @@ impl RenderOnce for Button {
         let focus = focus::handle(&self.id, window, cx);
         let focus_visible = !self.disabled && focus::is_visible(&focus, window);
         let theme = cx.theme();
-        let colors = self.variant.colors(theme);
+        let mut colors = self.variant.colors(theme);
+        if self.expanded == Some(true)
+            && matches!(self.variant, ButtonVariant::Outline | ButtonVariant::Ghost)
+        {
+            colors.fill = theme.colors.muted;
+        }
         let ring = theme.colors.ring;
         let radius = match self.size {
             ControlSize::Sm => theme.radius_sm(),
@@ -246,6 +257,7 @@ impl RenderOnce for Button {
             .id(self.id)
             .role(Role::Button)
             .aria_label(self.label.clone())
+            .when_some(self.expanded, |this, expanded| this.aria_expanded(expanded))
             .flex()
             .flex_none()
             .items_center()
@@ -271,7 +283,7 @@ impl RenderOnce for Button {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
-                let this = this.track_focus(&focus);
+                let this = focus::track(this, &focus, cx);
                 if self.loading {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
@@ -304,7 +316,7 @@ impl RenderOnce for Button {
                 })
             })
             .map(|this| {
-                if self.loading {
+                if self.loading && !self.hides_spinner {
                     this.child(spinner::indicator(icon_size, colors.foreground))
                 } else {
                     this.children(self.icon.map(icon))

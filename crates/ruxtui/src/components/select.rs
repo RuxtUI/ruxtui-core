@@ -1,22 +1,25 @@
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnimationExt as _, App, Bounds, BoxShadow, CursorStyle, ElementId, Entity, FocusHandle,
-    IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    Styled, Window, anchored, black, deferred, div, point, prelude::*, px, rems,
+    App, Bounds, ElementId, Entity, FocusHandle, IntoElement, KeyDownEvent, ParentElement, Pixels,
+    RenderOnce, Role, ScrollHandle, SharedString, Styled, Window, div, prelude::*, px, rems,
 };
 
-use super::{Icon, IconName, focus, overlay};
+use super::{
+    Icon, IconName, focus,
+    overlay::{self, Align, Placement, Side},
+    picker_field::PickerField,
+};
 use crate::{
-    ActiveTheme,
-    tokens::{ControlSize, TextToken as _, space, text},
+    ActiveTheme, FocusNext, FocusPrevious,
+    tokens::{ControlSize, space},
 };
 
+/// Absolute children start inside the border of the field.
+const BORDER: Pixels = px(1.);
 const MIN_LIST_WIDTH: f32 = 144.;
 const MAX_LIST_HEIGHT: f32 = 288.;
 const MIN_LIST_HEIGHT: f32 = 64.;
-const LIST_GAP: f32 = 4.;
-const WINDOW_MARGIN: f32 = 8.;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -24,7 +27,6 @@ struct State {
     open: bool,
     /// Option the keyboard or the mouse is on.
     active: usize,
-    trigger: Bounds<Pixels>,
     scroll: ScrollHandle,
 }
 
@@ -235,76 +237,47 @@ fn option(index: usize, is_active: bool, behavior: &Behavior, cx: &App) -> impl 
         )
 }
 
-/// Tallest list that fits above or below the field, so that it never covers it.
-fn max_list_height(field: Bounds<Pixels>, window_height: Pixels) -> Pixels {
-    let room = field.top().max(window_height - field.bottom());
-    (room - px(LIST_GAP + WINDOW_MARGIN)).clamp(px(MIN_LIST_HEIGHT), px(MAX_LIST_HEIGHT))
+fn placement() -> Placement {
+    Placement::new(Side::Bottom, Align::Start)
 }
 
-fn list(behavior: &Behavior, label: SharedString, window: &Window, cx: &App) -> impl IntoElement {
-    let theme = cx.theme();
-    let state = behavior.state.read(cx);
-    let trigger = state.trigger;
-    let close = behavior.clone();
-    let shadow = |y: f32, blur: f32, spread: f32| BoxShadow {
-        color: black().opacity(0.1),
-        offset: point(px(0.), px(y)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset: false,
-    };
+/// Tallest list that fits above or below the field, so that it never covers it.
+fn max_list_height(field: Bounds<Pixels>, window_height: Pixels) -> Pixels {
+    placement()
+        .room(field, window_height)
+        .clamp(px(MIN_LIST_HEIGHT), px(MAX_LIST_HEIGHT))
+}
 
-    let popup = div()
+fn list(
+    behavior: &Behavior,
+    label: SharedString,
+    focus: &FocusHandle,
+    field: Bounds<Pixels>,
+    window: &Window,
+    cx: &App,
+) -> impl IntoElement {
+    let state = behavior.state.read(cx);
+    let close = behavior.clone();
+    let surface = overlay::surface(cx)
         .id("list")
         .role(Role::ListBox)
         .aria_label(label)
         .debug_selector(|| "ruxtui-select-list".into())
-        .occlude()
-        // Keeps focus on the field, which handles the keyboard.
+        // GPUI only announces an active option inside the element with the focus, so the list
+        // takes the focus of the field. The keys still reach the field, which is around it.
+        .track_focus(&focus.clone().tab_stop(false))
         .on_any_mouse_down(|_, window, _| window.prevent_default())
-        .on_mouse_down_out(move |event, _, cx| {
-            // The field toggles the list itself.
-            if !trigger.contains(&event.position) {
-                close.close(cx);
-            }
-        })
-        .flex()
-        .flex_col()
-        .w(trigger.size.width.max(px(MIN_LIST_WIDTH)))
-        .max_h(max_list_height(trigger, window.viewport_size().height))
+        .w(field.size.width.max(px(MIN_LIST_WIDTH)))
+        .max_h(max_list_height(field, window.viewport_size().height))
         .overflow_y_scroll()
         .track_scroll(&state.scroll)
         .p(space::XS)
-        .rounded(theme.radius)
-        .border_1()
-        .border_color(theme.colors.foreground.opacity(0.1))
-        .bg(theme.colors.popover)
-        .shadow(vec![shadow(4., 6., -1.), shadow(2., 4., -2.)])
-        .text_color(theme.colors.popover_foreground)
-        .text_token(text::BASE)
         .children(
             (0..behavior.options.len())
                 .map(|index| option(index, index == state.active, behavior, cx)),
         );
-
-    // Placed relative to the field so it follows it in the same frame.
-    let field = Bounds::new(point(px(0.), px(0.)), trigger.size);
-    div().absolute().top_0().left_0().child(
-        deferred(
-            anchored()
-                .position_mode(gpui::AnchoredPositionMode::Local)
-                .anchor(Anchor::TopLeft)
-                .attach(field, Anchor::BottomLeft)
-                .offset(point(px(0.), px(LIST_GAP)))
-                .snap_to_window_with_margin(px(WINDOW_MARGIN))
-                .child(
-                    popup.with_animation("fade", overlay::fade_in(), |this, progress| {
-                        this.opacity(progress)
-                    }),
-                ),
-        )
-        .with_priority(overlay::POPUP_LAYER),
-    )
+    // The field toggles the list itself.
+    overlay::popup(field, placement(), move |_, cx| close.close(cx), surface)
 }
 
 impl Select {
@@ -312,7 +285,6 @@ impl Select {
         let state = window.use_keyed_state((self.id.clone(), "list"), cx, |_, _| State {
             open: false,
             active: 0,
-            trigger: Bounds::default(),
             scroll: ScrollHandle::new(),
         });
         // Tab, or a click on another control, closes the list.
@@ -328,8 +300,8 @@ impl Select {
 
 impl RenderOnce for Select {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let focus = focus::handle(&self.id, window, cx);
-        let focus_visible = !self.disabled && focus::is_visible(&focus, window);
+        // The open list turns the stop off, and every copy of a handle shares it.
+        let focus = focus::handle(&self.id, window, cx).tab_stop(true);
         let state = self.state(&focus, window, cx);
         let open = state.read(cx).open;
         let behavior = Behavior {
@@ -339,94 +311,89 @@ impl RenderOnce for Select {
             on_change: self.on_change,
         };
 
-        let theme = cx.theme();
-        let colors = &theme.colors;
-        let hover = colors.input.opacity(if theme.is_dark() { 0.5 } else { 0. });
-        let radius = match self.size {
-            ControlSize::Sm => theme.radius_sm(),
-            ControlSize::Md | ControlSize::Lg => theme.radius,
-        };
-        let value = self
-            .selected
-            .and_then(|index| self.options.get(index).cloned());
-        let value_color = if value.is_some() {
-            colors.foreground
-        } else {
-            colors.muted_foreground
-        };
+        let place = open
+            .then(|| focus::handle(&(self.id.clone(), "place").into(), window, cx).tab_stop(false));
 
-        let field = div()
-            .id(self.id)
-            .role(Role::ComboBox)
-            .aria_label(self.label.clone())
-            .aria_expanded(open)
-            .when_some(value.clone(), |this, value| this.aria_value(value))
-            .aria_placeholder(self.placeholder.clone())
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap(px(6.))
-            .w_full()
-            .h(self.size.height())
-            .pl(ControlSize::PADDING)
-            .pr(space::SM)
-            .rounded(radius)
-            .border_1()
-            .border_color(if focus_visible {
-                colors.ring
-            } else {
-                colors.input
-            })
-            .bg(theme.control_fill())
-            .text_color(value_color)
-            .text_token(self.size.text())
-            .when(focus_visible, |this| {
-                this.child(focus::ring(colors.ring.opacity(0.5), radius))
-            })
-            .map(|this| {
-                if self.disabled {
-                    return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
-                }
-                let keys = behavior.clone();
-                let click = behavior.clone();
-                this.cursor_pointer()
-                    .track_focus(&focus)
-                    .hover(|style| style.bg(hover))
-                    .on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
-                    .on_click(move |event, _, cx| {
-                        // Key presses are handled on key down, which also chooses.
-                        if !matches!(event, gpui::ClickEvent::Keyboard(_)) {
-                            click.toggle(cx);
-                        }
-                    })
-            })
-            .child(
+        let field = PickerField {
+            id: &self.id,
+            label: self.label.clone(),
+            placeholder: self.placeholder,
+            value: self
+                .selected
+                .and_then(|index| self.options.get(index).cloned()),
+            icon: None,
+            size: self.size,
+            open,
+            place: place.clone(),
+            disabled: self.disabled,
+            invalid: false,
+        }
+        .draw(&focus, window, cx)
+        .when(!self.disabled, |this| {
+            let keys = behavior.clone();
+            let click = behavior.clone();
+            this.on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
+                .on_click(move |event, _, cx| {
+                    // Key presses are handled on key down, which also chooses.
+                    if !matches!(event, gpui::ClickEvent::Keyboard(_)) {
+                        click.toggle(cx);
+                    }
+                })
+        })
+        .child(Icon::new(IconName::ChevronDown).color(cx.theme().colors.muted_foreground))
+        .when_some(place, |this, place| {
+            // Tab continues from the field. Whoever moves the focus runs after this.
+            let next = place.clone();
+            let this = this
+                .on_action(move |_: &FocusNext, window, cx| {
+                    window.focus(&next, cx);
+                    cx.propagate();
+                })
+                .on_action(move |_: &FocusPrevious, window, cx| {
+                    window.focus(&place, cx);
+                    cx.propagate();
+                });
+            let bounds = overlay::trigger_bounds(&self.id, window, cx);
+            this.child(
                 div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(value.unwrap_or(self.placeholder)),
+                    .absolute()
+                    .inset(-BORDER)
+                    .child(list(&behavior, self.label, &focus, bounds, window, cx)),
             )
-            .child(Icon::new(IconName::ChevronDown).color(colors.muted_foreground));
+        });
 
-        div()
-            .relative()
-            .w_full()
-            .on_children_prepainted(move |children, _, cx| {
-                state.update(cx, |state, _| state.trigger = children[0]);
-            })
-            .child(field)
-            .when(open, |this| {
-                this.child(list(&behavior, self.label, window, cx))
-            })
+        let (wrapper, _) = overlay::trigger(&self.id, [field.into_any_element()], window, cx);
+        wrapper.w_full()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::size;
+    use gpui::{TestAppContext, point, size};
 
     use super::*;
+    use crate::components::testing::{draw, press};
+
+    #[gpui::test]
+    fn screen_readers_follow_the_active_option(cx: &mut TestAppContext) {
+        let cx = draw(cx, || {
+            div()
+                .w(px(200.))
+                .child(Select::new("role", "Role").options(["Viewer", "Editor"]))
+        });
+        press(cx, "tab down");
+        cx.simulate_accessibility_activation();
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let tree = cx
+            .update(|window, _| window.debug_a11y_tree_json())
+            .expect("accessibility is on");
+        assert!(tree.contains("\"ListBoxOption\""), "{tree}");
+        assert!(
+            !tree.contains("\"active_descendant_focus\": null"),
+            "{tree}"
+        );
+    }
 
     #[test]
     fn list_height_follows_the_larger_side() {

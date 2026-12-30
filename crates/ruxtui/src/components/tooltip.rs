@@ -1,10 +1,12 @@
 use gpui::{
-    Anchor, AnyElement, App, Bounds, ElementId, FocusHandle, IntoElement, MouseButton,
-    ParentElement, Pixels, RenderOnce, Role, SharedString, Styled, Window, anchored, deferred, div,
-    point, prelude::*, px, svg,
+    AnyElement, App, Bounds, ElementId, FocusHandle, IntoElement, MouseButton, ParentElement,
+    Pixels, RenderOnce, Role, SharedString, Styled, Window, deferred, div, prelude::*, px, svg,
 };
 
-use super::{focus, overlay};
+use super::{
+    focus,
+    overlay::{self, Align, Placement, Side},
+};
 use crate::{
     ActiveTheme,
     tokens::{TextToken as _, space, text},
@@ -15,6 +17,7 @@ const ARROW_WIDTH: f32 = 10.;
 const ARROW_HEIGHT: f32 = 5.;
 /// Room above the trigger for the arrow and three lines of text.
 const CLEARANCE: f32 = 72.;
+const WINDOW_MARGIN: f32 = 4.;
 
 const ARROW_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 5"><path d="M0 0h10L6 4.3a1.4 1.4 0 0 1-2 0z"/></svg>"#;
 const ARROW_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 5"><path d="M0 5h10L6 .7a1.4 1.4 0 0 0-2 0z"/></svg>"#;
@@ -22,7 +25,6 @@ const ARROW_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 struct State {
     /// Only tells whether focus is inside. It is never a tab stop.
     focus: FocusHandle,
-    trigger: Bounds<Pixels>,
     hovered: bool,
     dismissed: bool,
 }
@@ -63,81 +65,58 @@ impl ParentElement for Tooltip {
     }
 }
 
-fn bubble(text: SharedString, trigger: Bounds<Pixels>, cx: &App) -> impl IntoElement {
-    let theme = cx.theme();
-    let fill = theme.colors.foreground;
-    let above = trigger.top() >= px(CLEARANCE);
-    let center = trigger.size.width / 2.;
-    let (edge, anchor, arrow, arrow_top, gap) = if above {
-        (
-            px(0.),
-            Anchor::BottomCenter,
-            ARROW_DOWN,
-            -ARROW_HEIGHT,
-            -ARROW_HEIGHT,
-        )
+fn arrow(side: Side, trigger: Bounds<Pixels>, cx: &App) -> impl IntoElement {
+    let (shape, top) = if side == Side::Top {
+        (ARROW_DOWN, px(-ARROW_HEIGHT))
     } else {
-        (
-            trigger.size.height,
-            Anchor::TopCenter,
-            ARROW_UP,
-            0.,
-            ARROW_HEIGHT,
-        )
+        (ARROW_UP, trigger.size.height)
     };
-
-    div()
+    svg()
+        .data(shape)
         .absolute()
-        .top(edge)
-        .left(center)
-        .child(
-            div().absolute().top(px(arrow_top)).left_0().child(
-                svg()
-                    .data(arrow)
-                    .absolute()
-                    .left(px(-ARROW_WIDTH / 2.))
-                    .w(px(ARROW_WIDTH))
-                    .h(px(ARROW_HEIGHT))
-                    .text_color(fill),
-            ),
-        )
-        .child(
-            anchored()
-                .anchor(anchor)
-                .offset(point(px(0.), px(gap)))
-                .snap_to_window_with_margin(px(4.))
-                .child(
-                    div()
-                        .id("tooltip")
-                        .role(Role::Tooltip)
-                        .aria_label(text.clone())
-                        .debug_selector(|| "ruxtui-tooltip".into())
-                        .max_w(px(MAX_WIDTH))
-                        .px(space::MD)
-                        .py(px(6.))
-                        .rounded(theme.radius_sm())
-                        .bg(fill)
-                        .text_color(theme.colors.background)
-                        .text_token(text::XS)
-                        .child(text),
-                ),
-        )
+        .top(top)
+        .left(trigger.size.width / 2. - px(ARROW_WIDTH / 2.))
+        .w(px(ARROW_WIDTH))
+        .h(px(ARROW_HEIGHT))
+        .text_color(cx.theme().colors.foreground)
+}
+
+fn bubble(text: SharedString, side: Side, trigger: Bounds<Pixels>, cx: &App) -> impl IntoElement {
+    let theme = cx.theme();
+    let content = div()
+        .id("tooltip")
+        .role(Role::Tooltip)
+        .aria_label(text.clone())
+        .debug_selector(|| "ruxtui-tooltip".into())
+        .max_w(px(MAX_WIDTH))
+        .px(space::MD)
+        .py(px(6.))
+        .rounded(theme.radius_sm())
+        .bg(theme.colors.foreground)
+        .text_color(theme.colors.background)
+        .text_token(text::XS)
+        .child(text);
+    let placement = Placement {
+        gap: px(ARROW_HEIGHT),
+        margin: px(WINDOW_MARGIN),
+        ..Placement::new(side, Align::Center)
+    };
+    overlay::attach(trigger, placement, overlay::TOOLTIP_LAYER, content)
 }
 
 impl RenderOnce for Tooltip {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state(self.id.clone(), cx, |_, cx| State {
             focus: cx.focus_handle(),
-            trigger: Bounds::default(),
             hovered: false,
             dismissed: false,
         });
         let focus = state.read(cx).focus.clone();
         let focused = focus::is_visible_within(&focus, window, cx);
-        let (visible, trigger) = state.update(cx, |state, _| {
+        let visible = state.update(cx, |state, _| {
             let wanted = state.hovered || focused;
             state.dismissed &= wanted;
-            (wanted && !state.dismissed, state.trigger)
+            wanted && !state.dismissed
         });
 
         let dismiss = {
@@ -149,14 +128,13 @@ impl RenderOnce for Tooltip {
                 });
             }
         };
-        let hover = state.clone();
-        div()
+        let (wrapper, trigger) = overlay::trigger(&self.id, self.children, window, cx);
+        wrapper
             .id(self.id)
             .debug_selector(|| "ruxtui-tooltip-trigger".into())
-            .relative()
             .track_focus(&focus)
             .on_hover(move |hovered, _, cx| {
-                hover.update(cx, |state, cx| {
+                state.update(cx, |state, cx| {
                     state.hovered = *hovered;
                     cx.notify();
                 });
@@ -177,19 +155,19 @@ impl RenderOnce for Tooltip {
                     }
                 })
             })
-            .child(
-                div()
-                    .on_children_prepainted(move |children, _, cx| {
-                        if let Some(bounds) = children.into_iter().reduce(|a, b| a.union(&b)) {
-                            state.update(cx, |state, _| state.trigger = bounds);
-                        }
-                    })
-                    .children(self.children),
-            )
             .when(visible, |this| {
-                this.child(
-                    deferred(bubble(self.text, trigger, cx)).with_priority(overlay::TOOLTIP_LAYER),
-                )
+                let side = if trigger.top() >= px(CLEARANCE) {
+                    Side::Top
+                } else {
+                    Side::Bottom
+                };
+                let arrow = div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .child(arrow(side, trigger, cx));
+                this.child(deferred(arrow).with_priority(overlay::TOOLTIP_LAYER))
+                    .child(bubble(self.text, side, trigger, cx))
             })
     }
 }

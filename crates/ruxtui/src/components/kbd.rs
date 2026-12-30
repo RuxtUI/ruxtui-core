@@ -71,6 +71,12 @@ fn names(binding: &SharedString, os: OperatingSystem) -> Vec<SharedString> {
         .collect()
 }
 
+/// The shortcut in one piece of text, as the menus of the system write it.
+pub(super) fn text(binding: &SharedString, os: OperatingSystem) -> SharedString {
+    let separator = if os == OperatingSystem::Mac { "" } else { "+" };
+    names(binding, os).join(separator).into()
+}
+
 fn key_name(key: &str) -> SharedString {
     let name = match key {
         "up" => "↑",
@@ -141,6 +147,17 @@ mod tests {
         }
         assert_eq!(shown("pagedown", OperatingSystem::Mac), "Page Down");
         assert_eq!(shown("not-a-key", OperatingSystem::Windows), "not-a-key");
+    }
+
+    #[test]
+    fn writes_a_shortcut_like_the_menus_of_the_system() {
+        let shown = |binding: &'static str, os| text(&binding.into(), os);
+        assert_eq!(shown("secondary-shift-s", OperatingSystem::Mac), "⇧⌘S");
+        assert_eq!(
+            shown("secondary-shift-s", OperatingSystem::Windows),
+            "Ctrl+Shift+S"
+        );
+        assert_eq!(shown("f2", OperatingSystem::Linux), "F2");
     }
 
     #[gpui::test]

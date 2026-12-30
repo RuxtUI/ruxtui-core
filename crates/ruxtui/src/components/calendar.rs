@@ -20,6 +20,7 @@ const DAYS_IN_WEEK: usize = 7;
 type ChangeHandler = Box<dyn Fn(&Date, &mut Window, &mut App)>;
 type RangeHandler = Box<dyn Fn(&DateRange, &mut Window, &mut App)>;
 type DayFilter = Box<dyn Fn(&Date) -> bool>;
+type CompleteHandler = Box<dyn Fn(&mut Window, &mut App)>;
 
 /// Words a [`Calendar`] shows and announces. The default is English.
 ///
@@ -163,7 +164,7 @@ impl CalendarNames {
 pub struct Calendar {
     id: ElementId,
     label: SharedString,
-    selection: Selection,
+    pub(super) selection: Selection,
     today: Option<Date>,
     earliest: Option<Date>,
     latest: Option<Date>,
@@ -173,10 +174,11 @@ pub struct Calendar {
     disabled: bool,
     on_change: Option<ChangeHandler>,
     on_range_change: Option<RangeHandler>,
+    on_complete: Option<CompleteHandler>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Selection {
+pub(super) enum Selection {
     Day(Option<Date>),
     Range(Option<DateRange>),
 }
@@ -210,6 +212,7 @@ impl Calendar {
             disabled: false,
             on_change: None,
             on_range_change: None,
+            on_complete: None,
         }
     }
 
@@ -282,6 +285,18 @@ impl Calendar {
         self.on_range_change = Some(Box::new(handler));
         self
     }
+
+    /// Prepares the calendar for a popup that closes in `on_complete`. It runs after a
+    /// pick that leaves nothing else to pick, even if the day was already selected. The
+    /// days take the focus when they appear, and every month has six weeks, so that the
+    /// popup keeps its size.
+    pub(super) fn in_popup(
+        mut self,
+        on_complete: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_complete = Some(Box::new(on_complete));
+        self
+    }
 }
 
 struct State {
@@ -303,6 +318,7 @@ struct Behavior {
     disabled: bool,
     on_change: Option<ChangeHandler>,
     on_range_change: Option<RangeHandler>,
+    on_complete: Option<CompleteHandler>,
 }
 
 impl Behavior {
@@ -349,19 +365,25 @@ impl Behavior {
             return;
         }
         self.move_to(date, cx);
-        match self.selection {
+        let is_complete = match self.selection {
             Selection::Day(selected) => {
                 if let Some(on_change) = &self.on_change
                     && selected != Some(date)
                 {
                     on_change(&date, window, cx);
                 }
+                true
             }
             Selection::Range(range) => {
+                let range = DateRange::pick(range, date);
                 if let Some(on_range_change) = &self.on_range_change {
-                    on_range_change(&DateRange::pick(range, date), window, cx);
+                    on_range_change(&range, window, cx);
                 }
+                range.end.is_some()
             }
+        };
+        if is_complete && let Some(on_complete) = &self.on_complete {
+            on_complete(window, cx);
         }
     }
 
@@ -459,7 +481,7 @@ impl Month {
         let last = self.active.last_of_month().start_of_week(first_weekday);
         let mut starts: Vec<_> = (0..6)
             .map(|week| first.add_days(week * DAYS_IN_WEEK as i32))
-            .take_while(|start| *start <= last)
+            .take_while(|start| self.behavior.on_complete.is_some() || *start <= last)
             .collect();
         // Adding days repeats the last date that exists.
         starts.dedup();
@@ -601,9 +623,19 @@ impl RenderOnce for Calendar {
         let focus = focus::handle(&self.id, window, cx);
         let today = self.today.unwrap_or_else(Date::today);
         let selection = self.selection;
-        let state = window.use_keyed_state((self.id.clone(), "month"), cx, |_, _| State {
-            active: selection.ends().map_or(today, |(start, _)| start),
-            selection,
+        let state = window.use_keyed_state((self.id.clone(), "month"), cx, |window, cx| {
+            if self.on_complete.is_some() {
+                let focus = focus.clone();
+                // After the popup, which gives the focus to its first control.
+                window.defer(cx, move |window, cx| {
+                    window.focus(&focus, cx);
+                    focus::reveal(window, cx);
+                });
+            }
+            State {
+                active: selection.ends().map_or(today, |(start, _)| start),
+                selection,
+            }
         });
         let behavior = Rc::new(Behavior {
             state: state.clone(),
@@ -616,6 +648,7 @@ impl RenderOnce for Calendar {
             disabled: self.disabled,
             on_change: self.on_change,
             on_range_change: self.on_range_change,
+            on_complete: self.on_complete,
         });
         let active = state.update(cx, |state, _| {
             if state.selection != selection {
@@ -671,7 +704,7 @@ impl RenderOnce for Calendar {
             .flex_col()
             .gap(space::SM)
             .when(!self.disabled, |this| {
-                this.track_focus(&focus)
+                focus::track(this, &focus, cx)
                     .on_key_down(move |event, window, cx| behavior.on_key_down(event, window, cx))
             })
             .child(month.weekdays(cx))

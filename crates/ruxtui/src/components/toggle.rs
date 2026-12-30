@@ -171,8 +171,8 @@ impl RenderOnce for Toggle {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
                 let next = !self.pressed;
-                this.cursor_pointer()
-                    .track_focus(&focus)
+                focus::track(this, &focus, cx)
+                    .cursor_pointer()
                     .hover(|style| style.bg(muted))
                     .when_some(self.on_change, |this, handler| {
                         this.on_click(move |_, window, cx| handler(&next, window, cx))

@@ -1,4 +1,9 @@
-use gpui::{App, Div, ElementId, FocusHandle, Hsla, KeyDownEvent, Pixels, Styled, Window, div, px};
+use gpui::{
+    App, Div, ElementId, FocusHandle, Global, Hsla, KeyDownEvent, ParentElement, Pixels, Stateful,
+    Styled, WeakFocusHandle, Window, canvas, div, prelude::*, px,
+};
+
+use super::presence;
 
 const RING_WIDTH: f32 = 3.;
 const CONTROL_BORDER: f32 = 1.;
@@ -13,6 +18,44 @@ pub(crate) fn handle(id: &ElementId, window: &mut Window, cx: &mut App) -> Focus
         .clone()
 }
 
+/// Control that the keyboard has just reached and that no frame has shown yet.
+struct Reached(WeakFocusHandle);
+
+impl Global for Reached {}
+
+/// Asks the scroll areas around the focused control to show it. Call it after moving
+/// focus with the keyboard. It only works for controls that use [`track`].
+pub(crate) fn reveal(window: &mut Window, cx: &mut App) {
+    if let Some(focused) = window.focused(cx) {
+        cx.set_global(Reached(focused.downgrade()));
+        // Focus may not have moved, when there is a single control.
+        window.refresh();
+    }
+}
+
+/// Gives focus to a control, like `track_focus`, and lets [`reveal`] find it.
+pub(crate) fn track(control: Stateful<Div>, handle: &FocusHandle, cx: &App) -> Stateful<Div> {
+    let reached = cx
+        .try_global::<Reached>()
+        .is_some_and(|reached| reached.0 == *handle);
+    control.track_focus(handle).when(reached, |this| {
+        this.child(
+            canvas(
+                |bounds, window, cx| {
+                    if cx.has_global::<Reached>() {
+                        cx.remove_global::<Reached>();
+                    }
+                    window.request_autoscroll(bounds);
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            // The ring has to be visible too.
+            .inset(px(-RING_WIDTH - CONTROL_BORDER)),
+        )
+    })
+}
+
 pub(crate) fn is_visible(handle: &FocusHandle, window: &Window) -> bool {
     handle.is_focused(window) && window.last_input_was_keyboard()
 }
@@ -20,6 +63,51 @@ pub(crate) fn is_visible(handle: &FocusHandle, window: &Window) -> bool {
 /// Whether something inside `handle` has visible focus.
 pub(crate) fn is_visible_within(handle: &FocusHandle, window: &Window, cx: &App) -> bool {
     handle.contains_focused(window, cx) && window.last_input_was_keyboard()
+}
+
+struct Follow {
+    content: FocusHandle,
+    open: bool,
+    restore: Option<FocusHandle>,
+}
+
+/// Handle for content that opens on demand. Focus moves to its first control when it
+/// opens. On close it goes back to where it was, unless the user has already moved it
+/// somewhere else.
+pub(crate) fn follow_open(
+    id: &ElementId,
+    open: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> FocusHandle {
+    let state = window.use_keyed_state((id.clone(), "content"), cx, |_, cx| Follow {
+        content: cx.focus_handle(),
+        open: false,
+        restore: None,
+    });
+    let focused = window.focused(cx);
+    let content = state.read(cx).content.clone();
+    let focus_inside = focused.is_none() || content.contains_focused(window, cx);
+    state.update(cx, |state, cx| {
+        if open == state.open {
+            return;
+        }
+        state.open = open;
+        if open {
+            state.restore = focused;
+            let content = state.content.clone();
+            // The content can only take focus once it is in the tree.
+            window.defer(cx, move |window, cx| {
+                window.focus(&content, cx);
+                step_within(&content, Window::focus_next, window, cx);
+            });
+        } else if let Some(restore) = state.restore.take()
+            && focus_inside
+        {
+            window.defer(cx, move |window, cx| window.focus(&restore, cx));
+        }
+    });
+    content
 }
 
 /// Moves focus with `step`, skipping every control outside `container`.
@@ -31,8 +119,9 @@ pub(crate) fn step_within(
 ) {
     let mut first_outside = None;
     loop {
-        step(window, cx);
+        presence::step_focus(step, window, cx);
         if container.contains_focused(window, cx) {
+            reveal(window, cx);
             return;
         }
         let outside = window.focused(cx);
@@ -89,6 +178,7 @@ pub(crate) fn rove(
         _ => return None,
     };
     window.focus(&handles[next], cx);
+    reveal(window, cx);
     cx.stop_propagation();
     Some(next)
 }

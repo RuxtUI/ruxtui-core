@@ -12,6 +12,10 @@ mod alert {
     pub mod action;
     pub mod variants;
 }
+mod alert_dialog {
+    pub mod confirmation;
+    pub mod destructive;
+}
 mod avatar {
     pub mod sizes;
 }
@@ -49,8 +53,24 @@ mod checkbox {
 mod collapsible {
     pub mod interaction;
 }
+mod combobox {
+    pub mod multiple;
+    pub mod single;
+}
+mod command {
+    pub mod dialog;
+    pub mod inline;
+}
+mod context_menu {
+    pub mod area;
+    pub mod files;
+}
 mod copy_button {
     pub mod command;
+}
+mod date_picker {
+    pub mod interaction;
+    pub mod range;
 }
 mod description_list {
     pub mod order;
@@ -58,6 +78,14 @@ mod description_list {
 mod dialog {
     pub mod confirmation;
     pub mod form;
+}
+mod dropdown_button {
+    pub mod actions;
+    pub mod states;
+}
+mod dropdown_menu {
+    pub mod actions;
+    pub mod checkable;
 }
 mod empty_state {
     pub mod action;
@@ -69,6 +97,10 @@ mod field {
 mod group_box {
     pub mod settings;
 }
+mod hover_card {
+    pub mod placement;
+    pub mod profile;
+}
 mod icon {
     pub mod sizes;
 }
@@ -77,6 +109,10 @@ mod input {
     pub mod editing;
     pub mod sizes;
     pub mod validation;
+}
+mod input_group {
+    pub mod addons;
+    pub mod button;
 }
 mod item {
     pub mod actions;
@@ -91,8 +127,19 @@ mod label {
 mod link {
     pub mod address;
 }
+mod live_region {
+    pub mod results;
+}
+mod number_input {
+    pub mod interaction;
+    pub mod states;
+}
 mod pagination {
     pub mod pages;
+}
+mod popover {
+    pub mod form;
+    pub mod placement;
 }
 mod progress {
     pub mod values;
@@ -100,6 +147,19 @@ mod progress {
 mod radio_group {
     pub mod disabled;
     pub mod interaction;
+}
+mod rating {
+    pub mod disabled;
+    pub mod interaction;
+    pub mod read_only;
+}
+mod resizable {
+    pub mod nested;
+    pub mod sidebar;
+}
+mod scroll_area {
+    pub mod horizontal;
+    pub mod vertical;
 }
 mod select {
     pub mod basic;
@@ -109,6 +169,10 @@ mod select {
 mod separator {
     pub mod horizontal;
     pub mod vertical;
+}
+mod sheet {
+    pub mod form;
+    pub mod sides;
 }
 mod skeleton {
     pub mod card;
@@ -120,6 +184,10 @@ mod slider {
 mod spinner {
     pub mod sizes;
 }
+mod stepper {
+    pub mod checkout;
+    pub mod vertical;
+}
 mod switch {
     pub mod disabled;
     pub mod interaction;
@@ -129,6 +197,14 @@ mod table {
 }
 mod tabs {
     pub mod panels;
+}
+mod textarea {
+    pub mod message;
+    pub mod states;
+}
+mod toast {
+    pub mod action;
+    pub mod variants;
 }
 mod toggle {
     pub mod interaction;
@@ -213,6 +289,10 @@ components! {
         variants, "Variants", "The destructive one is for problems that block the user." => |_| View;
         action, "With an action", "Offer the next step when there is one." => |_| View;
     }
+    alert_dialog, "Alert Dialog", "A question the user must answer before going on." => {
+        destructive, "Destructive", "Focus starts on the button that changes nothing." => |_| View::default();
+        confirmation, "Confirmation", "For an action that is not destructive, the main button is primary." => |_| View::default();
+    }
     avatar, "Avatar", "A picture of a person, or their initials." => {
         sizes, "Sizes", "The initials come from the first and the last word of the name." => |_| View;
     }
@@ -250,8 +330,24 @@ components! {
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
     }
+    combobox, "Combobox", "Picks one option or several from a list with a search." => {
+        single, "One option", "Type to search. The button on the right clears the choice." => |_| View::default();
+        multiple, "Several options", "The list stays open, and picking an option again removes it." => |_| View::default();
+    }
+    command, "Command", "Search field over a list of actions." => {
+        dialog, "Dialog", "Press Ctrl+K, or Command+K on a Mac. Escape closes it." => View::new;
+        inline, "Inline", "The arrows move while you type, and Enter runs the item." => |_| View::default();
+    }
+    context_menu, "Context Menu", "Menu of actions that opens with a right click." => {
+        files, "Files", "Right-click a file, or reach it with Tab and press Shift+F10." => |_| View::default();
+        area, "Area", "The menu opens at the pointer, and another right click moves it." => |_| View::default();
+    }
     copy_button, "Copy Button", "Copies a text and confirms it." => {
         command, "Command", "The check mark goes away after two seconds." => |_| View;
+    }
+    date_picker, "Date Picker", "Picks a date or a range in a calendar that opens below the field." => {
+        interaction, "One day", "Picking a day closes the calendar. The text of the date is up to you." => |_| View::default();
+        range, "Range", "The calendar stays open until the second pick." => |_| View::default();
     }
     description_list, "Description List", "Names and values." => {
         order, "Details", "Long values wrap." => |_| View;
@@ -259,6 +355,14 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    dropdown_button, "Dropdown Button", "A main action joined to a menu of related ones." => {
+        actions, "Main action and menu", "Tab stops at both halves. Down opens the menu from the second one." => |_| View::default();
+        states, "Variants, sizes and states", "The second half follows the main button." => |_| View;
+    }
+    dropdown_menu, "Dropdown Menu", "Menu of actions that opens from a button." => {
+        actions, "Actions and submenu", "Move with the arrows or type the first letters. Right opens a submenu." => |_| View::default();
+        checkable, "Checkboxes and radio items", "Space changes a value and leaves the menu open." => |_| View::default();
     }
     empty_state, "Empty State", "What a page shows when it has no content yet." => {
         action, "With actions", "Say why it is empty and what to do next." => |_| View;
@@ -270,6 +374,10 @@ components! {
     group_box, "Group Box", "An outlined box with a title." => {
         settings, "Settings", "Groups controls about the same subject." => |_| View::default();
     }
+    hover_card, "Hover Card", "Previews what a link leads to." => {
+        profile, "Profile", "Rest the pointer on the name, or reach it with Tab. Escape closes the card." => |_| View;
+        placement, "Side and alignment", "It moves to the opposite side when there is no room." => |_| View;
+    }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;
     }
@@ -278,6 +386,10 @@ components! {
         validation, "Validation", "The application decides what is valid. The field shows it." => View::new;
         sizes, "Sizes", "The same scale as the button." => View::new;
         disabled, "Disabled", "Takes neither focus nor edits." => View::new;
+    }
+    input_group, "Input Group", "A text field with icons, text or buttons inside its outline." => {
+        addons, "Icons, text and keys", "A click on them focuses the field." => View::new;
+        button, "Button", "Copies the text of the field." => View::new;
     }
     item, "Item", "A row with a title, a description and actions." => {
         variants, "Variants", "Default, outline and muted." => |_| View;
@@ -292,8 +404,19 @@ components! {
     link, "Link", "Text that opens an address or a screen." => {
         address, "Address", "Opens in the browser of the system." => |_| View;
     }
+    live_region, "Live Region", "Text that screen readers announce when it changes." => {
+        results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;
+    }
+    number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
+        interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;
+        states, "Decimals and disabled", "A button is disabled at its limit." => View::new;
+    }
     pagination, "Pagination", "Moves through the pages of a list." => {
         pages, "Pages", "The buttons keep their place near the ends." => |_| View::default();
+    }
+    popover, "Popover", "Content that opens next to a button." => {
+        form, "With controls", "Focus moves in when it opens. Escape or a click outside closes it." => View::new;
+        placement, "Side and alignment", "It moves to the opposite side when there is no room." => |_| View::default();
     }
     progress, "Progress", "Shows how much of a task is done." => {
         values, "Values", "The bar fills the width of its container." => |_| View;
@@ -301,6 +424,19 @@ components! {
     radio_group, "Radio Group", "Picks one option and shows all of them." => {
         interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();
         disabled, "Disabled", "The selected option stays visible." => |_| View;
+    }
+    rating, "Rating", "A score shown as stars." => {
+        interaction, "Selection", "The pointer previews the score. Tab stops once and the arrows select." => |_| View::default();
+        read_only, "Read only", "Without a change handler it can show part of a star." => |_| View;
+        disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    resizable, "Resizable", "Panels with handles that change their sizes." => {
+        sidebar, "Sidebar", "Drag the line, or focus it and use the arrows. Enter collapses the files." => |_| View::default();
+        nested, "Nested", "A group can be the content of a panel." => |_| View::default();
+    }
+    scroll_area, "Scroll Area", "Scrolls content that does not fit." => {
+        vertical, "Vertical", "Drag the thumb, click the track, or focus the area and use the arrows." => |_| View;
+        horizontal, "Horizontal", "The content is as wide as it needs to be." => |_| View;
     }
     select, "Select", "Picks one option from a list." => {
         basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();
@@ -310,6 +446,10 @@ components! {
     separator, "Separator", "Divides groups of content." => {
         horizontal, "Horizontal", "Fills the width of its container." => |_| View;
         vertical, "Vertical", "Fills the height of its row." => |_| View;
+    }
+    sheet, "Sheet", "A panel that slides in from an edge of the window." => {
+        form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
+        sides, "Sides and long content", "Content that does not fit scrolls between the title and the footer." => |_| View::default();
     }
     skeleton, "Skeleton", "Holds the place of content that is still loading." => {
         card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
@@ -321,6 +461,10 @@ components! {
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;
     }
+    stepper, "Stepper", "Shows the steps of a process and how far the user is." => {
+        checkout, "Checkout", "Choose a step to go back. The steps ahead open one at a time." => |_| View::default();
+        vertical, "Vertical", "Without a change handler it only shows progress. A cross marks the step with an error." => |_| View;
+    }
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
@@ -330,6 +474,14 @@ components! {
     }
     tabs, "Tabs", "Panels that share the same place." => {
         panels, "Panels", "The arrows move through the tabs and open them." => |_| View::default();
+    }
+    textarea, "Textarea", "Several lines of editable text." => {
+        message, "Message", "It grows up to six rows and then scrolls. Ctrl+Enter or Cmd+Enter submits." => View::new;
+        states, "Invalid and disabled", "The application decides what is valid. A disabled field takes neither focus nor edits." => View::new;
+    }
+    toast, "Toast", "A short notice that leaves by itself." => {
+        variants, "Variants", "The icon tells them apart. The destructive one interrupts a screen reader." => |_| View;
+        action, "With an action", "The notice waits while the pointer is over it. Click the button inside it to undo." => |_| View::default();
     }
     toggle, "Toggle", "A button that stays pressed." => {
         interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();

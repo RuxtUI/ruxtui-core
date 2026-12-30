@@ -144,7 +144,7 @@ impl RenderOnce for Item {
                 this.child(focus::ring(colors.ring.opacity(0.5), theme.radius))
             })
             .when_some(self.on_click, |this, handler| {
-                this.track_focus(&focus)
+                focus::track(this, &focus, cx)
                     .cursor_pointer()
                     .hover(move |style| style.bg(muted))
                     .on_click(handler)

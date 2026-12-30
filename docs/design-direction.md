@@ -51,7 +51,7 @@ These are settled conventions, so RuxtUI follows them:
 
 - `destructive` in the light theme is `#D4000A`, not `#E7000B`. The original has a contrast of about 4.0:1 on its own tint, under the 4.5:1 of WCAG AA.
 - `Checkbox` and `Switch` include their label, so the whole row is clickable by default.
-- The dialog backdrop is 40% black. The original is 10% plus a blur, which GPUI does not offer.
+- The backdrop of a dialog or sheet is 40% black. The original is 10% plus a blur, which GPUI does not offer.
 - A tooltip hides when the pointer leaves the control. The pointer cannot move onto the hint.
 - Distribution is a normal crate for now. A copy-the-source CLI is a later decision.
 
@@ -60,7 +60,8 @@ These are settled conventions, so RuxtUI follows them:
 - Shadows are painted behind translucent fills, so focus rings are drawn as an outer border.
 - There is no letter spacing, so large headings look slightly looser than on the web.
 - Hover styles change at once: there are no built-in color transitions.
-- Dialogs and lists fade in, but close at once: GPUI does not animate elements that leave the tree.
+- GPUI does not animate elements that leave the tree. Dialogs stay in it until they fade out. Lists and tooltips close at once.
+- An element cannot be scaled, so dialogs move by 8px where shadcn/ui zooms from 95%.
 
 ## Website plan
 

@@ -30,7 +30,7 @@ pub mod tokens;
 
 use std::borrow::Cow;
 
-use gpui::{App, Div, KeyBinding, Result, Styled as _, Window, actions, div};
+use gpui::{App, Div, KeyBinding, ParentElement as _, Result, Styled as _, Window, actions, div};
 
 pub use components::*;
 pub use theme::{ActiveTheme, Theme, ThemeColors, ThemeMode};
@@ -63,7 +63,7 @@ pub fn init(cx: &mut App) -> Result<()> {
 }
 
 /// Root element of a window: fills the space and applies the theme's background,
-/// text color and typography, which components inherit.
+/// text color and typography, which components inherit. It also shows each [`Toast`].
 pub fn app_root(cx: &App) -> Div {
     let theme = cx.theme();
     div()
@@ -72,6 +72,7 @@ pub fn app_root(cx: &App) -> Div {
         .text_color(theme.colors.foreground)
         .font_family(theme.font_family.clone())
         .text_token(text::BASE)
+        .child(components::ToastHost)
 }
 
 /// GPUI tracks focus order but leaves Tab to the application. These actions are
@@ -90,7 +91,10 @@ fn move_focus(cx: &mut App, step: fn(&mut Window, &mut App)) {
     cx.defer(move |cx| {
         if let Some(window) = cx.active_window() {
             // Only fails if the window has just been closed.
-            let _ = window.update(cx, |_, window, cx| step(window, cx));
+            let _ = window.update(cx, |_, window, cx| {
+                components::step_focus(step, window, cx);
+                components::reveal_focus(window, cx);
+            });
         }
     });
 }

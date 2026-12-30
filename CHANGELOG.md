@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org). While the version starts with 0, a new minor version can break the API.
 
-## Unreleased
+## 0.2.0 - 2026-12-30
 
 ### Added
 
@@ -34,10 +34,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Item, a row with a title, a description and actions.
 - CopyButton, which copies a text and confirms it.
 - Calendar, which picks a date or a range of dates, with `Date`, a day without time or time zone.
+- ScrollArea, a container with thin scrollbars, for one direction or both.
+- Moving focus with the keyboard scrolls a ScrollArea just enough to show the control.
+- Popover, content that opens next to a button, with `Side` and `Align` to place it.
+- AlertDialog, a question that only its two buttons or Escape can close.
+- Undo and redo in Input.
+- Textarea, a text field with several lines that grows with its text.
+- NumberInput, which takes a number by typing, with the arrows or with its buttons.
+- InputGroup, which puts icons, text, keys and buttons inside the outline of an Input.
+- LiveRegion, text that screen readers announce when it changes.
+- Toast, a short notice that leaves by itself. `app_root` shows it in the corner of the window.
+- Rating, a score shown as stars that the user can pick or only read.
+- DatePicker, a field that opens a Calendar to pick a date or a range of dates.
+- Sheet, a panel that slides in from an edge of the window.
+- Stepper, the steps of a process, in a row or a column.
+- HoverCard, a preview that opens when the pointer rests on a link or the link gets keyboard focus.
+- DropdownMenu, a menu of actions that opens from a button, with `MenuList` and `MenuEntry` for its items: icons, shortcuts, checkboxes, radio items, groups and submenus.
+- DropdownButton, a main action joined to a second button that opens a menu of related actions.
+- ContextMenu, a menu of actions that opens with a right click on any content, or with Shift+F10 or the Menu key from a control in it.
+- Resizable, panels side by side or stacked whose sizes change by dragging or with the keyboard.
+- Combobox, a select with a search, for one option or several.
+- CommandPalette, a search field over a list of actions, with `CommandItem` for each one, and CommandDialog, which opens it over the page.
 
 ### Changed
 
 - `IconName` is a struct with one constant per icon, no longer an enum. `IconName::GitBranch` is written the same way, but a `match` on it now needs a `_` arm.
+- Dialog fades out when it closes. `App::set_reduce_motion` turns the animation off.
+
+### Fixed
+
+- Screen readers announce the description of a Dialog.
+- Screen readers announce the highlighted option of an open Select.
 
 ## 0.1.0 - 2026-12-29
 
