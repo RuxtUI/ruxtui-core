@@ -195,6 +195,9 @@ mod slider {
 mod spinner {
     pub mod sizes;
 }
+mod status_bar {
+    pub mod editor;
+}
 mod stepper {
     pub mod checkout;
     pub mod vertical;
@@ -493,6 +496,9 @@ components! {
     }
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;
+    }
+    status_bar, "Status Bar", "A thin bar at the bottom of a window with the state of the application." => {
+        editor, "Code editor", "The indentation is a button. The other items are plain text." => |_| View::default();
     }
     stepper, "Stepper", "Shows the steps of a process and how far the user is." => {
         checkout, "Checkout", "Choose a step to go back. The steps ahead open one at a time." => |_| View::default();
