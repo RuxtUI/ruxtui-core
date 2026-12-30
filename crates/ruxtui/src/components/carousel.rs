@@ -130,7 +130,7 @@ impl RenderOnce for Carousel {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let last = self.slides.len().saturating_sub(self.visible);
         let current = self.current.min(last);
-        let position = presence::glide(DURATION, &self.id, current as f32, window, cx);
+        let position = presence::glide(DURATION, &self.id, current as f32, false, window, cx);
         // The number of slides may have changed while it moved.
         let position = position.min(last as f32);
 

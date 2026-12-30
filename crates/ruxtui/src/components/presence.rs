@@ -106,11 +106,12 @@ struct Glide {
 }
 
 /// Follows a number and returns where it is on the way to `target`. It does not animate
-/// the first time.
+/// the first time, nor with `jump`.
 pub(crate) fn glide(
     duration: Duration,
     id: &ElementId,
     target: f32,
+    jump: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> f32 {
@@ -128,7 +129,10 @@ pub(crate) fn glide(
             let eased = gpui::ease_out_quint()(progress);
             state.from + (state.target - state.from) * eased
         };
-        if state.target != target {
+        if jump {
+            state.from = target;
+            state.target = target;
+        } else if state.target != target {
             // Starts from where it is, so changing direction halfway does not jump.
             state.from = value(state);
             state.target = target;

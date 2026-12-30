@@ -103,6 +103,9 @@ mod document_tabs {
     pub mod editor;
     pub mod overflow;
 }
+mod drawer {
+    pub mod goal;
+}
 mod dropdown_button {
     pub mod actions;
     pub mod states;
@@ -501,6 +504,9 @@ components! {
     document_tabs, "Document Tabs", "The open documents of an editor or a browser." => {
         editor, "Editor", "Tabs close, move and show changes that are not saved." => |_| View::default();
         overflow, "Many documents", "The row scrolls and keeps the active tab in sight." => |_| View::default();
+    }
+    drawer, "Drawer", "A panel that comes from the bottom and that you can drag down to close." => {
+        goal, "Set a goal", "Drag it by the bar or by the title. Escape closes it too." => |_| View::default();
     }
     dropdown_button, "Dropdown Button", "A main action joined to a menu of related ones." => {
         actions, "Main action and menu", "Tab stops at both halves. Down opens the menu from the second one." => |_| View::default();
