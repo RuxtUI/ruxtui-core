@@ -23,6 +23,7 @@ struct Form {
     clicks: usize,
     checked: bool,
     disabled: bool,
+    loading: bool,
     _subscription: Subscription,
 }
 
@@ -38,6 +39,7 @@ impl Form {
             clicks: 0,
             checked: false,
             disabled: false,
+            loading: false,
             _subscription: subscription,
         }
     }
@@ -69,6 +71,7 @@ impl Render for Form {
                     div().debug_selector(|| "button".into()).child(
                         Button::new("button", "Save")
                             .disabled(self.disabled)
+                            .loading(self.loading)
                             .on_click(cx.listener(|this, _, _, _| this.clicks += 1)),
                     ),
                 ),
@@ -109,6 +112,29 @@ fn button_responds_to_click_and_keyboard(cx: &mut TestAppContext) {
     press(cx, "enter");
     press(cx, "space");
     assert_eq!(form.read_with(cx, |form, _| form.clicks), 3);
+}
+
+#[gpui::test]
+fn loading_button_keeps_focus_but_ignores_clicks(cx: &mut TestAppContext) {
+    let (form, cx) = open(cx);
+    click(cx, "button");
+    form.update(cx, |form, cx| {
+        form.loading = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(cx.update(|window, cx| window.focused(cx).is_some()));
+    click(cx, "button");
+    press(cx, "enter");
+    assert_eq!(form.read_with(cx, |form, _| form.clicks), 1);
+
+    form.update(cx, |form, cx| {
+        form.loading = false;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    press(cx, "enter");
+    assert_eq!(form.read_with(cx, |form, _| form.clicks), 2);
 }
 
 #[gpui::test]

@@ -20,6 +20,7 @@ mod button {
     pub mod disabled;
     pub mod icons;
     pub mod interaction;
+    pub mod loading;
     pub mod sizes;
     pub mod variants;
 }
@@ -160,6 +161,7 @@ components! {
         icons, "Icons", "An icon-only button still needs a label for screen readers." => |_| View;
         interaction, "Interaction", "Click the button, or reach it with Tab and press Enter or Space." => |_| View::default();
         disabled, "Disabled", "Takes neither focus nor clicks." => |_| View;
+        loading, "Loading", "Shows a spinner and ignores clicks until the work ends." => |_| View::default();
     }
     card, "Card", "Groups related content and its actions." => {
         composition, "Composition", "Header, content and footer are optional and accept any element." => View::new;
