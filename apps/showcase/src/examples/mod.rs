@@ -5,6 +5,9 @@ use gpui::{AnyView, App, prelude::*};
 
 pub mod overview;
 
+mod accordion {
+    pub mod single;
+}
 mod alert {
     pub mod action;
     pub mod variants;
@@ -183,6 +186,9 @@ pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
 }
 
 components! {
+    accordion, "Accordion", "Sections that open and close in a column." => {
+        single, "One at a time", "The caller closes the others." => |_| View::default();
+    }
     alert, "Alert", "A message that stays on the page." => {
         variants, "Variants", "The destructive one is for problems that block the user." => |_| View;
         action, "With an action", "Offer the next step when there is one." => |_| View;

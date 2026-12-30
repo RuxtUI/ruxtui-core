@@ -1,3 +1,4 @@
+mod accordion;
 mod alert;
 mod avatar;
 mod badge;
@@ -34,6 +35,7 @@ mod toggle;
 mod toggle_group;
 mod tooltip;
 
+pub use accordion::Accordion;
 pub use alert::{Alert, AlertVariant};
 pub use avatar::Avatar;
 pub use badge::{Badge, BadgeVariant};

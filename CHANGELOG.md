@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Pagination, which hides the pages far from the current one.
 - Tabs, panels that share the same place.
 - Collapsible, a section that opens and closes.
+- Accordion, a column of collapsible sections.
 
 ### Changed
 
