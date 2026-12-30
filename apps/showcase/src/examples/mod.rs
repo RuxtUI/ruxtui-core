@@ -121,6 +121,10 @@ mod field {
     pub mod form;
     pub mod validation;
 }
+mod file_field {
+    pub mod files;
+    pub mod folder;
+}
 mod group_box {
     pub mod settings;
 }
@@ -531,6 +535,10 @@ components! {
     field, "Field", "A control with its label, help text and error." => {
         validation, "Validation", "The error takes the place of the help text." => View::new;
         form, "Form", "Every control works with the keyboard." => View::new;
+    }
+    file_field, "File Field", "Field that keeps the path of a file or of a folder." => {
+        folder, "Folder", "A long path loses its start, so the name stays visible." => |_| View::default();
+        files, "More than one file", "The dialog lets the user choose many. Files can also be dropped on it." => |_| View::default();
     }
     group_box, "Group Box", "An outlined box with a title." => {
         settings, "Settings", "Groups controls about the same subject." => |_| View::default();

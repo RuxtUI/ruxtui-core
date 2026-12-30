@@ -2,14 +2,14 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, IntoElement, KeyDownEvent,
-    MouseButton, ParentElement, Point, RenderOnce, Role, ScrollHandle, SharedString, Styled,
-    Subscription, Window, div, prelude::*, px, rems,
+    ParentElement, Point, RenderOnce, Role, ScrollHandle, SharedString, Styled, Subscription,
+    Window, div, prelude::*, px, rems,
 };
 
 use super::{
     Align, Icon, IconName, Input, InputChange, LiveRegion, Popover, focus,
     input::{End, Home},
-    picker_field::PickerField,
+    picker_field::{self, PickerField},
     presence,
     search::Query,
 };
@@ -20,8 +20,6 @@ use crate::{
 
 /// The popup is 288px tall and the search takes 36px of it.
 const MAX_LIST_HEIGHT: f32 = 252.;
-/// Side of the button that clears, in rem.
-const CLEAR: f32 = 1.5;
 
 type ChangeHandler = Rc<dyn Fn(&Option<usize>, &mut Window, &mut App)>;
 type ManyChangeHandler = Rc<dyn Fn(&[usize], &mut Window, &mut App)>;
@@ -520,51 +518,6 @@ fn list(
         .into_any_element()
 }
 
-/// Takes the place of the arrow while there is something to clear.
-fn clear_button(label: &SharedString, behavior: Behavior, cx: &App) -> impl IntoElement {
-    let theme = cx.theme();
-    let colors = &theme.colors;
-    let hover = if theme.is_dark() {
-        colors.muted.opacity(0.5)
-    } else {
-        colors.muted
-    };
-    let foreground = colors.foreground;
-    div()
-        .absolute()
-        .top_0()
-        .bottom_0()
-        .right(space::XS)
-        .flex()
-        .items_center()
-        .child(
-            div()
-                .id("clear")
-                .role(Role::Button)
-                .aria_label(format!("Clear {label}"))
-                .debug_selector(|| "ruxtui-combobox-clear".into())
-                .flex()
-                .items_center()
-                .justify_center()
-                .size(rems(CLEAR))
-                .rounded((theme.radius - px(3.)).max(px(0.)))
-                .text_color(colors.muted_foreground)
-                .occlude()
-                .cursor_pointer()
-                .hover(|style| style.bg(hover).text_color(foreground))
-                .active(|style| style.top(px(1.)))
-                .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
-                .on_click(move |_, window, cx| {
-                    behavior.clear(window, cx);
-                    // While the list is open, the focus stays in the search.
-                    if !behavior.state.read(cx).open {
-                        window.focus(&behavior.field, cx);
-                    }
-                })
-                .child(Icon::new(IconName::X)),
-        )
-}
-
 impl RenderOnce for Combobox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = focus::handle(&self.id, window, cx);
@@ -636,7 +589,19 @@ impl RenderOnce for Combobox {
             .w_full()
             .child(field)
             .when(clearable, |this| {
-                this.child(clear_button(&self.label, behavior.clone(), cx))
+                let behavior = behavior.clone();
+                this.child(picker_field::clear_button(
+                    &self.label,
+                    "ruxtui-combobox-clear",
+                    move |window, cx| {
+                        behavior.clear(window, cx);
+                        // While the list is open, the focus stays in the search.
+                        if !behavior.state.read(cx).open {
+                            window.focus(&behavior.field, cx);
+                        }
+                    },
+                    cx,
+                ))
             });
 
         let popover = Popover::of_field(self.id, self.label.clone(), field.into_any_element())

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- File Field, for the path of a file or of a folder, from the dialog of the system or dropped on the field.
 - Shimmer, a text with a light that passes over it while something goes on.
 - Marker, a quiet note between messages or between the entries of a history.
 - The theme colors `success` and `warning`, and the variants of the same name in Badge and Alert.

@@ -1,6 +1,6 @@
 use gpui::{
-    AnyElement, App, CursorStyle, Div, ElementId, FocusHandle, ParentElement, Role, SharedString,
-    Stateful, Styled, Window, div, prelude::*, px,
+    AnyElement, App, CursorStyle, Div, ElementId, FocusHandle, IntoElement, MouseButton,
+    ParentElement, Role, SharedString, Stateful, Styled, Window, div, prelude::*, px, rems,
 };
 
 use super::{Icon, IconName, focus};
@@ -8,6 +8,9 @@ use crate::{
     ActiveTheme,
     tokens::{ControlSize, TextToken as _, space},
 };
+
+/// Side of the button that clears, in rem.
+const CLEAR: f32 = 1.5;
 
 /// Field that shows a choice and is activated to change it.
 pub(super) struct PickerField<'a> {
@@ -105,4 +108,49 @@ impl PickerField<'_> {
                 ),
             )
     }
+}
+
+/// Button at the end of the field, beside it so that screen readers find it. Its parent
+/// must be positioned.
+pub(super) fn clear_button(
+    label: &SharedString,
+    selector: &'static str,
+    on_clear: impl Fn(&mut Window, &mut App) + 'static,
+    cx: &App,
+) -> impl IntoElement {
+    let theme = cx.theme();
+    let colors = &theme.colors;
+    let hover = if theme.is_dark() {
+        colors.muted.opacity(0.5)
+    } else {
+        colors.muted
+    };
+    let foreground = colors.foreground;
+    div()
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .right(space::XS)
+        .flex()
+        .items_center()
+        .child(
+            div()
+                .id("clear")
+                .role(Role::Button)
+                .aria_label(format!("Clear {label}"))
+                .debug_selector(move || selector.into())
+                .flex()
+                .items_center()
+                .justify_center()
+                .size(rems(CLEAR))
+                .rounded((theme.radius - px(3.)).max(px(0.)))
+                .text_color(colors.muted_foreground)
+                .occlude()
+                .cursor_pointer()
+                .hover(|style| style.bg(hover).text_color(foreground))
+                .active(|style| style.top(px(1.)))
+                .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
+                .on_click(move |_, window, cx| on_clear(window, cx))
+                .child(Icon::new(IconName::X)),
+        )
 }
