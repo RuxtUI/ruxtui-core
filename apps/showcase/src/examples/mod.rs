@@ -67,6 +67,10 @@ mod dialog {
     pub mod confirmation;
     pub mod form;
 }
+mod dropdown_button {
+    pub mod actions;
+    pub mod states;
+}
 mod dropdown_menu {
     pub mod actions;
     pub mod checkable;
@@ -323,6 +327,10 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    dropdown_button, "Dropdown Button", "A main action joined to a menu of related ones." => {
+        actions, "Main action and menu", "Tab stops at both halves. Down opens the menu from the second one." => |_| View::default();
+        states, "Variants, sizes and states", "The second half follows the main button." => |_| View;
     }
     dropdown_menu, "Dropdown Menu", "Menu of actions that opens from a button." => {
         actions, "Actions and submenu", "Move with the arrows or type the first letters. Right opens a submenu." => |_| View::default();
