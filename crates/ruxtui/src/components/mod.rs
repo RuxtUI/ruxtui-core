@@ -42,6 +42,7 @@ mod table;
 mod tabs;
 #[cfg(test)]
 mod testing;
+mod text_editor;
 mod toggle;
 mod toggle_group;
 mod tooltip;
