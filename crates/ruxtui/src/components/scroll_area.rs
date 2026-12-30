@@ -71,6 +71,7 @@ pub struct ScrollArea {
     id: ElementId,
     label: SharedString,
     axes: ScrollAxes,
+    handle: Option<ScrollHandle>,
     children: Vec<AnyElement>,
     style: StyleRefinement,
 }
@@ -83,6 +84,7 @@ impl ScrollArea {
             id: id.into(),
             label: label.into(),
             axes: ScrollAxes::default(),
+            handle: None,
             children: Vec::new(),
             style: StyleRefinement::default(),
         }
@@ -91,6 +93,12 @@ impl ScrollArea {
     /// Sets the directions in which it scrolls.
     pub fn axes(mut self, axes: ScrollAxes) -> Self {
         self.axes = axes;
+        self
+    }
+
+    /// Lets a component of the library scroll it.
+    pub(super) fn handle(mut self, handle: ScrollHandle) -> Self {
+        self.handle = Some(handle);
         self
     }
 }
@@ -478,6 +486,9 @@ fn viewport(
 impl RenderOnce for ScrollArea {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let scrolling = Scrolling::new(&self.id, self.axes, window, cx);
+        if let Some(handle) = &self.handle {
+            scrolling.follow(handle, cx);
+        }
         let (scroll, overflows) = (scrolling.handle(cx), scrolling.overflows(cx));
         let focus = focus::handle(&self.id, window, cx).tab_stop(overflows);
         let focus_visible = overflows && focus::is_visible(&focus, window);

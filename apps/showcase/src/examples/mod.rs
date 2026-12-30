@@ -30,6 +30,10 @@ mod badge {
 mod breadcrumb {
     pub mod navigation;
 }
+mod bubble {
+    pub mod reactions;
+    pub mod variants;
+}
 mod button {
     pub mod disabled;
     pub mod icons;
@@ -178,6 +182,13 @@ mod marker {
 }
 mod menubar {
     pub mod window;
+}
+mod message {
+    pub mod answer;
+    pub mod conversation;
+}
+mod message_scroller {
+    pub mod chat;
 }
 mod navigation_menu {
     pub mod places;
@@ -445,6 +456,10 @@ components! {
     breadcrumb, "Breadcrumb", "The path to the current page." => {
         navigation, "Navigation", "The last item is the current page." => |_| View::default();
     }
+    bubble, "Bubble", "Balloon with one part of a conversation." => {
+        variants, "Variants", "The strongest is for what the user of the app wrote." => |_| View;
+        reactions, "Reactions", "They hang over the bottom edge." => |_| View;
+    }
     button, "Button", "Starts an action, by mouse or keyboard." => {
         variants, "Variants", "Keep one primary button per screen area. The others step back." => |_| View;
         sizes, "Sizes", "Heights match the text field and the select of the same size." => |_| View;
@@ -593,6 +608,13 @@ components! {
     }
     menubar, "Menubar", "The File, Edit and View menus of a desktop window." => {
         window, "Menus of a window", "With a menu open, Left, Right and the pointer go to the next one." => |_| View::default();
+    }
+    message, "Message", "One message of a conversation." => {
+        conversation, "Conversation", "Who wrote it decides the side. Bubbles of the same author go together." => |_| View;
+        answer, "Answer of an assistant", "A long answer has no bubble and takes the whole width." => |_| View;
+    }
+    message_scroller, "Message Scroller", "Conversation that stays at its end while messages arrive." => {
+        chat, "Chat", "Scroll up and it stops following. The button goes back to the end." => View::new;
     }
     navigation_menu, "Navigation Menu", "The main places of an application, with panels of links." => {
         places, "Music", "Click an item, or use the arrow keys, Enter and Escape." => |_| View::default();
