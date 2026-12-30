@@ -68,6 +68,9 @@ mod separator {
 mod skeleton {
     pub mod card;
 }
+mod spinner {
+    pub mod sizes;
+}
 mod switch {
     pub mod disabled;
     pub mod interaction;
@@ -202,6 +205,9 @@ components! {
     }
     skeleton, "Skeleton", "Holds the place of content that is still loading." => {
         card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
+    }
+    spinner, "Spinner", "Shows that work is going on." => {
+        sizes, "Sizes and color", "The label is for screen readers." => |_| View;
     }
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();

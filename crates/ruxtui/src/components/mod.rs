@@ -16,6 +16,7 @@ mod progress;
 mod select;
 mod separator;
 mod skeleton;
+mod spinner;
 mod switch;
 #[cfg(test)]
 mod testing;
@@ -39,5 +40,6 @@ pub use progress::Progress;
 pub use select::Select;
 pub use separator::Separator;
 pub use skeleton::Skeleton;
+pub use spinner::Spinner;
 pub use switch::Switch;
 pub use tooltip::Tooltip;

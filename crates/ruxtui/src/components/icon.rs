@@ -18,6 +18,10 @@ impl IconName {
     pub const fn name(self) -> &'static str {
         self.name
     }
+
+    pub(crate) const fn svg(self) -> &'static [u8] {
+        self.svg.as_bytes()
+    }
 }
 
 impl fmt::Debug for IconName {
@@ -90,7 +94,7 @@ impl RenderOnce for Icon {
     fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
         let color = self.color.unwrap_or_else(|| window.text_style().color);
         svg()
-            .data(self.name.svg.as_bytes())
+            .data(self.name.svg())
             .flex_none()
             .size(self.size)
             .text_color(color)
@@ -112,7 +116,7 @@ mod tests {
     fn gpui_can_draw_every_icon(cx: &mut gpui::TestAppContext) {
         let renderer = cx.update(|cx| cx.svg_renderer());
         for icon in IconName::ALL {
-            assert!(renderer.parse_svg(icon.svg.as_bytes()).is_ok(), "{icon:?}");
+            assert!(renderer.parse_svg(icon.svg()).is_ok(), "{icon:?}");
         }
     }
 }

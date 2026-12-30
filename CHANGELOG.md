@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Kbd, which names the keys of a shortcut like the user's system does.
 - Progress, a bar from 0 to 100.
 - Skeleton, a placeholder for content that is loading.
+- Spinner, for work of unknown length.
 
 ### Changed
 
