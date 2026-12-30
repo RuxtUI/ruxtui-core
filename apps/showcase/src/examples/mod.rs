@@ -80,6 +80,10 @@ mod switch {
     pub mod disabled;
     pub mod interaction;
 }
+mod toggle {
+    pub mod interaction;
+    pub mod variants;
+}
 mod tooltip {
     pub mod button;
     pub mod icon;
@@ -222,6 +226,10 @@ components! {
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    toggle, "Toggle", "A button that stays pressed." => {
+        interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();
+        variants, "Variants", "Default, pressed, outline and disabled." => |_| View;
     }
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;

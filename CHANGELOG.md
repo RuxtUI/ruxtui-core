@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Spinner, for work of unknown length.
 - `Button::loading`, which shows a spinner and ignores clicks.
 - RadioGroup, which picks one option and shows all of them.
+- Toggle, a button that stays pressed.
 
 ### Changed
 

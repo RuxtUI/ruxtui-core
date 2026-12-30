@@ -22,6 +22,7 @@ mod spinner;
 mod switch;
 #[cfg(test)]
 mod testing;
+mod toggle;
 mod tooltip;
 
 pub use alert::{Alert, AlertVariant};
@@ -44,4 +45,5 @@ pub use separator::Separator;
 pub use skeleton::Skeleton;
 pub use spinner::Spinner;
 pub use switch::Switch;
+pub use toggle::{Toggle, ToggleVariant};
 pub use tooltip::Tooltip;
