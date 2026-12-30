@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - GroupBox, an outlined box with a title.
 - DescriptionList, names and values in rows.
 - Table, rows of data under named columns.
+- Item, a row with a title, a description and actions.
 
 ### Changed
 

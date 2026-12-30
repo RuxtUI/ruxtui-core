@@ -71,6 +71,10 @@ mod input {
     pub mod sizes;
     pub mod validation;
 }
+mod item {
+    pub mod actions;
+    pub mod variants;
+}
 mod kbd {
     pub mod shortcuts;
 }
@@ -260,6 +264,10 @@ components! {
         validation, "Validation", "The application decides what is valid. The field shows it." => View::new;
         sizes, "Sizes", "The same scale as the button." => View::new;
         disabled, "Disabled", "Takes neither focus nor edits." => View::new;
+    }
+    item, "Item", "A row with a title, a description and actions." => {
+        variants, "Variants", "Default, outline and muted." => |_| View;
+        actions, "With an action", "Any element can go before and after the text." => |_| View;
     }
     kbd, "Kbd", "A keyboard key or a shortcut." => {
         shortcuts, "Shortcuts", "Shows Command on a Mac and Ctrl on other systems." => |_| View;
