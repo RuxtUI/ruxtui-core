@@ -1,4 +1,5 @@
 mod alert;
+mod avatar;
 mod badge;
 mod button;
 mod card;
@@ -18,6 +19,7 @@ mod toggle;
 mod tooltip;
 
 pub use alert::{Alert, AlertVariant};
+pub use avatar::Avatar;
 pub use badge::{Badge, BadgeVariant};
 pub use button::{Button, ButtonVariant};
 pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};

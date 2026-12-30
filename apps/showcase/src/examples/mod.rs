@@ -9,6 +9,9 @@ mod alert {
     pub mod action;
     pub mod variants;
 }
+mod avatar {
+    pub mod sizes;
+}
 mod badge {
     pub mod icon;
     pub mod variants;
@@ -128,6 +131,9 @@ components! {
     alert, "Alert", "A message that stays on the page." => {
         variants, "Variants", "The destructive one is for problems that block the user." => |_| View;
         action, "With an action", "Offer the next step when there is one." => |_| View;
+    }
+    avatar, "Avatar", "A picture of a person, or their initials." => {
+        sizes, "Sizes", "The initials come from the first and the last word of the name." => |_| View;
     }
     badge, "Badge", "A short label for status or category." => {
         variants, "Variants", "Color supports the text, so the label must make sense on its own." => |_| View;
