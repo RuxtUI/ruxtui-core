@@ -29,18 +29,19 @@ pub(crate) const TOAST_LAYER: usize = 4;
 const GAP: f32 = 4.;
 const WINDOW_MARGIN: f32 = 8.;
 
-/// Side of the trigger where a floating element opens. It moves to the opposite side
-/// when it does not fit in the window.
+/// Side of the trigger where a floating element opens, or edge of the window that a
+/// [`Sheet`](super::Sheet) comes from. A floating element moves to the opposite side when
+/// it does not fit in the window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Side {
-    /// Above the trigger.
+    /// Above the trigger, or the top edge.
     Top,
-    /// To the right of the trigger.
+    /// To the right of the trigger, or the right edge.
     Right,
-    /// Below the trigger.
+    /// Below the trigger, or the bottom edge.
     #[default]
     Bottom,
-    /// To the left of the trigger.
+    /// To the left of the trigger, or the left edge.
     Left,
 }
 
