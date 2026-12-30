@@ -84,6 +84,10 @@ mod toggle {
     pub mod interaction;
     pub mod variants;
 }
+mod toggle_group {
+    pub mod multiple;
+    pub mod single;
+}
 mod tooltip {
     pub mod button;
     pub mod icon;
@@ -230,6 +234,10 @@ components! {
     toggle, "Toggle", "A button that stays pressed." => {
         interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();
         variants, "Variants", "Default, pressed, outline and disabled." => |_| View;
+    }
+    toggle_group, "Toggle Group", "A row of related toggles." => {
+        multiple, "Many at a time", "Each toggle keeps its own value." => |_| View::default();
+        single, "One at a time", "The caller releases the others." => |_| View::default();
     }
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
