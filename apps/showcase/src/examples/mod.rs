@@ -68,6 +68,9 @@ mod label {
 mod link {
     pub mod address;
 }
+mod pagination {
+    pub mod pages;
+}
 mod progress {
     pub mod values;
 }
@@ -236,6 +239,9 @@ components! {
     }
     link, "Link", "Text that opens an address or a screen." => {
         address, "Address", "Opens in the browser of the system." => |_| View;
+    }
+    pagination, "Pagination", "Moves through the pages of a list." => {
+        pages, "Pages", "The buttons keep their place near the ends." => |_| View::default();
     }
     progress, "Progress", "Shows how much of a task is done." => {
         values, "Values", "The bar fills the width of its container." => |_| View;

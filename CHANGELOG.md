@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Field, a control with its label, help text and error message.
 - Link, text that opens an address or a screen.
 - Breadcrumb, the path to the current page.
+- Pagination, which hides the pages far from the current one.
 
 ### Changed
 
