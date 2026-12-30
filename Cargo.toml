@@ -13,3 +13,10 @@ license = "MIT"
 gpui = "0.3.0"
 # The default `multithreaded` feature only affects the web build and needs nightly Rust.
 gpui_platform = { version = "0.3.0", default-features = false }
+
+# Browser build of the Showcase for the website. One codegen unit and full LTO make
+# the module smaller at the cost of a slower build.
+[profile.wasm]
+inherits = "release"
+lto = true
+codegen-units = 1
