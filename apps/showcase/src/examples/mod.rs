@@ -177,6 +177,10 @@ mod sheet {
     pub mod form;
     pub mod sides;
 }
+mod sidebar {
+    pub mod navigation;
+    pub mod right;
+}
 mod skeleton {
     pub mod card;
 }
@@ -461,6 +465,10 @@ components! {
     sheet, "Sheet", "A panel that slides in from an edge of the window." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         sides, "Sides and long content", "Content that does not fit scrolls between the title and the footer." => |_| View::default();
+    }
+    sidebar, "Sidebar", "The navigation column of an application." => {
+        navigation, "Navigation", "The button collapses it to icons. Settings then opens its pages in a menu." => |_| View::default();
+        right, "On the right", "It starts collapsed. Hover an icon, or reach it with Tab, to see its name." => |_| View::default();
     }
     skeleton, "Skeleton", "Holds the place of content that is still loading." => {
         card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
