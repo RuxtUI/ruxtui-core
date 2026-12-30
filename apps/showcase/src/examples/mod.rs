@@ -237,6 +237,10 @@ mod textarea {
     pub mod message;
     pub mod states;
 }
+mod time_field {
+    pub mod formats;
+    pub mod hours;
+}
 mod title_bar {
     pub mod content;
 }
@@ -598,6 +602,10 @@ components! {
     textarea, "Textarea", "Several lines of editable text." => {
         message, "Message", "It grows up to six rows and then scrolls. Ctrl+Enter or Cmd+Enter submits." => View::new;
         states, "Invalid and disabled", "The application decides what is valid. A disabled field takes neither focus nor edits." => View::new;
+    }
+    time_field, "Time Field", "A field for a time of the day, edited one part at a time." => {
+        hours, "Opening hours", "Type the digits, or change a part with Up and Down." => |_| View::default();
+        formats, "Formats and disabled", "Hours up to 12 with AM or PM, or a time with seconds." => |_| View::default();
     }
     title_bar, "Title Bar", "The top of a window, drawn by the application." => {
         content, "Content", "The empty parts of the bar move this window. In the browser there is no window to move or close." => View::new;
