@@ -1,6 +1,6 @@
 use gpui::{
-    App, CursorStyle, Div, ElementId, FocusHandle, ParentElement, Role, SharedString, Stateful,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, CursorStyle, Div, ElementId, FocusHandle, ParentElement, Role, SharedString,
+    Stateful, Styled, Window, div, prelude::*, px,
 };
 
 use super::{Icon, IconName, focus};
@@ -9,7 +9,7 @@ use crate::{
     tokens::{ControlSize, TextToken as _, space},
 };
 
-/// Field that shows a choice and opens a layer to change it.
+/// Field that shows a choice and is activated to change it.
 pub(super) struct PickerField<'a> {
     pub id: &'a ElementId,
     pub label: SharedString,
@@ -17,7 +17,13 @@ pub(super) struct PickerField<'a> {
     pub value: Option<SharedString>,
     pub icon: Option<IconName>,
     pub size: ControlSize,
-    pub open: bool,
+    /// Whether the layer it opens is showing. `None` for a field that opens none.
+    pub open: Option<bool>,
+    /// Shows the ring of the focus after a click too, while the field waits for input.
+    pub waiting: bool,
+    /// Takes the place of the text of the value and the placeholder. Screen readers
+    /// still get those.
+    pub content: Option<AnyElement>,
     /// While the open layer has the focus of the field, a handle for the place of the field
     /// in the Tab order.
     pub place: Option<FocusHandle>,
@@ -36,7 +42,7 @@ impl PickerField<'_> {
             ControlSize::Sm => theme.radius_sm(),
             ControlSize::Md | ControlSize::Lg => theme.radius,
         };
-        let focus_visible = !self.disabled && focus::is_visible(focus, window);
+        let focus_visible = !self.disabled && (self.waiting || focus::is_visible(focus, window));
         let border = if self.invalid {
             colors.destructive
         } else if focus_visible {
@@ -56,7 +62,7 @@ impl PickerField<'_> {
             .id(self.id.clone())
             .role(Role::ComboBox)
             .aria_label(self.label)
-            .aria_expanded(self.open)
+            .when_some(self.open, |this, open| this.aria_expanded(open))
             .when_some(self.value.clone(), |this, value| this.aria_value(value))
             .aria_placeholder(self.placeholder.clone())
             .flex()
@@ -92,11 +98,11 @@ impl PickerField<'_> {
                     .map(|icon| Icon::new(icon).color(colors.muted_foreground)),
             )
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(self.value.unwrap_or(self.placeholder)),
+                div().flex_1().min_w_0().truncate().child(
+                    self.content.unwrap_or_else(|| {
+                        self.value.unwrap_or(self.placeholder).into_any_element()
+                    }),
+                ),
             )
     }
 }
