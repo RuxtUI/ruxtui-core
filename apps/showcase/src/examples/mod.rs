@@ -53,6 +53,10 @@ mod checkbox {
 mod collapsible {
     pub mod interaction;
 }
+mod context_menu {
+    pub mod area;
+    pub mod files;
+}
 mod copy_button {
     pub mod command;
 }
@@ -313,6 +317,10 @@ components! {
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
+    }
+    context_menu, "Context Menu", "Menu of actions that opens with a right click." => {
+        files, "Files", "Right-click a file, or reach it with Tab and press Shift+F10." => |_| View::default();
+        area, "Area", "The menu opens at the pointer, and another right click moves it." => |_| View::default();
     }
     copy_button, "Copy Button", "Copies a text and confirms it." => {
         command, "Command", "The check mark goes away after two seconds." => |_| View;
