@@ -5,6 +5,14 @@
 *.profraw
 *.profdata
 lcov.info
+/coverage/
+/.playwright-mcp/
+/test-results/
+/playwright-report/
+
+# Screenshots
+/screenshots/
+*.screenshot.*
 
 # Editors and systems
 .idea/
