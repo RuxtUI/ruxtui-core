@@ -11,8 +11,10 @@ mod icon;
 mod input;
 mod kbd;
 mod label;
+mod on_off;
 mod overlay;
 mod progress;
+mod radio_group;
 mod select;
 mod separator;
 mod skeleton;
@@ -20,7 +22,6 @@ mod spinner;
 mod switch;
 #[cfg(test)]
 mod testing;
-mod toggle;
 mod tooltip;
 
 pub use alert::{Alert, AlertVariant};
@@ -37,6 +38,7 @@ pub use input::{Input, InputChange};
 pub use kbd::Kbd;
 pub use label::Label;
 pub use progress::Progress;
+pub use radio_group::RadioGroup;
 pub use select::Select;
 pub use separator::Separator;
 pub use skeleton::Skeleton;

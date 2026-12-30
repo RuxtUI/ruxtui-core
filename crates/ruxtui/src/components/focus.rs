@@ -1,4 +1,4 @@
-use gpui::{App, Div, ElementId, FocusHandle, Hsla, Pixels, Styled, Window, div, px};
+use gpui::{App, Div, ElementId, FocusHandle, Hsla, KeyDownEvent, Pixels, Styled, Window, div, px};
 
 const RING_WIDTH: f32 = 3.;
 const CONTROL_BORDER: f32 = 1.;
@@ -43,6 +43,54 @@ pub(crate) fn step_within(
         }
         first_outside = first_outside.or(outside);
     }
+}
+
+/// Focus handles of a group that is a single stop for Tab: the arrows move inside it.
+/// The stop is the focused item, or `preferred` while the focus is elsewhere.
+pub(crate) fn roving(
+    ids: impl IntoIterator<Item = ElementId>,
+    preferred: usize,
+    window: &mut Window,
+    cx: &mut App,
+) -> Vec<FocusHandle> {
+    let handles: Vec<_> = ids.into_iter().map(|id| handle(&id, window, cx)).collect();
+    let stop = handles
+        .iter()
+        .position(|handle| handle.is_focused(window))
+        .unwrap_or(preferred);
+    handles
+        .into_iter()
+        .enumerate()
+        .map(|(index, handle)| handle.tab_stop(index == stop))
+        .collect()
+}
+
+/// Moves focus inside a [`roving`] group with the arrows, Home and End. Returns the
+/// item that got it, or `None` if the key is not for the group.
+pub(crate) fn rove(
+    handles: &[FocusHandle],
+    event: &KeyDownEvent,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<usize> {
+    let keystroke = &event.keystroke;
+    if keystroke.modifiers.modified() {
+        return None;
+    }
+    let current = handles
+        .iter()
+        .position(|handle| handle.is_focused(window))?;
+    let count = handles.len();
+    let next = match keystroke.key.as_str() {
+        "up" | "left" => (current + count - 1) % count,
+        "down" | "right" => (current + 1) % count,
+        "home" => 0,
+        "end" => count - 1,
+        _ => return None,
+    };
+    window.focus(&handles[next], cx);
+    cx.stop_propagation();
+    Some(next)
 }
 
 /// Ring around a control with a 1px border. Drawn as a border instead of a shadow

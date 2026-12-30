@@ -1,6 +1,6 @@
 use gpui::{
-    AnyElement, Context, IntoElement, ParentElement, Render, Styled, TestAppContext,
-    VisualTestContext, Window, div, prelude::*,
+    AnyElement, Context, IntoElement, KeyUpEvent, Keystroke, Modifiers, ParentElement, Render,
+    Styled, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
 
 use crate::app_root;
@@ -25,7 +25,25 @@ pub(crate) fn draw<E: IntoElement>(
 ) -> &mut VisualTestContext {
     cx.update(|cx| crate::init(cx).unwrap());
     let (_, cx) = cx.add_window_view(|_, _| Host(move || build().into_any_element()));
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
     cx
+}
+
+/// Presses and releases a key. Controls activate on release, which
+/// `simulate_keystrokes` does not send.
+pub(crate) fn press(cx: &mut VisualTestContext, keys: &'static str) {
+    for key in keys.split(' ') {
+        cx.simulate_keystrokes(key);
+        cx.simulate_event(KeyUpEvent {
+            keystroke: Keystroke::parse(key).unwrap(),
+        });
+    }
+}
+
+pub(crate) fn click(cx: &mut VisualTestContext, selector: &'static str) {
+    let bounds = cx.debug_bounds(selector).expect("painted");
+    cx.simulate_click(bounds.center(), Modifiers::default());
 }
 
 /// Width and height of the element passed to [`draw`].

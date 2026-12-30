@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Skeleton, a placeholder for content that is loading.
 - Spinner, for work of unknown length.
 - `Button::loading`, which shows a spinner and ignores clicks.
+- RadioGroup, which picks one option and shows all of them.
 
 ### Changed
 

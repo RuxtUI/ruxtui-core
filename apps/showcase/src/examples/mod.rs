@@ -57,6 +57,10 @@ mod label {
 mod progress {
     pub mod values;
 }
+mod radio_group {
+    pub mod disabled;
+    pub mod interaction;
+}
 mod select {
     pub mod basic;
     pub mod disabled;
@@ -195,6 +199,10 @@ components! {
     }
     progress, "Progress", "Shows how much of a task is done." => {
         values, "Values", "The bar fills the width of its container." => |_| View;
+    }
+    radio_group, "Radio Group", "Picks one option and shows all of them." => {
+        interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();
+        disabled, "Disabled", "The selected option stays visible." => |_| View;
     }
     select, "Select", "Picks one option from a list." => {
         basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();

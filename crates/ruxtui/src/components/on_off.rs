@@ -11,9 +11,10 @@ use crate::{
 
 type ChangeHandler = Box<dyn Fn(&bool, &mut Window, &mut App)>;
 
-/// What [`Checkbox`](super::Checkbox) and [`Switch`](super::Switch) share: a
+/// What [`Checkbox`](super::Checkbox), [`Switch`](super::Switch) and the options
+/// of [`RadioGroup`](super::RadioGroup) share: a
 /// labeled on/off control where the whole row is the target.
-pub(crate) struct Toggle {
+pub(crate) struct OnOff {
     pub id: ElementId,
     pub label: SharedString,
     pub checked: bool,
@@ -21,7 +22,7 @@ pub(crate) struct Toggle {
     pub on_change: Option<ChangeHandler>,
 }
 
-impl Toggle {
+impl OnOff {
     pub fn new(id: ElementId, label: SharedString) -> Self {
         Self {
             id,
