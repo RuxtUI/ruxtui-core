@@ -156,6 +156,7 @@ impl Shown {
                 this.aria_description(text)
             })
             .debug_selector(move || selector.into())
+            .key_context(overlay::KEY_CONTEXT)
             .track_focus(&self.focus)
             .tab_group()
             .on_action(move |_: &FocusNext, window, cx| next(window, cx))
