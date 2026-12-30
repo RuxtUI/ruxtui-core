@@ -17,11 +17,18 @@ struct State {
     leaving: bool,
 }
 
-/// Panels on their way out, which Tab has to skip.
+/// Panels that Tab has to skip.
 #[derive(Default)]
-struct Leaving(Vec<WeakFocusHandle>);
+struct Skipped(Vec<WeakFocusHandle>);
 
-impl Global for Leaving {}
+impl Global for Skipped {}
+
+/// Keeps Tab out of `panel` for as long as its handle lives. Call it once.
+pub(crate) fn skip(panel: &FocusHandle, cx: &mut App) {
+    let panels = &mut cx.default_global::<Skipped>().0;
+    panels.retain(|other| other.upgrade().is_some());
+    panels.push(panel.downgrade());
+}
 
 /// An element that enters and leaves with an animation.
 pub(crate) struct Presence {
@@ -61,10 +68,11 @@ pub(crate) fn follow(
         (shown, leaving, changed)
     });
     if changed {
-        let panels = &mut cx.default_global::<Leaving>().0;
-        panels.retain(|other| other != panel && other.upgrade().is_some());
+        cx.default_global::<Skipped>()
+            .0
+            .retain(|other| other != panel);
         if leaving {
-            panels.push(panel.downgrade());
+            skip(panel, cx);
         }
     }
     if leaving || (open && shown < 1.) {
@@ -103,10 +111,10 @@ impl Presence {
     }
 }
 
-/// Moves focus with `step`, skipping the panels that are leaving.
+/// Moves focus with `step`, skipping the panels passed to [`skip`] and those that are leaving.
 pub(crate) fn step_focus(step: fn(&mut Window, &mut App), window: &mut Window, cx: &mut App) {
-    let leaving: Vec<_> = cx
-        .try_global::<Leaving>()
+    let skipped_panels: Vec<_> = cx
+        .try_global::<Skipped>()
         .map(|panels| {
             panels
                 .0
@@ -118,7 +126,7 @@ pub(crate) fn step_focus(step: fn(&mut Window, &mut App), window: &mut Window, c
     let mut first_skipped = None;
     loop {
         step(window, cx);
-        if !leaving
+        if !skipped_panels
             .iter()
             .any(|panel| panel.contains_focused(window, cx))
         {
