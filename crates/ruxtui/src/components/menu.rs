@@ -25,6 +25,8 @@ use crate::{
 };
 
 const MIN_WIDTH: f32 = 128.;
+/// Least width of a menu that opens at a point, with no trigger to match.
+const MIN_WIDTH_AT_POINT: f32 = 144.;
 const MAX_WIDTH: f32 = 320.;
 const MIN_HEIGHT: f32 = 64.;
 const PADDING: f32 = 4.;
@@ -739,9 +741,14 @@ impl Menu {
             move |window: &mut Window, cx: &mut App| menu.leave(step, window, cx)
         };
         let (next, previous) = (leave(Window::focus_next), leave(Window::focus_prev));
+        let min_width = if target.is_empty() {
+            px(MIN_WIDTH_AT_POINT)
+        } else {
+            target.size.width.max(px(MIN_WIDTH))
+        };
         let content = self
             .surface(0, &self.list, label, window, cx)
-            .min_w(target.size.width.max(px(MIN_WIDTH)))
+            .min_w(min_width)
             .max_h(max_height(placement, target, window))
             .on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
             .on_action(move |_: &FocusNext, window, cx| next(window, cx))
