@@ -65,6 +65,7 @@ mod textarea;
 mod toast;
 mod toggle;
 mod toggle_group;
+mod toolbar;
 mod tooltip;
 
 pub use accordion::Accordion;
@@ -128,4 +129,5 @@ pub(crate) use toast::ToastHost;
 pub use toast::{Toast, ToastId, ToastVariant};
 pub use toggle::{Toggle, ToggleVariant};
 pub use toggle_group::ToggleGroup;
+pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::Tooltip;

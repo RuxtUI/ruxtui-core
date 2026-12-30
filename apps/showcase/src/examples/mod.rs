@@ -214,6 +214,11 @@ mod toggle_group {
     pub mod multiple;
     pub mod single;
 }
+mod toolbar {
+    pub mod editor;
+    pub mod overflow;
+    pub mod vertical;
+}
 mod tooltip {
     pub mod button;
     pub mod icon;
@@ -490,6 +495,11 @@ components! {
     toggle_group, "Toggle Group", "A row of related toggles." => {
         multiple, "Many at a time", "Each toggle keeps its own value." => |_| View::default();
         single, "One at a time", "The caller releases the others." => |_| View::default();
+    }
+    toolbar, "Toolbar", "The main actions of a window, in a row or a column." => {
+        editor, "Text editor", "Tab stops once. The arrows move through the actions." => View::new;
+        overflow, "Little room", "What does not fit goes to the menu at the end." => |_| View::default();
+        vertical, "Column", "Up and Down move, and the tooltips name the tools." => |_| View::default();
     }
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;

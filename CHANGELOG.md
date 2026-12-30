@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## Unreleased
 
+### Added
+
+- Toolbar, the main actions of a window, which moves what does not fit to a menu.
+
 ### Fixed
 
 - Input and Textarea take the shortcuts of the user's system at run time, so in the browser on a Mac they use Command instead of Ctrl.
