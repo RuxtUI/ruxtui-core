@@ -65,6 +65,9 @@ mod separator {
     pub mod horizontal;
     pub mod vertical;
 }
+mod skeleton {
+    pub mod card;
+}
 mod switch {
     pub mod disabled;
     pub mod interaction;
@@ -196,6 +199,9 @@ components! {
     separator, "Separator", "Divides groups of content." => {
         horizontal, "Horizontal", "Fills the width of its container." => |_| View;
         vertical, "Vertical", "Fills the height of its row." => |_| View;
+    }
+    skeleton, "Skeleton", "Holds the place of content that is still loading." => {
+        card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
     }
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();

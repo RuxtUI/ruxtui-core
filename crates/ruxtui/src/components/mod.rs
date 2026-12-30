@@ -15,6 +15,7 @@ mod overlay;
 mod progress;
 mod select;
 mod separator;
+mod skeleton;
 mod switch;
 #[cfg(test)]
 mod testing;
@@ -37,5 +38,6 @@ pub use label::Label;
 pub use progress::Progress;
 pub use select::Select;
 pub use separator::Separator;
+pub use skeleton::Skeleton;
 pub use switch::Switch;
 pub use tooltip::Tooltip;
