@@ -1,6 +1,7 @@
 mod alert;
 mod avatar;
 mod badge;
+mod breadcrumb;
 mod button;
 mod button_group;
 mod card;
@@ -33,6 +34,7 @@ mod tooltip;
 pub use alert::{Alert, AlertVariant};
 pub use avatar::Avatar;
 pub use badge::{Badge, BadgeVariant};
+pub use breadcrumb::Breadcrumb;
 pub use button::{Button, ButtonVariant};
 pub use button_group::ButtonGroup;
 pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};

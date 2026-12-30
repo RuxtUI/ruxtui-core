@@ -16,6 +16,9 @@ mod badge {
     pub mod icon;
     pub mod variants;
 }
+mod breadcrumb {
+    pub mod navigation;
+}
 mod button {
     pub mod disabled;
     pub mod icons;
@@ -181,6 +184,9 @@ components! {
     badge, "Badge", "A short label for status or category." => {
         variants, "Variants", "Color supports the text, so the label must make sense on its own." => |_| View;
         icon, "With icon", "Use an icon to make a status faster to recognize." => |_| View;
+    }
+    breadcrumb, "Breadcrumb", "The path to the current page." => {
+        navigation, "Navigation", "The last item is the current page." => |_| View::default();
     }
     button, "Button", "Starts an action, by mouse or keyboard." => {
         variants, "Variants", "Keep one primary button per screen area. The others step back." => |_| View;
