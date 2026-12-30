@@ -39,6 +39,9 @@ mod checkbox {
     pub mod disabled;
     pub mod interaction;
 }
+mod collapsible {
+    pub mod interaction;
+}
 mod dialog {
     pub mod confirmation;
     pub mod form;
@@ -213,6 +216,9 @@ components! {
     checkbox, "Checkbox", "Turns an option on or off." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter toggle it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    collapsible, "Collapsible", "A section that opens and closes." => {
+        interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
     }
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;

@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Breadcrumb, the path to the current page.
 - Pagination, which hides the pages far from the current one.
 - Tabs, panels that share the same place.
+- Collapsible, a section that opens and closes.
 
 ### Changed
 
