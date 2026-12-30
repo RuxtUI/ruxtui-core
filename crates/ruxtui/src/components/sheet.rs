@@ -8,6 +8,7 @@ use gpui::{
 use super::{
     ScrollArea, Side,
     modal::{self, Modal},
+    window_frame,
 };
 use crate::{
     ActiveTheme,
@@ -182,14 +183,14 @@ impl RenderOnce for Sheet {
                 Side::Left => this.left(-slide).border_r_1(),
             })
             .map(|this| match self.side {
-                Side::Top | Side::Bottom => {
-                    this.w_full().max_h(window.viewport_size().height * COVER)
-                }
+                Side::Top | Side::Bottom => this
+                    .w_full()
+                    .max_h(window_frame::content_bounds(window).size.height * COVER),
                 Side::Left | Side::Right => this.h_full().w(relative(COVER)).max_w(px(MAX_WIDTH)),
             });
         panel.style().refine(&self.style);
 
-        let backdrop = modal::backdrop(window)
+        let backdrop = modal::backdrop(window, cx)
             .map(|this| match self.side {
                 Side::Top | Side::Left => this.justify_start(),
                 Side::Bottom | Side::Right => this.justify_end(),
@@ -204,7 +205,7 @@ impl RenderOnce for Sheet {
                     .children(footer)
                     .child(shown.close_button("ruxtui-sheet-close", space::MD)),
             );
-        shown.layer(backdrop)
+        shown.layer(backdrop, window)
     }
 }
 

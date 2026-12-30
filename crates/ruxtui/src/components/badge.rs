@@ -31,7 +31,7 @@ pub enum BadgeVariant {
 /// ```
 #[derive(IntoElement)]
 pub struct Badge {
-    label: SharedString,
+    pub(super) label: SharedString,
     icon: Option<IconName>,
     variant: BadgeVariant,
 }

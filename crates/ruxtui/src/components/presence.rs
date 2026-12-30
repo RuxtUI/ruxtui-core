@@ -56,13 +56,7 @@ pub(crate) fn follow(
         leaving: false,
     });
     let (shown, leaving, changed) = state.update(cx, |state, cx| {
-        if state.open != open {
-            // Starts from where it is, so changing direction halfway does not jump.
-            state.from = state.shown(cx);
-            state.open = open;
-            state.elapsed = start(cx);
-        }
-        let shown = state.shown(cx);
+        let shown = state.turn(open, cx);
         let leaving = !open && shown > 0.;
         let changed = std::mem::replace(&mut state.leaving, leaving) != leaving;
         (shown, leaving, changed)
@@ -81,6 +75,30 @@ pub(crate) fn follow(
     (open || leaving).then_some(Presence { shown, leaving })
 }
 
+/// Follows `open` for an element that stays in the tree and only changes its size.
+/// Returns 0 when closed and 1 when open. It does not animate the first time.
+pub(crate) fn progress(
+    duration: Duration,
+    id: &ElementId,
+    open: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> f32 {
+    let target = f32::from(open);
+    let state = window.use_keyed_state((id.clone(), "progress"), cx, |_, cx| State {
+        open,
+        duration,
+        from: target,
+        elapsed: start(cx),
+        leaving: false,
+    });
+    let shown = state.update(cx, |state, cx| state.turn(open, cx));
+    if shown != target {
+        window.request_animation_frame();
+    }
+    shown
+}
+
 /// `Instant` is another type on the web and GPUI does not export it, hence the closure.
 fn start(cx: &App) -> Stopwatch {
     let start = cx.background_executor().now();
@@ -88,13 +106,26 @@ fn start(cx: &App) -> Stopwatch {
 }
 
 impl State {
+    fn turn(&mut self, open: bool, cx: &App) -> f32 {
+        if self.open != open {
+            // Starts from where it is, so changing direction halfway does not jump.
+            self.from = self.shown(cx);
+            self.open = open;
+            self.elapsed = start(cx);
+        }
+        self.shown(cx)
+    }
+
     fn shown(&self, cx: &App) -> f32 {
         let target = if self.open { 1. } else { 0. };
         if cx.reduce_motion() {
             return target;
         }
         let progress = (self.elapsed)(cx).as_secs_f32() / self.duration.as_secs_f32();
-        let eased = gpui::ease_out_quint()(progress.min(1.));
+        if progress >= 1. {
+            return target;
+        }
+        let eased = gpui::ease_out_quint()(progress);
         self.from + (target - self.from) * eased
     }
 }

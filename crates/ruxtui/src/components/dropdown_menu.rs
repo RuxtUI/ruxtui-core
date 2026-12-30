@@ -1,4 +1,4 @@
-use gpui::{App, ClickEvent, ElementId, IntoElement, RenderOnce, Window, prelude::*};
+use gpui::{App, ElementId, IntoElement, RenderOnce, Window, prelude::*};
 
 use super::{
     Button, MenuList,
@@ -77,16 +77,9 @@ impl RenderOnce for DropdownMenu {
         let loading = self.trigger.loading;
 
         let toggle = menu.clone();
-        let mut trigger = self.trigger.on_click(move |event, window, cx| {
-            if toggle.is_open(cx) {
-                return toggle.close(window, cx);
-            }
-            let start = match event {
-                ClickEvent::Keyboard(_) => Start::First,
-                _ => Start::Nothing,
-            };
-            toggle.open(start, window, cx);
-        });
+        let mut trigger = self
+            .trigger
+            .on_click(move |event, window, cx| toggle.toggle(event, window, cx));
         trigger.expanded = Some(is_open);
         let (wrapper, bounds) =
             overlay::trigger(&self.id, [trigger.into_any_element()], window, cx);
@@ -119,7 +112,10 @@ impl RenderOnce for DropdownMenu {
 mod tests {
     use std::{cell::Cell, rc::Rc};
 
-    use gpui::{Context, Entity, Modifiers, Render, TestAppContext, VisualTestContext, point, px};
+    use gpui::{
+        ClickEvent, Context, Entity, Modifiers, Render, TestAppContext, VisualTestContext, point,
+        px,
+    };
 
     use super::*;
     use crate::{

@@ -22,6 +22,9 @@ const WINDOW_MARGIN: f32 = 4.;
 const ARROW_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 5"><path d="M0 0h10L6 4.3a1.4 1.4 0 0 1-2 0z"/></svg>"#;
 const ARROW_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 5"><path d="M0 5h10L6 .7a1.4 1.4 0 0 0-2 0z"/></svg>"#;
 
+const ARROW_LEFT: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 10"><path d="M5 0v10L.7 6a1.4 1.4 0 0 1 0-2z"/></svg>"#;
+const ARROW_RIGHT: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 10"><path d="M0 0v10l4.3-4a1.4 1.4 0 0 0 0-2z"/></svg>"#;
+
 struct State {
     /// Only tells whether focus is inside. It is never a tab stop.
     focus: FocusHandle,
@@ -45,6 +48,7 @@ struct State {
 pub struct Tooltip {
     id: ElementId,
     text: SharedString,
+    side: Option<Side>,
     children: Vec<AnyElement>,
 }
 
@@ -54,8 +58,15 @@ impl Tooltip {
         Self {
             id: id.into(),
             text: text.into(),
+            side: None,
             children: Vec::new(),
         }
+    }
+
+    /// Sets the side where it appears, for a control whose neighbors are above and below.
+    pub(super) fn side(mut self, side: Side) -> Self {
+        self.side = Some(side);
+        self
     }
 }
 
@@ -66,18 +77,25 @@ impl ParentElement for Tooltip {
 }
 
 fn arrow(side: Side, trigger: Bounds<Pixels>, cx: &App) -> impl IntoElement {
-    let (shape, top) = if side == Side::Top {
-        (ARROW_DOWN, px(-ARROW_HEIGHT))
-    } else {
-        (ARROW_UP, trigger.size.height)
+    let middle = |length: Pixels| length / 2. - px(ARROW_WIDTH / 2.);
+    let (width, height) = (trigger.size.width, trigger.size.height);
+    let (shape, left, top) = match side {
+        Side::Top => (ARROW_DOWN, middle(width), px(-ARROW_HEIGHT)),
+        Side::Bottom => (ARROW_UP, middle(width), height),
+        Side::Left => (ARROW_RIGHT, px(-ARROW_HEIGHT), middle(height)),
+        Side::Right => (ARROW_LEFT, width, middle(height)),
+    };
+    let (arrow_width, arrow_height) = match side {
+        Side::Top | Side::Bottom => (ARROW_WIDTH, ARROW_HEIGHT),
+        Side::Left | Side::Right => (ARROW_HEIGHT, ARROW_WIDTH),
     };
     svg()
         .data(shape)
         .absolute()
         .top(top)
-        .left(trigger.size.width / 2. - px(ARROW_WIDTH / 2.))
-        .w(px(ARROW_WIDTH))
-        .h(px(ARROW_HEIGHT))
+        .left(left)
+        .w(px(arrow_width))
+        .h(px(arrow_height))
         .text_color(cx.theme().colors.foreground)
 }
 
@@ -156,11 +174,12 @@ impl RenderOnce for Tooltip {
                 })
             })
             .when(visible, |this| {
-                let side = if trigger.top() >= px(CLEARANCE) {
+                let above_or_below = if trigger.top() >= px(CLEARANCE) {
                     Side::Top
                 } else {
                     Side::Bottom
                 };
+                let side = self.side.unwrap_or(above_or_below);
                 let arrow = div()
                     .absolute()
                     .top_0()

@@ -45,6 +45,8 @@ pub struct Toggle {
     pub(super) disabled: bool,
     on_change: Option<ChangeHandler>,
     pub(super) focus: Option<FocusHandle>,
+    /// Shortcut that screen readers announce, with the key names of the system.
+    pub(super) keyshortcuts: Option<SharedString>,
 }
 
 impl Toggle {
@@ -61,6 +63,7 @@ impl Toggle {
             disabled: false,
             on_change: None,
             focus: None,
+            keyshortcuts: None,
         }
     }
 
@@ -142,6 +145,7 @@ impl RenderOnce for Toggle {
             } else {
                 Toggled::False
             })
+            .when_some(self.keyshortcuts, |this, keys| this.aria_keyshortcuts(keys))
             .flex()
             .flex_none()
             .items_center()

@@ -172,6 +172,20 @@ impl Theme {
         }
     }
 
+    /// Fill of a [`Sidebar`](crate::Sidebar), which sets it apart from the page.
+    pub(crate) fn sidebar_fill(&self) -> Hsla {
+        if self.is_dark() {
+            self.colors.card
+        } else {
+            self.colors.background.blend(self.colors.muted.opacity(0.5))
+        }
+    }
+
+    /// Text of group labels in a [`Sidebar`](crate::Sidebar).
+    pub(crate) fn sidebar_label(&self) -> Hsla {
+        self.colors.foreground.opacity(0.7)
+    }
+
     /// Soft fill behind destructive text.
     pub(crate) fn destructive_tint(&self) -> Hsla {
         let alpha = if self.is_dark() { 0.2 } else { 0.1 };
@@ -235,6 +249,11 @@ mod tests {
                     c.background.blend(c.primary.opacity(0.8)),
                 ),
                 ("secondary", c.secondary_foreground, c.secondary),
+                (
+                    "sidebar label",
+                    theme.sidebar_fill().blend(theme.sidebar_label()),
+                    theme.sidebar_fill(),
+                ),
                 ("destructive", c.destructive, c.background),
                 (
                     "destructive tint",

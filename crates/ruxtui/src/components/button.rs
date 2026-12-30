@@ -1,7 +1,7 @@
 use gpui::{
-    AnyElement, App, ClickEvent, CursorStyle, ElementId, Hsla, IntoElement, ParentElement, Pixels,
-    RenderOnce, Role, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px, rems,
-    transparent_black,
+    AnyElement, App, ClickEvent, CursorStyle, ElementId, FocusHandle, Hsla, IntoElement,
+    ParentElement, Pixels, RenderOnce, Role, SharedString, StyleRefinement, Styled, Window, div,
+    prelude::*, px, rems, transparent_black,
 };
 
 use super::{Icon, IconName, focus, spinner};
@@ -135,6 +135,10 @@ pub struct Button {
     pub(super) joined: Option<Joined>,
     /// Whether the popup it opens is showing, for a button that has one.
     pub(super) expanded: Option<bool>,
+    /// Handle from a component that decides whether Tab stops here.
+    pub(super) focus: Option<FocusHandle>,
+    /// Shortcut that screen readers announce, with the key names of the system.
+    pub(super) keyshortcuts: Option<SharedString>,
 }
 
 impl Button {
@@ -156,6 +160,8 @@ impl Button {
             style: StyleRefinement::default(),
             joined: None,
             expanded: None,
+            focus: None,
+            keyshortcuts: None,
         }
     }
 
@@ -233,7 +239,9 @@ impl Styled for Button {
 
 impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let focus = focus::handle(&self.id, window, cx);
+        let focus = self
+            .focus
+            .unwrap_or_else(|| focus::handle(&self.id, window, cx));
         let focus_visible = !self.disabled && focus::is_visible(&focus, window);
         let theme = cx.theme();
         let mut colors = self.variant.colors(theme);
@@ -258,6 +266,7 @@ impl RenderOnce for Button {
             .role(Role::Button)
             .aria_label(self.label.clone())
             .when_some(self.expanded, |this, expanded| this.aria_expanded(expanded))
+            .when_some(self.keyshortcuts, |this, keys| this.aria_keyshortcuts(keys))
             .flex()
             .flex_none()
             .items_center()

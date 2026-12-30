@@ -68,6 +68,10 @@ mod context_menu {
 mod copy_button {
     pub mod command;
 }
+mod data_table {
+    pub mod large;
+    pub mod people;
+}
 mod date_picker {
     pub mod interaction;
     pub mod range;
@@ -78,6 +82,10 @@ mod description_list {
 mod dialog {
     pub mod confirmation;
     pub mod form;
+}
+mod document_tabs {
+    pub mod editor;
+    pub mod overflow;
 }
 mod dropdown_button {
     pub mod actions;
@@ -127,8 +135,15 @@ mod label {
 mod link {
     pub mod address;
 }
+mod list_box {
+    pub mod contacts;
+    pub mod folders;
+}
 mod live_region {
     pub mod results;
+}
+mod menubar {
+    pub mod window;
 }
 mod number_input {
     pub mod interaction;
@@ -161,6 +176,12 @@ mod scroll_area {
     pub mod horizontal;
     pub mod vertical;
 }
+mod screens {
+    pub mod files;
+    pub mod monitor;
+    pub mod preferences;
+    pub mod sign_in;
+}
 mod select {
     pub mod basic;
     pub mod disabled;
@@ -174,6 +195,13 @@ mod sheet {
     pub mod form;
     pub mod sides;
 }
+mod shortcut_input {
+    pub mod recording;
+}
+mod sidebar {
+    pub mod navigation;
+    pub mod right;
+}
 mod skeleton {
     pub mod card;
 }
@@ -183,6 +211,9 @@ mod slider {
 }
 mod spinner {
     pub mod sizes;
+}
+mod status_bar {
+    pub mod editor;
 }
 mod stepper {
     pub mod checkout;
@@ -202,6 +233,9 @@ mod textarea {
     pub mod message;
     pub mod states;
 }
+mod title_bar {
+    pub mod content;
+}
 mod toast {
     pub mod action;
     pub mod variants;
@@ -214,9 +248,25 @@ mod toggle_group {
     pub mod multiple;
     pub mod single;
 }
+mod toolbar {
+    pub mod editor;
+    pub mod overflow;
+    pub mod vertical;
+}
 mod tooltip {
     pub mod button;
     pub mod icon;
+}
+mod tree {
+    pub mod files;
+    pub mod lazy;
+}
+mod virtual_list {
+    pub mod jump;
+    pub mod selection;
+}
+mod window_frame {
+    pub mod window;
 }
 
 macro_rules! components {
@@ -268,11 +318,48 @@ impl Example {
     }
 }
 
-/// Builds the example with this id, such as `button/sizes`, or the `overview`.
+/// A complete part of an application, built only with components of the library.
+pub struct Screen {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub build: fn(&mut App) -> AnyView,
+}
+
+pub const SCREENS: &[Screen] = &[
+    Screen {
+        id: "screens/files",
+        title: "Files",
+        build: |cx| cx.new(screens::files::Files::new).into(),
+    },
+    Screen {
+        id: "screens/preferences",
+        title: "Preferences",
+        build: |cx| {
+            cx.new(|_| screens::preferences::Preferences::default())
+                .into()
+        },
+    },
+    Screen {
+        id: "screens/sign_in",
+        title: "Sign in",
+        build: |cx| cx.new(screens::sign_in::SignIn::new).into(),
+    },
+    Screen {
+        id: "screens/monitor",
+        title: "System monitor",
+        build: |cx| cx.new(|_| screens::monitor::Monitor).into(),
+    },
+];
+
+/// Builds the example with this id, such as `button/sizes` or `screens/files`, or the
+/// `overview`.
 #[cfg_attr(not(any(test, target_family = "wasm")), expect(dead_code))]
 pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
     if id == "overview" {
         return Some(cx.new(overview::Overview::new).into());
+    }
+    if let Some(screen) = SCREENS.iter().find(|screen| screen.id == id) {
+        return Some((screen.build)(cx));
     }
     COMPONENTS
         .iter()
@@ -345,6 +432,10 @@ components! {
     copy_button, "Copy Button", "Copies a text and confirms it." => {
         command, "Command", "The check mark goes away after two seconds." => |_| View;
     }
+    data_table, "Data Table", "A table for large lists, with sorting, selection and columns that resize." => {
+        people, "Sort, filter and select", "Sort by a column, select rows with their checkboxes and filter with an Input." => View::new;
+        large, "Ten thousand rows", "Only the rows on screen are built. Drag the edge of a column to resize it." => |_| View::default();
+    }
     date_picker, "Date Picker", "Picks a date or a range in a calendar that opens below the field." => {
         interaction, "One day", "Picking a day closes the calendar. The text of the date is up to you." => |_| View::default();
         range, "Range", "The calendar stays open until the second pick." => |_| View::default();
@@ -355,6 +446,10 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    document_tabs, "Document Tabs", "The open documents of an editor or a browser." => {
+        editor, "Editor", "Tabs close, move and show changes that are not saved." => |_| View::default();
+        overflow, "Many documents", "The row scrolls and keeps the active tab in sight." => |_| View::default();
     }
     dropdown_button, "Dropdown Button", "A main action joined to a menu of related ones." => {
         actions, "Main action and menu", "Tab stops at both halves. Down opens the menu from the second one." => |_| View::default();
@@ -404,8 +499,15 @@ components! {
     link, "Link", "Text that opens an address or a screen." => {
         address, "Address", "Opens in the browser of the system." => |_| View;
     }
+    list_box, "List Box", "List of items to select from, with sections and search." => {
+        folders, "Sections", "The arrows select, Enter or a double click open. Disabled items are skipped." => |_| View::default();
+        contacts, "Search and several selections", "Space, a click or Enter add and remove a contact. The search ignores case and accents." => |_| View::default();
+    }
     live_region, "Live Region", "Text that screen readers announce when it changes." => {
         results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;
+    }
+    menubar, "Menubar", "The File, Edit and View menus of a desktop window." => {
+        window, "Menus of a window", "With a menu open, Left, Right and the pointer go to the next one." => |_| View::default();
     }
     number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
         interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;
@@ -451,6 +553,13 @@ components! {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         sides, "Sides and long content", "Content that does not fit scrolls between the title and the footer." => |_| View::default();
     }
+    shortcut_input, "Shortcut Input", "Records a keyboard shortcut for the settings of an application." => {
+        recording, "Recording", "Two commands that cannot share a shortcut." => |_| View::default();
+    }
+    sidebar, "Sidebar", "The navigation column of an application." => {
+        navigation, "Navigation", "The button collapses it to icons. Settings then opens its pages in a menu." => |_| View::default();
+        right, "On the right", "It starts collapsed. Hover an icon, or reach it with Tab, to see its name." => |_| View::default();
+    }
     skeleton, "Skeleton", "Holds the place of content that is still loading." => {
         card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
     }
@@ -460,6 +569,9 @@ components! {
     }
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;
+    }
+    status_bar, "Status Bar", "A thin bar at the bottom of a window with the state of the application." => {
+        editor, "Code editor", "The indentation is a button. The other items are plain text." => |_| View::default();
     }
     stepper, "Stepper", "Shows the steps of a process and how far the user is." => {
         checkout, "Checkout", "Choose a step to go back. The steps ahead open one at a time." => |_| View::default();
@@ -479,6 +591,9 @@ components! {
         message, "Message", "It grows up to six rows and then scrolls. Ctrl+Enter or Cmd+Enter submits." => View::new;
         states, "Invalid and disabled", "The application decides what is valid. A disabled field takes neither focus nor edits." => View::new;
     }
+    title_bar, "Title Bar", "The top of a window, drawn by the application." => {
+        content, "Content", "The empty parts of the bar move this window. In the browser there is no window to move or close." => View::new;
+    }
     toast, "Toast", "A short notice that leaves by itself." => {
         variants, "Variants", "The icon tells them apart. The destructive one interrupts a screen reader." => |_| View;
         action, "With an action", "The notice waits while the pointer is over it. Click the button inside it to undo." => |_| View::default();
@@ -491,9 +606,25 @@ components! {
         multiple, "Many at a time", "Each toggle keeps its own value." => |_| View::default();
         single, "One at a time", "The caller releases the others." => |_| View::default();
     }
+    toolbar, "Toolbar", "The main actions of a window, in a row or a column." => {
+        editor, "Text editor", "Tab stops once. The arrows move through the actions." => View::new;
+        overflow, "Little room", "What does not fit goes to the menu at the end." => |_| View::default();
+        vertical, "Column", "Up and Down move, and the tooltips name the tools." => |_| View::default();
+    }
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
         icon, "On icons", "Useful where the control has no visible text." => |_| View;
+    }
+    tree, "Tree", "A hierarchy that opens and closes, such as files in folders." => {
+        files, "Files", "Folders and files with their icons. Enter or a double click activates a node." => |_| View::default();
+        lazy, "Loading on demand", "The children arrive a second after the branch first opens." => |_| View::default();
+    }
+    virtual_list, "Virtual List", "A list that only draws the rows on screen." => {
+        selection, "Selection", "Ten thousand rows with one selected. Enter or a double click opens it." => |_| View::default();
+        jump, "Scroll to a row", "A plain list that the caller scrolls with a handle." => |_| View::default();
+    }
+    window_frame, "Window Frame", "The border, shadow and resize edges of a window on Linux." => {
+        window, "Window", "Opens a window with its own title bar." => |_| View;
     }
 }
 
@@ -520,6 +651,15 @@ mod tests {
             cx.add_window_view(|_, _| Host(view));
             assert!(example.source().contains("use ruxtui::"), "{}", example.id);
             assert!(!example.source().contains("test"), "{}", example.id);
+        }
+    }
+
+    #[gpui::test]
+    fn every_screen_renders(cx: &mut TestAppContext) {
+        cx.update(|cx| ruxtui::init(cx).unwrap());
+        for screen in SCREENS {
+            let view = cx.update(|cx| build(screen.id, cx)).expect(screen.id);
+            cx.add_window_view(|_, _| Host(view));
         }
     }
 

@@ -7,13 +7,14 @@
 use std::{rc::Rc, time::Duration};
 
 use gpui::{
-    AnyElement, App, Div, ElementId, Entity, FocusHandle, MouseButton, Pixels, Rems, Role,
-    SharedString, Stateful, Window, anchored, black, deferred, div, point, prelude::*,
+    AnyElement, App, Div, ElementId, Entity, FocusHandle, MouseButton, Rems, Role, SharedString,
+    Stateful, Window, anchored, black, deferred, div, prelude::*,
 };
 
 use super::{
     Button, ButtonVariant, IconName, focus, overlay,
     presence::{self, Presence},
+    window_frame,
 };
 use crate::{
     ActiveTheme, FocusNext, FocusPrevious,
@@ -156,6 +157,7 @@ impl Shown {
                 this.aria_description(text)
             })
             .debug_selector(move || selector.into())
+            .key_context(overlay::KEY_CONTEXT)
             .track_focus(&self.focus)
             .tab_group()
             .on_action(move |_: &FocusNext, window, cx| next(window, cx))
@@ -193,7 +195,7 @@ impl Shown {
     }
 
     /// Paints the backdrop, with the panel inside, over the whole window.
-    pub fn layer(self, backdrop: Div) -> AnyElement {
+    pub fn layer(self, backdrop: Div, window: &Window) -> AnyElement {
         let Modal {
             question, on_close, ..
         } = self.modal;
@@ -205,7 +207,7 @@ impl Shown {
                 }
             })
             .opacity(self.presence.shown);
-        let origin = point(Pixels::ZERO, Pixels::ZERO);
+        let origin = window_frame::content_bounds(window).origin;
         deferred(
             anchored()
                 .position(origin)
@@ -217,12 +219,9 @@ impl Shown {
 }
 
 /// Covers the window. The caller places the panel in it.
-pub(super) fn backdrop(window: &Window) -> Div {
-    let viewport = window.viewport_size();
-    div()
+pub(super) fn backdrop(window: &Window, cx: &App) -> Div {
+    window_frame::cover(window, cx)
         .occlude()
         .flex()
-        .w(viewport.width)
-        .h(viewport.height)
         .bg(black().opacity(BACKDROP))
 }

@@ -1,6 +1,6 @@
 use gpui::{
-    App, ElementId, IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled, Window,
-    div, prelude::*, px, rems,
+    App, Div, ElementId, IntoElement, ParentElement, RenderOnce, Role, SharedString, Styled,
+    Toggled, Window, div, prelude::*, px, rems,
 };
 
 use super::{Icon, IconName, focus, on_off::OnOff};
@@ -52,37 +52,52 @@ impl Checkbox {
     }
 }
 
+/// The box of a [`Checkbox`], also used where the box is not a control of its own.
+pub(super) fn indicator(state: Toggled, focus_visible: bool, cx: &App) -> Div {
+    let theme = cx.theme();
+    let colors = &theme.colors;
+    let mark = match state {
+        Toggled::True => Some(IconName::Check),
+        Toggled::Mixed => Some(IconName::Minus),
+        Toggled::False => None,
+    };
+    let (fill, border) = if mark.is_some() {
+        (colors.primary, colors.primary)
+    } else {
+        (theme.control_fill(), colors.input)
+    };
+
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(rems(1.))
+        .rounded(px(BOX_RADIUS))
+        .border_1()
+        .border_color(if focus_visible { colors.ring } else { border })
+        .bg(fill)
+        .when(focus_visible, |this| {
+            this.child(focus::ring(colors.ring.opacity(0.5), px(BOX_RADIUS)))
+        })
+        .when_some(mark, |this, mark| {
+            this.child(
+                Icon::new(mark)
+                    .size(rems(0.875))
+                    .color(colors.primary_foreground),
+            )
+        })
+}
+
 impl RenderOnce for Checkbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let (focus, focus_visible) = self.control.focus(window, cx);
-        let theme = cx.theme();
-        let colors = &theme.colors;
-        let (fill, border) = if self.control.checked {
-            (colors.primary, colors.primary)
+        let state = if self.control.checked {
+            Toggled::True
         } else {
-            (theme.control_fill(), colors.input)
+            Toggled::False
         };
-
-        let indicator = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .size(rems(1.))
-            .rounded(px(BOX_RADIUS))
-            .border_1()
-            .border_color(if focus_visible { colors.ring } else { border })
-            .bg(fill)
-            .when(focus_visible, |this| {
-                this.child(focus::ring(colors.ring.opacity(0.5), px(BOX_RADIUS)))
-            })
-            .when(self.control.checked, |this| {
-                this.child(
-                    Icon::new(IconName::Check)
-                        .size(rems(0.875))
-                        .color(colors.primary_foreground),
-                )
-            });
+        let indicator = indicator(state, focus_visible, cx);
 
         self.control.row(Role::CheckBox, &focus, indicator, cx)
     }

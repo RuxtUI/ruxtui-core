@@ -124,14 +124,55 @@ struct Drag {
     grab: Pixels,
 }
 
-/// What the event handlers need.
+/// Keyboard, wheel and thin scrollbars of a scrolling element, shared with the other
+/// components that scroll.
 #[derive(Clone)]
-struct Behavior {
+pub(super) struct Scrolling {
     axes: ScrollAxes,
     state: Entity<State>,
 }
 
-impl Behavior {
+impl Scrolling {
+    pub(super) fn new(id: &ElementId, axes: ScrollAxes, window: &mut Window, cx: &mut App) -> Self {
+        let state = window.use_keyed_state((id.clone(), "scroll"), cx, |_, _| State::default());
+        Self { axes, state }
+    }
+
+    /// The element that scrolls has to track this handle.
+    pub(super) fn handle(&self, cx: &App) -> ScrollHandle {
+        self.state.read(cx).scroll.clone()
+    }
+
+    /// For an element that brings its own handle.
+    pub(super) fn follow(&self, handle: &ScrollHandle, cx: &mut App) {
+        self.state
+            .update(cx, |state, _| state.scroll = handle.clone());
+    }
+
+    /// Whether the content did not fit in the last frame.
+    pub(super) fn overflows(&self, cx: &App) -> bool {
+        self.state.read(cx).overflows
+    }
+
+    /// Lays the scrollbars over the parent, which must come after the element that
+    /// scrolls. `focus` is the handle of what is around both.
+    pub(super) fn bars(&self, focus: &FocusHandle) -> impl IntoElement + use<> {
+        let (behavior, bars, focus) = (self.clone(), self.clone(), focus.clone());
+        canvas(
+            move |_, window, cx| {
+                behavior.reveal(&focus, window, cx);
+                behavior.prepaint(window, cx)
+            },
+            move |_, visible, window, cx| {
+                for (bar, hitbox) in visible {
+                    bars.paint_bar(bar, hitbox, window, cx);
+                }
+            },
+        )
+        .absolute()
+        .size_full()
+    }
+
     /// Longest distance the content can move.
     fn limit(&self, axis: Axis, cx: &App) -> Pixels {
         if self.axes.contains(axis) {
@@ -167,7 +208,7 @@ impl Behavior {
         self.state.read(cx).scroll.bounds().size.along(axis) * PAGE
     }
 
-    fn on_key_down(&self, event: &KeyDownEvent, cx: &mut App) {
+    pub(super) fn on_key_down(&self, event: &KeyDownEvent, cx: &mut App) {
         let keystroke = &event.keystroke;
         if keystroke.modifiers.modified() {
             return;
@@ -192,7 +233,7 @@ impl Behavior {
 
     /// Keeps the wheel from also scrolling an area around this one, until this one
     /// gets to the end.
-    fn after_wheel(&self, cx: &mut App) {
+    pub(super) fn after_wheel(&self, cx: &mut App) {
         let state = self.state.read(cx);
         if self.clamp(state.scroll.offset(), cx) != state.painted {
             cx.stop_propagation();
@@ -436,12 +477,8 @@ fn viewport(
 
 impl RenderOnce for ScrollArea {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let state =
-            window.use_keyed_state((self.id.clone(), "scroll"), cx, |_, _| State::default());
-        let (scroll, overflows) = {
-            let state = state.read(cx);
-            (state.scroll.clone(), state.overflows)
-        };
+        let scrolling = Scrolling::new(&self.id, self.axes, window, cx);
+        let (scroll, overflows) = (scrolling.handle(cx), scrolling.overflows(cx));
         let focus = focus::handle(&self.id, window, cx).tab_stop(overflows);
         let focus_visible = overflows && focus::is_visible(&focus, window);
         let ring = cx.theme().colors.ring.opacity(0.5);
@@ -452,11 +489,7 @@ impl RenderOnce for ScrollArea {
             .map_or(Pixels::ZERO, |radius: AbsoluteLength| {
                 radius.to_pixels(window.rem_size())
             });
-        let behavior = Behavior {
-            axes: self.axes,
-            state,
-        };
-        let (keys, wheel, bars) = (behavior.clone(), behavior.clone(), behavior.clone());
+        let (keys, wheel) = (scrolling.clone(), scrolling.clone());
 
         let mut area = div()
             .id(self.id)
@@ -468,26 +501,11 @@ impl RenderOnce for ScrollArea {
             .min_w_0()
             .min_h_0();
         area.style().refine(&self.style);
-        let content_focus = focus.clone();
         area.on_key_down(move |event, _, cx| keys.on_key_down(event, cx))
             // Runs after the viewport has moved, because it is behind it.
             .on_scroll(move |_, _, cx| wheel.after_wheel(cx))
             .child(viewport(self.axes, &scroll, self.children))
-            .child(
-                canvas(
-                    move |_, window, cx| {
-                        behavior.reveal(&content_focus, window, cx);
-                        behavior.prepaint(window, cx)
-                    },
-                    move |_, visible, window, cx| {
-                        for (bar, hitbox) in visible {
-                            bars.paint_bar(bar, hitbox, window, cx);
-                        }
-                    },
-                )
-                .absolute()
-                .size_full(),
-            )
+            .child(scrolling.bars(&focus))
             // After the canvas, which would take its own request.
             .map(|this| focus::track(this, &focus, cx))
             .when(focus_visible, |this| this.child(focus::ring(ring, radius)))

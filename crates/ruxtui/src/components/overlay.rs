@@ -26,6 +26,9 @@ pub(crate) const POPUP_LAYER: usize = 2;
 pub(crate) const TOOLTIP_LAYER: usize = 3;
 pub(crate) const TOAST_LAYER: usize = 4;
 
+/// Key context of the layers that keep the keyboard while they have the focus.
+pub(crate) const KEY_CONTEXT: &str = "RuxtuiLayer";
+
 const GAP: f32 = 4.;
 const WINDOW_MARGIN: f32 = 8.;
 
@@ -238,12 +241,13 @@ pub(crate) fn surface(cx: &App) -> Div {
         inset: false,
     };
     div()
+        .key_context(KEY_CONTEXT)
         .occlude()
         .flex()
         .flex_col()
         .rounded(theme.radius)
         .border_1()
-        .border_color(theme.colors.foreground.opacity(0.1))
+        .border_color(theme.colors.border)
         .bg(theme.colors.popover)
         .shadow(vec![shadow(4., 6., -1.), shadow(2., 4., -2.)])
         .text_color(theme.colors.popover_foreground)

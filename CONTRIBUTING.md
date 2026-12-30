@@ -44,4 +44,4 @@ Line coverage stays at 90% or more. Look at the component in the Showcase in bot
 
 - Open the pull request against `develop`, with one subject.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org): `feat: add the Tabs component`.
-- By contributing, you agree that your work is under the [MIT license](LICENSE).
+- By contributing, you agree that your work is under the [Apache License 2.0](LICENSE).

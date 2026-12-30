@@ -1,15 +1,18 @@
+mod cards;
+
 use gpui::{
     Context, Div, Entity, Focusable, IntoElement, ParentElement, Render, Styled, Window, div,
     prelude::*, px,
 };
 use ruxtui::{
-    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, Card, CardContent, CardDescription,
-    CardFooter, CardHeader, CardTitle, Checkbox, Icon, IconName, Input, Label, Select, Separator,
-    Switch, Tooltip,
+    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, Calendar, Card, CardContent,
+    CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Date, Field, Icon, IconName,
+    Input, Label, Select, Separator, Slider, Switch, Tooltip,
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
 const NOTIFICATIONS: [&str; 3] = ["Failed deployments", "Security alerts", "Weekly summary"];
+const EDITOR_FONTS: [&str; 3] = ["Geist Mono", "JetBrains Mono", "Fira Code"];
 const ROLES: [&str; 3] = ["Viewer", "Editor", "Owner"];
 
 const DEPLOYMENTS: [(&str, &str, &str, BadgeVariant); 3] = [
@@ -36,6 +39,10 @@ pub struct Overview {
     accepted: bool,
     role: usize,
     notifications: [bool; NOTIFICATIONS.len()],
+    editor_font: usize,
+    font_size: f32,
+    wrap_lines: bool,
+    due: Date,
 }
 
 impl Overview {
@@ -47,6 +54,10 @@ impl Overview {
             accepted: true,
             role: 1,
             notifications: [true, true, false],
+            editor_font: 0,
+            font_size: 14.,
+            wrap_lines: true,
+            due: Date::today(),
         }
     }
 
@@ -182,6 +193,63 @@ impl Overview {
                     ),
             )
     }
+
+    fn editor(&self, cx: &mut Context<Self>) -> Card {
+        Card::new()
+            .child(
+                CardHeader::new()
+                    .child(CardTitle::new("Editor"))
+                    .child(CardDescription::new("How your files look")),
+            )
+            .child(
+                CardContent::new()
+                    .child(
+                        Field::new("editor-font", "Font").child(
+                            Select::new("editor-font", "Font")
+                                .options(EDITOR_FONTS)
+                                .selected(Some(self.editor_font))
+                                .on_change(cx.listener(|this, font: &usize, _, cx| {
+                                    this.editor_font = *font;
+                                    cx.notify();
+                                })),
+                        ),
+                    )
+                    .child(
+                        Field::new("editor-size", format!("Size: {}", self.font_size)).child(
+                            Slider::new("editor-size", "Size")
+                                .range(10., 24.)
+                                .value(self.font_size)
+                                .on_change(cx.listener(|this, size: &f32, _, cx| {
+                                    this.font_size = *size;
+                                    cx.notify();
+                                })),
+                        ),
+                    )
+                    .child(
+                        Switch::new("editor-wrap", "Wrap long lines")
+                            .checked(self.wrap_lines)
+                            .on_change(cx.listener(|this, wrap: &bool, _, cx| {
+                                this.wrap_lines = *wrap;
+                                cx.notify();
+                            })),
+                    ),
+            )
+    }
+
+    fn calendar(&self, cx: &mut Context<Self>) -> Card {
+        Card::new().child(
+            CardContent::new().child(
+                div().flex().justify_center().child(
+                    Calendar::new("due", "Due date")
+                        .selected(Some(self.due))
+                        .on_change(cx.listener(|this, due: &Date, _, cx| {
+                            this.due = *due;
+                            cx.notify();
+                        })),
+                ),
+            ),
+        )
+    }
 }
 
 fn field(label: &'static str, input: &Entity<Input>, cx: &Context<Overview>) -> Div {
@@ -210,13 +278,26 @@ impl Render for Overview {
             .items_start()
             .gap(space::XL)
             .w_full()
-            .max_w(px(860.))
+            .max_w(px(1240.))
             .mx_auto()
-            .child(column().child(self.account(cx)).child(self.team(cx)))
+            .child(
+                column()
+                    .child(self.account(cx))
+                    .child(self.team(cx))
+                    .child(cards::people(cx))
+                    .child(cards::disk_space()),
+            )
             .child(
                 column()
                     .child(self.deployments(cx))
-                    .child(self.notifications(cx)),
+                    .child(self.notifications(cx))
+                    .child(cards::controls()),
+            )
+            .child(
+                column()
+                    .child(cards::builds(cx))
+                    .child(self.editor(cx))
+                    .child(self.calendar(cx)),
             )
     }
 }
@@ -243,5 +324,17 @@ mod tests {
             overview.read_with(cx, |overview, _| overview.notifications),
             [false, true, false]
         );
+    }
+
+    #[gpui::test]
+    fn updates_the_editor_settings(cx: &mut TestAppContext) {
+        let (overview, cx) = open(cx, Overview::new);
+        // Back from the end: the month of the calendar has three stops, then the switch.
+        cx.simulate_keystrokes("shift-tab shift-tab shift-tab shift-tab shift-tab right");
+        overview.read_with(cx, |overview, _| assert_eq!(overview.font_size, 15.));
+        activate(cx, 1);
+        overview.read_with(cx, |overview, _| assert!(!overview.wrap_lines));
+        cx.simulate_keystrokes("shift-tab shift-tab down down enter");
+        overview.read_with(cx, |overview, _| assert_eq!(overview.editor_font, 1));
     }
 }

@@ -1,17 +1,19 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, BoxShadow, ElementId, IntoElement, ParentElement, RenderOnce, Role,
-    SharedString, Styled, Window, black, div, point, prelude::*, px, transparent_black,
+    AnyElement, App, BoxShadow, Div, ElementId, IntoElement, ParentElement, Pixels, RenderOnce,
+    Role, SharedString, Stateful, Styled, Window, black, div, point, prelude::*, px,
+    transparent_black,
 };
 
 use super::focus;
 use crate::{
-    ActiveTheme,
+    ActiveTheme, Theme,
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
-const LIST_PADDING: f32 = 3.;
+/// Space between a list of tabs and its tabs.
+pub(super) const LIST_PADDING: f32 = 3.;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -82,6 +84,46 @@ impl ParentElement for Tabs {
     }
 }
 
+pub(super) fn tab_radius(theme: &Theme) -> Pixels {
+    theme.radius - px(2.)
+}
+
+/// Look of a tab on the muted fill of its list: the open one is raised.
+pub(super) fn surface(
+    tab: Stateful<Div>,
+    is_open: bool,
+    focus_visible: bool,
+    theme: &Theme,
+) -> Stateful<Div> {
+    let colors = &theme.colors;
+    let foreground = colors.foreground;
+    let border = match (focus_visible, is_open && theme.is_dark()) {
+        (true, _) => colors.ring,
+        (_, true) => colors.input,
+        _ => transparent_black(),
+    };
+    tab.rounded(tab_radius(theme))
+        .border_1()
+        .border_color(border)
+        .cursor_pointer()
+        .text_color(foreground.opacity(0.7))
+        .hover(|style| style.text_color(foreground))
+        .when(is_open, |this| {
+            this.text_color(foreground).map(|this| {
+                if theme.is_dark() {
+                    return this.bg(theme.control_fill());
+                }
+                this.bg(colors.background).shadow(vec![BoxShadow {
+                    color: black().opacity(0.1),
+                    offset: point(px(0.), px(1.)),
+                    blur_radius: px(3.),
+                    spread_radius: px(0.),
+                    inset: false,
+                }])
+            })
+        })
+}
+
 impl RenderOnce for Tabs {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let count = self.tabs.len();
@@ -102,8 +144,7 @@ impl RenderOnce for Tabs {
         });
         let theme = cx.theme();
         let colors = &theme.colors;
-        let foreground = colors.foreground;
-        let radius = theme.radius - px(2.);
+        let radius = tab_radius(theme);
         let open_name = self.tabs.get(selected).cloned();
 
         let tabs: Vec<_> = self
@@ -114,11 +155,6 @@ impl RenderOnce for Tabs {
             .map(|(index, (name, handle))| {
                 let is_open = index == selected;
                 let focus_visible = focus::is_visible(handle, window);
-                let border = match (focus_visible, is_open && theme.is_dark()) {
-                    (true, _) => colors.ring,
-                    (_, true) => colors.input,
-                    _ => transparent_black(),
-                };
                 let open = open.clone();
                 div()
                     .id(index)
@@ -133,26 +169,7 @@ impl RenderOnce for Tabs {
                     .items_center()
                     .h_full()
                     .px(space::SM)
-                    .rounded(radius)
-                    .border_1()
-                    .border_color(border)
-                    .cursor_pointer()
-                    .text_color(foreground.opacity(0.7))
-                    .hover(|style| style.text_color(foreground))
-                    .when(is_open, |this| {
-                        this.text_color(foreground).map(|this| {
-                            if theme.is_dark() {
-                                return this.bg(theme.control_fill());
-                            }
-                            this.bg(colors.background).shadow(vec![BoxShadow {
-                                color: black().opacity(0.1),
-                                offset: point(px(0.), px(1.)),
-                                blur_radius: px(3.),
-                                spread_radius: px(0.),
-                                inset: false,
-                            }])
-                        })
-                    })
+                    .map(|this| surface(this, is_open, focus_visible, theme))
                     .when(focus_visible, |this| {
                         this.child(focus::ring(colors.ring.opacity(0.5), radius))
                     })

@@ -28,7 +28,7 @@ impl Query {
     }
 }
 
-fn fold(text: &str) -> String {
+pub(super) fn fold(text: &str) -> String {
     text.chars()
         .flat_map(char::to_lowercase)
         // Accents typed as separate characters.

@@ -47,5 +47,5 @@ cargo doc -p ruxtui --no-deps --open      # API documentation
 cargo build --release -p ruxtui-showcase  # production build
 
 # browser build, used by the website (once: rustup target add wasm32-unknown-unknown)
-cargo build --release --lib -p ruxtui-showcase --target wasm32-unknown-unknown
+cargo build --profile wasm --lib -p ruxtui-showcase --target wasm32-unknown-unknown
 ```
