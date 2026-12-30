@@ -1,54 +1,54 @@
+use std::fmt;
+
 use gpui::{App, Hsla, IntoElement, Rems, RenderOnce, Styled, Window, rems, svg};
 
-macro_rules! icons {
-    ($($(#[$doc:meta])* $name:ident => $file:literal,)*) => {
-        /// Bundled [Lucide](https://lucide.dev) icons.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub enum IconName {
-            $($(#[$doc])* $name,)*
-        }
+/// Names a [Lucide](https://lucide.dev/icons) icon: `git-branch` is
+/// `IconName::GitBranch`.
+///
+/// Every icon is a constant that carries its own drawing, so an application only
+/// includes the icons it uses.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct IconName {
+    name: &'static str,
+    svg: &'static str,
+}
 
+impl IconName {
+    /// The name in Lucide, such as `git-branch`.
+    pub const fn name(self) -> &'static str {
+        self.name
+    }
+}
+
+impl fmt::Debug for IconName {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("IconName").field(&self.name).finish()
+    }
+}
+
+macro_rules! lucide {
+    ($($icon:ident $name:literal $shapes:literal;)*) => {
+        // Written like enum variants, so that `IconName::GitBranch` reads as a name.
+        #[allow(non_upper_case_globals)]
         impl IconName {
-            /// Every bundled icon.
-            pub const ALL: &[Self] = &[$(Self::$name,)*];
+            $(
+                #[doc = concat!("`", $name, "`")]
+                pub const $icon: Self = Self {
+                    name: $name,
+                    svg: concat!(
+                        r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">"#,
+                        $shapes,
+                        "</svg>",
+                    ),
+                };
+            )*
 
-            fn svg(self) -> &'static [u8] {
-                match self {
-                    $(Self::$name => include_bytes!(concat!("../../assets/icons/", $file)),)*
-                }
-            }
+            /// Every icon. Using this list includes all of them in the application.
+            pub const ALL: &[Self] = &[$(Self::$icon,)*];
         }
     };
 }
-
-icons! {
-    /// `arrow-right`
-    ArrowRight => "arrow-right.svg",
-    /// `arrow-up`
-    ArrowUp => "arrow-up.svg",
-    /// `check`
-    Check => "check.svg",
-    /// `chevron-down`
-    ChevronDown => "chevron-down.svg",
-    /// `circle-check`
-    CircleCheck => "circle-check.svg",
-    /// `git-branch`
-    GitBranch => "git-branch.svg",
-    /// `mail`
-    Mail => "mail.svg",
-    /// `moon`
-    Moon => "moon.svg",
-    /// `plus`
-    Plus => "plus.svg",
-    /// `search`
-    Search => "search.svg",
-    /// `sun`
-    Sun => "sun.svg",
-    /// `trash`
-    Trash => "trash.svg",
-    /// `x`
-    X => "x.svg",
-}
+mod lucide;
 
 /// Vector icon. Takes the surrounding text color unless one is set.
 ///
@@ -90,7 +90,7 @@ impl RenderOnce for Icon {
     fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
         let color = self.color.unwrap_or_else(|| window.text_style().color);
         svg()
-            .data(self.name.svg())
+            .data(self.name.svg.as_bytes())
             .flex_none()
             .size(self.size)
             .text_color(color)
@@ -102,11 +102,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn icons_inherit_color_and_share_the_lucide_grid() {
+    fn names_follow_lucide() {
+        assert_eq!(IconName::GitBranch.name(), "git-branch");
+        assert_eq!(format!("{:?}", IconName::X), "IconName(\"x\")");
+        assert!(IconName::ALL.contains(&IconName::ArrowDown01));
+    }
+
+    #[gpui::test]
+    fn gpui_can_draw_every_icon(cx: &mut gpui::TestAppContext) {
+        let renderer = cx.update(|cx| cx.svg_renderer());
         for icon in IconName::ALL {
-            let svg = std::str::from_utf8(icon.svg()).unwrap();
-            assert!(svg.contains("viewBox=\"0 0 24 24\""), "{icon:?}");
-            assert!(svg.contains("stroke=\"currentColor\""), "{icon:?}");
+            assert!(renderer.parse_svg(icon.svg.as_bytes()).is_ok(), "{icon:?}");
         }
     }
 }

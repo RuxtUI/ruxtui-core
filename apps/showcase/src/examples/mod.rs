@@ -28,6 +28,9 @@ mod dialog {
     pub mod confirmation;
     pub mod form;
 }
+mod icon {
+    pub mod sizes;
+}
 mod input {
     pub mod disabled;
     pub mod editing;
@@ -140,6 +143,9 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
+        sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;
     }
     input, "Input", "A single line of editable text." => {
         editing, "Editing", "Supports selection, clipboard, word navigation and input methods." => View::new;
