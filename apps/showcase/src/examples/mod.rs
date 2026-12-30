@@ -43,6 +43,10 @@ mod dialog {
 mod empty_state {
     pub mod action;
 }
+mod field {
+    pub mod form;
+    pub mod validation;
+}
 mod icon {
     pub mod sizes;
 }
@@ -201,6 +205,10 @@ components! {
     }
     empty_state, "Empty State", "What a page shows when it has no content yet." => {
         action, "With actions", "Say why it is empty and what to do next." => |_| View;
+    }
+    field, "Field", "A control with its label, help text and error." => {
+        validation, "Validation", "The error takes the place of the help text." => View::new;
+        form, "Form", "Every control works with the keyboard." => View::new;
     }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;

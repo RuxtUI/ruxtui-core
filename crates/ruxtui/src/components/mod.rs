@@ -7,6 +7,7 @@ mod card;
 mod checkbox;
 mod dialog;
 mod empty_state;
+mod field;
 mod focus;
 mod icon;
 mod input;
@@ -37,6 +38,7 @@ pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardT
 pub use checkbox::Checkbox;
 pub use dialog::Dialog;
 pub use empty_state::EmptyState;
+pub use field::Field;
 pub use icon::{Icon, IconName};
 pub(crate) use input::bind_keys as bind_input_keys;
 pub use input::{Input, InputChange};

@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - ToggleGroup, a row of toggles with arrow key navigation.
 - ButtonGroup, related buttons joined in one row.
 - Slider, which picks a number by dragging or with the arrows.
+- Field, a control with its label, help text and error message.
 
 ### Changed
 
