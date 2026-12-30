@@ -12,7 +12,7 @@ categories = ["gui"]
 
 [dependencies]
 gpui.workspace = true
-jiff = "0.2"
+jiff = "1.1"
 unicode-segmentation = "1"
 
 # Without it, asking for the current time panics in the browser.
