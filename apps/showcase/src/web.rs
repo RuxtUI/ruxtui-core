@@ -52,7 +52,7 @@ fn start(example: Option<String>, dark: bool, cx: &mut App) -> gpui::Result<()> 
         theme(dark).apply(cx);
         return Ok(());
     };
-    crate::init(cx)?;
+    ruxtui::init(cx)?;
     theme(dark).apply(cx);
     let view = examples::build(&id, cx).unwrap_or_else(|| panic!("unknown example: {id}"));
     cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Preview(view)))

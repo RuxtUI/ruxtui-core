@@ -46,7 +46,7 @@ actions!(
     ]
 );
 
-/// Sets up the library: registers the font, Tab navigation, the [`Input`] key
+/// Sets up the library: registers the fonts, Tab navigation, the [`Input`] key
 /// bindings and the theme, which starts light or dark to match the system.
 ///
 /// Call it once, before opening the first window.
@@ -55,6 +55,7 @@ pub fn init(cx: &mut App) -> Result<()> {
         Cow::Borrowed(include_bytes!("../assets/fonts/Geist-Regular.ttf")),
         Cow::Borrowed(include_bytes!("../assets/fonts/Geist-Medium.ttf")),
         Cow::Borrowed(include_bytes!("../assets/fonts/Geist-SemiBold.ttf")),
+        Cow::Borrowed(include_bytes!("../assets/fonts/GeistMono-Regular.ttf")),
     ])?;
     bind_focus_keys(cx);
     components::bind_input_keys(cx);

@@ -84,6 +84,7 @@ mod toggle_group;
 mod toolbar;
 mod tooltip;
 mod tree;
+mod typography;
 mod virtual_list;
 mod window_frame;
 
@@ -166,5 +167,6 @@ pub use toggle_group::ToggleGroup;
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::Tooltip;
 pub use tree::{Tree, TreeNode, TreeToggle};
+pub use typography::{Code, Heading, HeadingLevel, Paragraph, ParagraphVariant, TextList};
 pub use virtual_list::{VirtualList, VirtualListHandle};
 pub use window_frame::WindowFrame;

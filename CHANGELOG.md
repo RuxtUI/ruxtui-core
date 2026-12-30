@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
 - TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.
 - ChipGroup, short entries that the user can remove, with one Tab stop.
+- Heading, Paragraph, TextList and Code, the typography of a page.
+- `Theme::mono_font_family`, the font of code. Geist Mono now comes with the library.
 - ColorPicker, a field that picks a color with the pointer, the keyboard, its hex code or a ready color, with an optional opacity.
 - Autocomplete, a list of suggestions for an Input that opens while the user types and still accepts any text.
 - Status, a colored dot with the name of the state of a person, a device or a service.
@@ -18,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - Toast shows the icon of a success in green and the icon of a warning in amber.
-- `ThemeColors` has two more fields, `success` and `warning`. Code that writes every field has to set them. Code that starts from `Theme::light` or `Theme::dark` does not change.
+- `ThemeColors` has two more fields, `success` and `warning`, and `Theme` has `mono_font_family`. Code that writes every field has to set them. Code that starts from `Theme::light` or `Theme::dark` does not change.
 
 ## 0.3.0 - 2026-12-30
 

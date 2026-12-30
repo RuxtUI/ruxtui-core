@@ -70,6 +70,8 @@ pub struct Theme {
     pub mode: ThemeMode,
     /// Interface font family.
     pub font_family: SharedString,
+    /// Font family of code, with characters of the same width.
+    pub mono_font_family: SharedString,
     /// Corner radius of controls. Every other radius derives from it.
     pub radius: Pixels,
     /// Palette.
@@ -162,6 +164,7 @@ impl Theme {
         Self {
             mode,
             font_family: "Geist".into(),
+            mono_font_family: "Geist Mono".into(),
             radius: px(10.),
             colors,
         }

@@ -288,6 +288,10 @@ mod tree {
     pub mod files;
     pub mod lazy;
 }
+mod typography {
+    pub mod article;
+    pub mod variants;
+}
 mod virtual_list {
     pub mod jump;
     pub mod selection;
@@ -672,6 +676,10 @@ components! {
     tree, "Tree", "A hierarchy that opens and closes, such as files in folders." => {
         files, "Files", "Folders and files with their icons. Enter or a double click activates a node." => |_| View::default();
         lazy, "Loading on demand", "The children arrive a second after the branch first opens." => |_| View::default();
+    }
+    typography, "Typography", "Titles, paragraphs, lists and code for screens with text." => {
+        article, "Article", "The level of a heading is also what screen readers use to move." => |_| View;
+        variants, "Texts", "The variants of a paragraph, and a list without an order." => |_| View;
     }
     virtual_list, "Virtual List", "A list that only draws the rows on screen." => {
         selection, "Selection", "Ten thousand rows with one selected. Enter or a double click opens it." => |_| View::default();

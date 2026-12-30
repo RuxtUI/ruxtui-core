@@ -314,7 +314,7 @@ impl ThemePanel {
                     .border_1()
                     .border_color(theme.colors.border)
                     .bg(theme.colors.muted.opacity(0.5))
-                    .font_family("Geist Mono")
+                    .font_family(theme.mono_font_family.clone())
                     .font_features(FontFeatures::disable_ligatures())
                     .text_token(text::SM)
                     .whitespace_nowrap()

@@ -13,7 +13,7 @@ Native interface components for GPUI, written in Rust, with a Showcase applicati
 ## Technologies
 
 - Rust 2024 + GPUI 0.3
-- Geist + Geist Mono (embedded fonts, OFL license)
+- Geist + Geist Mono (fonts that come with the library, OFL license)
 - Lucide (embedded icons, ISC license)
 
 ## Configuration

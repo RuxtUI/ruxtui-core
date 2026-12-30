@@ -10,25 +10,15 @@ mod theme_panel;
 #[cfg(target_family = "wasm")]
 mod web;
 
-use std::borrow::Cow;
-
 use gpui::{
     App, Bounds, Result, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 
 use showcase::Showcase;
 
-fn init(cx: &mut App) -> Result<()> {
-    ruxtui::init(cx)?;
-    cx.text_system()
-        .add_fonts(vec![Cow::Borrowed(include_bytes!(
-            "../assets/GeistMono-Regular.ttf"
-        ))])
-}
-
-/// Loads the fonts and opens the Showcase window.
+/// Sets up the library and opens the Showcase window.
 pub fn open(cx: &mut App) -> Result<()> {
-    init(cx)?;
+    ruxtui::init(cx)?;
     let bounds = Bounds::centered(None, size(px(1480.), px(920.)), cx);
     cx.open_window(
         WindowOptions {
