@@ -24,6 +24,7 @@ use crate::{
 pub(crate) const DIALOG_LAYER: usize = 1;
 pub(crate) const POPUP_LAYER: usize = 2;
 pub(crate) const TOOLTIP_LAYER: usize = 3;
+pub(crate) const TOAST_LAYER: usize = 4;
 
 const GAP: f32 = 4.;
 const WINDOW_MARGIN: f32 = 8.;

@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - NumberInput, which takes a number by typing, with the arrows or with its buttons.
 - InputGroup, which puts icons, text, keys and buttons inside the outline of an Input.
 - LiveRegion, text that screen readers announce when it changes.
+- Toast, a short notice that leaves by itself. `app_root` shows it in the corner of the window.
 
 ### Changed
 

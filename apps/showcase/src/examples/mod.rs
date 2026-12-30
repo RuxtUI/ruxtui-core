@@ -157,6 +157,10 @@ mod textarea {
     pub mod message;
     pub mod states;
 }
+mod toast {
+    pub mod action;
+    pub mod variants;
+}
 mod toggle {
     pub mod interaction;
     pub mod variants;
@@ -384,6 +388,10 @@ components! {
     textarea, "Textarea", "Several lines of editable text." => {
         message, "Message", "It grows up to six rows and then scrolls. Ctrl+Enter or Cmd+Enter submits." => View::new;
         states, "Invalid and disabled", "The application decides what is valid. A disabled field takes neither focus nor edits." => View::new;
+    }
+    toast, "Toast", "A short notice that leaves by itself." => {
+        variants, "Variants", "The icon tells them apart. The destructive one interrupts a screen reader." => |_| View;
+        action, "With an action", "The notice waits while the pointer is over it. Click the button inside it to undo." => |_| View::default();
     }
     toggle, "Toggle", "A button that stays pressed." => {
         interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();
