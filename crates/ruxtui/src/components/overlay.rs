@@ -10,8 +10,8 @@ use std::time::Duration;
 
 use gpui::{
     Anchor, Anchored, AnchoredPositionMode, Animation, AnimationExt as _, AnyElement, App, Bounds,
-    BoxShadow, DispatchPhase, Div, ElementId, HitboxBehavior, IntoElement, MouseDownEvent, Pixels,
-    Point, Styled, Window, anchored, black, canvas, deferred, div, point, prelude::*, px,
+    BoxShadow, DispatchPhase, Div, ElementId, Entity, HitboxBehavior, IntoElement, MouseDownEvent,
+    Pixels, Point, Styled, Window, anchored, black, canvas, deferred, div, point, prelude::*, px,
 };
 
 use crate::{
@@ -140,6 +140,15 @@ impl Placement {
     }
 }
 
+fn trigger_state(id: &ElementId, window: &mut Window, cx: &mut App) -> Entity<Bounds<Pixels>> {
+    window.use_keyed_state((id.clone(), "trigger"), cx, |_, _| Bounds::default())
+}
+
+/// The bounds that [`trigger`] returns, for a layer that goes inside the trigger itself.
+pub(crate) fn trigger_bounds(id: &ElementId, window: &mut Window, cx: &mut App) -> Bounds<Pixels> {
+    *trigger_state(id, window, cx).read(cx)
+}
+
 /// Wraps the elements a layer is attached to. Returns the wrapper, which the layer goes
 /// into, and the bounds the elements had in the last frame, in window coordinates.
 pub(crate) fn trigger(
@@ -148,9 +157,7 @@ pub(crate) fn trigger(
     window: &mut Window,
     cx: &mut App,
 ) -> (Div, Bounds<Pixels>) {
-    let state = window.use_keyed_state((id.clone(), "trigger"), cx, |_, _| {
-        Bounds::<Pixels>::default()
-    });
+    let state = trigger_state(id, window, cx);
     let bounds = *state.read(cx);
     let elements: Vec<_> = elements.into_iter().collect();
     let count = elements.len();

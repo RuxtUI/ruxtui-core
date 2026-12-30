@@ -18,6 +18,9 @@ pub(super) struct PickerField<'a> {
     pub icon: Option<IconName>,
     pub size: ControlSize,
     pub open: bool,
+    /// While the open layer has the focus of the field, a handle for the place of the field
+    /// in the Tab order.
+    pub place: Option<FocusHandle>,
     pub disabled: bool,
     pub invalid: bool,
 }
@@ -78,9 +81,11 @@ impl PickerField<'_> {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
-                focus::track(this, focus, cx)
-                    .cursor_pointer()
-                    .hover(|style| style.bg(hover))
+                let this = match self.place {
+                    Some(place) => this.child(div().absolute().track_focus(&place)),
+                    None => focus::track(this, focus, cx),
+                };
+                this.cursor_pointer().hover(|style| style.bg(hover))
             })
             .children(
                 self.icon

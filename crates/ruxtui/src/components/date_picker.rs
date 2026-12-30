@@ -194,6 +194,7 @@ impl RenderOnce for DatePicker {
             icon: Some(IconName::Calendar),
             size: self.size,
             open,
+            place: None,
             disabled: self.disabled,
             invalid: self.invalid,
         }

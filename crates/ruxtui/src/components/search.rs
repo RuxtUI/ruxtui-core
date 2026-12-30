@@ -1,10 +1,31 @@
-/// Whether `text` contains every word of `query`. Case and the accents of Latin letters
-/// do not count, so "sao" finds "São Paulo".
-pub(super) fn matches(query: &str, text: &str) -> bool {
-    let text = fold(text);
-    fold(query)
-        .split_whitespace()
-        .all(|word| text.contains(word))
+/// What the user typed to search a list, ready to compare. Case and the accents of Latin
+/// letters do not count, so "sao" finds "São Paulo".
+pub(super) struct Query {
+    words: Vec<String>,
+}
+
+impl Query {
+    pub fn new(text: &str) -> Self {
+        Self {
+            words: fold(text).split_whitespace().map(Into::into).collect(),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.words.is_empty()
+    }
+
+    /// Whether every word is somewhere in one of `texts`, in any order. An empty query
+    /// matches everything.
+    pub fn matches<'a>(&self, texts: impl IntoIterator<Item = &'a str>) -> bool {
+        if self.is_empty() {
+            return true;
+        }
+        let texts: Vec<_> = texts.into_iter().map(fold).collect();
+        self.words
+            .iter()
+            .all(|word| texts.iter().any(|text| text.contains(word)))
+    }
 }
 
 fn fold(text: &str) -> String {
@@ -37,23 +58,42 @@ fn fold(text: &str) -> String {
 mod tests {
     use super::*;
 
+    fn matches(query: &str, texts: &[&str]) -> bool {
+        Query::new(query).matches(texts.iter().copied())
+    }
+
     #[test]
-    fn finds_every_word_in_any_order() {
-        assert!(matches("", "Rust"));
-        assert!(matches("  ", "Rust"));
-        assert!(matches("us", "Rust"));
-        assert!(matches("york new", "New York"));
-        assert!(!matches("new jersey", "New York"));
+    fn finds_every_word_in_any_order_and_case() {
+        assert!(matches("SET", &["Open settings"]));
+        assert!(matches("settings open", &["Open settings"]));
+        assert!(matches("É", &["Relatório é"]));
+        assert!(!matches("open file", &["Open settings"]));
+    }
+
+    #[test]
+    fn a_word_can_come_from_any_text() {
+        assert!(matches("billing invoice", &["Billing", "invoice", "card"]));
+        assert!(
+            !matches("gin", &["Billing", "invoice"]),
+            "texts are not joined"
+        );
+    }
+
+    #[test]
+    fn blank_text_matches_everything() {
+        assert!(Query::new("  ").is_empty());
+        assert!(matches("  ", &["Billing"]));
+        assert!(matches("", &[]));
     }
 
     #[test]
     fn ignores_case_and_accents() {
-        assert!(matches("SAO", "São Paulo"));
-        assert!(matches("são", "Sao Paulo"));
-        assert!(matches("istanbul", "İstanbul"));
-        assert!(matches("lodz", "Łódź"));
-        assert!(matches("cafe", "Cafe\u{301}"));
-        assert!(matches("東", "東京"));
+        assert!(matches("SAO", &["São Paulo"]));
+        assert!(matches("são", &["Sao Paulo"]));
+        assert!(matches("istanbul", &["İstanbul"]));
+        assert!(matches("lodz", &["Łódź"]));
+        assert!(matches("cafe", &["Cafe\u{301}"]));
+        assert!(matches("東", &["東京"]));
         assert!(
             fold("ÀÇĆĎÉĞÎŁÑÖŘŠȚÜÝŽ") == "accdegilnorstuyz",
             "one letter of each kind"

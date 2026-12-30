@@ -11,10 +11,12 @@ use super::{
     picker_field::PickerField,
 };
 use crate::{
-    ActiveTheme,
+    ActiveTheme, FocusNext, FocusPrevious,
     tokens::{ControlSize, space},
 };
 
+/// Absolute children start inside the border of the field.
+const BORDER: Pixels = px(1.);
 const MIN_LIST_WIDTH: f32 = 144.;
 const MAX_LIST_HEIGHT: f32 = 288.;
 const MIN_LIST_HEIGHT: f32 = 64.;
@@ -249,6 +251,7 @@ fn max_list_height(field: Bounds<Pixels>, window_height: Pixels) -> Pixels {
 fn list(
     behavior: &Behavior,
     label: SharedString,
+    focus: &FocusHandle,
     field: Bounds<Pixels>,
     window: &Window,
     cx: &App,
@@ -260,7 +263,9 @@ fn list(
         .role(Role::ListBox)
         .aria_label(label)
         .debug_selector(|| "ruxtui-select-list".into())
-        // Keeps focus on the field, which handles the keyboard.
+        // GPUI only announces an active option inside the element with the focus, so the list
+        // takes the focus of the field. The keys still reach the field, which is around it.
+        .track_focus(&focus.clone().tab_stop(false))
         .on_any_mouse_down(|_, window, _| window.prevent_default())
         .w(field.size.width.max(px(MIN_LIST_WIDTH)))
         .max_h(max_list_height(field, window.viewport_size().height))
@@ -295,7 +300,8 @@ impl Select {
 
 impl RenderOnce for Select {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let focus = focus::handle(&self.id, window, cx);
+        // The open list turns the stop off, and every copy of a handle shares it.
+        let focus = focus::handle(&self.id, window, cx).tab_stop(true);
         let state = self.state(&focus, window, cx);
         let open = state.read(cx).open;
         let behavior = Behavior {
@@ -304,6 +310,9 @@ impl RenderOnce for Select {
             selected: self.selected,
             on_change: self.on_change,
         };
+
+        let place = open
+            .then(|| focus::handle(&(self.id.clone(), "place").into(), window, cx).tab_stop(false));
 
         let field = PickerField {
             id: &self.id,
@@ -315,6 +324,7 @@ impl RenderOnce for Select {
             icon: None,
             size: self.size,
             open,
+            place: place.clone(),
             disabled: self.disabled,
             invalid: false,
         }
@@ -330,20 +340,60 @@ impl RenderOnce for Select {
                     }
                 })
         })
-        .child(Icon::new(IconName::ChevronDown).color(cx.theme().colors.muted_foreground));
+        .child(Icon::new(IconName::ChevronDown).color(cx.theme().colors.muted_foreground))
+        .when_some(place, |this, place| {
+            // Tab continues from the field. Whoever moves the focus runs after this.
+            let next = place.clone();
+            let this = this
+                .on_action(move |_: &FocusNext, window, cx| {
+                    window.focus(&next, cx);
+                    cx.propagate();
+                })
+                .on_action(move |_: &FocusPrevious, window, cx| {
+                    window.focus(&place, cx);
+                    cx.propagate();
+                });
+            let bounds = overlay::trigger_bounds(&self.id, window, cx);
+            this.child(
+                div()
+                    .absolute()
+                    .inset(-BORDER)
+                    .child(list(&behavior, self.label, &focus, bounds, window, cx)),
+            )
+        });
 
-        let (wrapper, bounds) = overlay::trigger(&self.id, [field.into_any_element()], window, cx);
-        wrapper.w_full().when(open, |this| {
-            this.child(list(&behavior, self.label, bounds, window, cx))
-        })
+        let (wrapper, _) = overlay::trigger(&self.id, [field.into_any_element()], window, cx);
+        wrapper.w_full()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::{point, size};
+    use gpui::{TestAppContext, point, size};
 
     use super::*;
+    use crate::components::testing::{draw, press};
+
+    #[gpui::test]
+    fn screen_readers_follow_the_active_option(cx: &mut TestAppContext) {
+        let cx = draw(cx, || {
+            div()
+                .w(px(200.))
+                .child(Select::new("role", "Role").options(["Viewer", "Editor"]))
+        });
+        press(cx, "tab down");
+        cx.simulate_accessibility_activation();
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let tree = cx
+            .update(|window, _| window.debug_a11y_tree_json())
+            .expect("accessibility is on");
+        assert!(tree.contains("\"ListBoxOption\""), "{tree}");
+        assert!(
+            !tree.contains("\"active_descendant_focus\": null"),
+            "{tree}"
+        );
+    }
 
     #[test]
     fn list_height_follows_the_larger_side() {

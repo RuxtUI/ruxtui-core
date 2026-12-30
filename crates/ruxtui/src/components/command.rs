@@ -1,5 +1,3 @@
-mod filter;
-
 use std::rc::Rc;
 
 use gpui::{
@@ -9,11 +7,12 @@ use gpui::{
     prelude::*, px, rems,
 };
 
-use self::filter::Query;
 use super::{
     Icon, IconName, Input, LiveRegion, Separator, dialog, focus, input, kbd,
     modal::{self, Modal},
-    scroll_area, text_editor,
+    scroll_area,
+    search::Query,
+    text_editor,
 };
 use crate::{
     ActiveTheme,

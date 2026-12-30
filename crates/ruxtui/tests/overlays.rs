@@ -251,8 +251,17 @@ fn select_works_with_the_keyboard(cx: &mut TestAppContext) {
         press(cx, close);
         assert!(!is_shown(cx, "ruxtui-select-list"), "{close}");
     }
+    assert!(
+        is_shown(cx, "ruxtui-tooltip"),
+        "Tab went to the next control"
+    );
     press(cx, "shift-tab");
     assert!(!is_shown(cx, "ruxtui-select-list"), "it stays closed");
+    press(cx, "down shift-tab space");
+    assert!(
+        form.read_with(cx, |form, _| form.on),
+        "Shift+Tab went to the switch before it"
+    );
 }
 
 #[gpui::test]

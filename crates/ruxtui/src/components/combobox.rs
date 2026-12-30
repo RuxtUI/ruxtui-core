@@ -10,7 +10,8 @@ use super::{
     Align, Icon, IconName, Input, InputChange, LiveRegion, Popover, focus,
     input::{End, Home},
     picker_field::PickerField,
-    presence, search,
+    presence,
+    search::Query,
 };
 use crate::{
     ActiveTheme, FocusNext, FocusPrevious,
@@ -576,9 +577,9 @@ impl RenderOnce for Combobox {
             (state.open, state.query.clone())
         };
         let matches: Rc<[Match]> = if open {
-            let typed = query.read(cx).value();
+            let typed = Query::new(query.read(cx).value());
             (0..self.options.len())
-                .filter(|index| search::matches(typed, &self.options[*index]))
+                .filter(|index| typed.matches([self.options[*index].as_ref()]))
                 .map(|index| Match {
                     index,
                     disabled: (self.disabled_options)(&index),
@@ -606,6 +607,7 @@ impl RenderOnce for Combobox {
             icon: None,
             size: self.size,
             open,
+            place: None,
             disabled: self.disabled,
             invalid: self.invalid,
         }
