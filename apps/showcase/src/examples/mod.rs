@@ -181,6 +181,9 @@ mod sheet {
     pub mod form;
     pub mod sides;
 }
+mod shortcut_input {
+    pub mod recording;
+}
 mod sidebar {
     pub mod navigation;
     pub mod right;
@@ -486,6 +489,9 @@ components! {
     sheet, "Sheet", "A panel that slides in from an edge of the window." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         sides, "Sides and long content", "Content that does not fit scrolls between the title and the footer." => |_| View::default();
+    }
+    shortcut_input, "Shortcut Input", "Records a keyboard shortcut for the settings of an application." => {
+        recording, "Recording", "Two commands that cannot share a shortcut." => |_| View::default();
     }
     sidebar, "Sidebar", "The navigation column of an application." => {
         navigation, "Navigation", "The button collapses it to icons. Settings then opens its pages in a menu." => |_| View::default();
