@@ -82,6 +82,10 @@ mod input {
     pub mod sizes;
     pub mod validation;
 }
+mod input_group {
+    pub mod addons;
+    pub mod button;
+}
 mod item {
     pub mod actions;
     pub mod variants;
@@ -302,6 +306,10 @@ components! {
         validation, "Validation", "The application decides what is valid. The field shows it." => View::new;
         sizes, "Sizes", "The same scale as the button." => View::new;
         disabled, "Disabled", "Takes neither focus nor edits." => View::new;
+    }
+    input_group, "Input Group", "A text field with icons, text or buttons inside its outline." => {
+        addons, "Icons, text and keys", "A click on them focuses the field." => View::new;
+        button, "Button", "Copies the text of the field." => View::new;
     }
     item, "Item", "A row with a title, a description and actions." => {
         variants, "Variants", "Default, outline and muted." => |_| View;

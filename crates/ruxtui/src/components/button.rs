@@ -122,7 +122,7 @@ pub struct Button {
     pub(super) label: SharedString,
     icon: Option<IconName>,
     trailing_icon: Option<IconName>,
-    icon_only: bool,
+    pub(super) icon_only: bool,
     children: Vec<AnyElement>,
     variant: ButtonVariant,
     size: ControlSize,

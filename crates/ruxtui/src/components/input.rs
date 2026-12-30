@@ -6,6 +6,7 @@ use gpui::{
     GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad,
     ParentElement, Pixels, Point, Rems, Render, Role, ShapedLine, SharedString, Style, Styled,
     TextAlign, UTF16Selection, Window, actions, div, fill, point, prelude::*, px, relative, size,
+    transparent_black,
 };
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -130,7 +131,7 @@ pub enum InputChange {
 /// ```
 pub struct Input {
     focus: FocusHandle,
-    label: SharedString,
+    pub(super) label: SharedString,
     text: TextBuffer,
     placeholder: SharedString,
     pub(super) size: ControlSize,
@@ -139,6 +140,9 @@ pub struct Input {
     pub(super) spin: Option<Spin>,
     scroll: Pixels,
     layout: Option<InputLayout>,
+    /// Left and right padding inside an [`InputGroup`](super::InputGroup), which draws
+    /// the outline. The group sets it every frame, so the outline returns outside one.
+    pub(super) grouped: Option<(Rems, Rems)>,
 }
 
 type StepHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
@@ -180,6 +184,7 @@ impl Input {
             spin: None,
             scroll: px(0.),
             layout: None,
+            grouped: None,
         }
     }
 
@@ -363,6 +368,7 @@ impl Focusable for Input {
 
 impl Render for Input {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let grouped = self.grouped.take();
         let theme = cx.theme();
         let colors = &theme.colors;
         let focused = !self.disabled && self.focus.is_focused(window);
@@ -398,7 +404,9 @@ impl Render for Input {
             .bg(fill)
             .text_color(colors.foreground)
             .text_token(self.size.text())
-            .when_some(ring, |this, color| this.child(focus::ring(color, radius)))
+            .when_some(ring.filter(|_| grouped.is_none()), |this, color| {
+                this.child(focus::ring(color, radius))
+            })
             .when_some(self.spin.as_ref(), |this, spin| {
                 let step = |steps| {
                     let on_step = spin.on_step.clone();
@@ -429,6 +437,14 @@ impl Render for Input {
                     .key_context(KEY_CONTEXT)
                     .cursor(CursorStyle::IBeam)
                     .on_action(cx.listener(Self::submit))
+            })
+            .when_some(grouped, |this, (left, right)| {
+                this.h_full()
+                    .pl(left)
+                    .pr(right)
+                    .border_0()
+                    .bg(transparent_black())
+                    .opacity(1.)
             })
             .child(InputText { input: cx.entity() })
     }
