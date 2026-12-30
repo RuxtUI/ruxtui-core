@@ -106,6 +106,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         ]);
     }
     super::textarea::bind_keys(cx);
+    super::command::bind_keys(cx);
 }
 
 /// Events emitted by an [`Input`] or a [`Textarea`](super::Textarea). Listen with `cx.subscribe`.

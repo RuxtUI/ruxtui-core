@@ -57,6 +57,10 @@ mod combobox {
     pub mod multiple;
     pub mod single;
 }
+mod command {
+    pub mod dialog;
+    pub mod inline;
+}
 mod context_menu {
     pub mod area;
     pub mod files;
@@ -329,6 +333,10 @@ components! {
     combobox, "Combobox", "Picks one option or several from a list with a search." => {
         single, "One option", "Type to search. The button on the right clears the choice." => |_| View::default();
         multiple, "Several options", "The list stays open, and picking an option again removes it." => |_| View::default();
+    }
+    command, "Command", "Search field over a list of actions." => {
+        dialog, "Dialog", "Press Ctrl+K, or Command+K on a Mac. Escape closes it." => View::new;
+        inline, "Inline", "The arrows move while you type, and Enter runs the item." => |_| View::default();
     }
     context_menu, "Context Menu", "Menu of actions that opens with a right click." => {
         files, "Files", "Right-click a file, or reach it with Tab and press Shift+F10." => |_| View::default();
