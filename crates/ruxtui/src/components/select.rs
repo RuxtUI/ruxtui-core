@@ -1,22 +1,23 @@
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnimationExt as _, App, Bounds, BoxShadow, CursorStyle, ElementId, Entity, FocusHandle,
-    IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    Styled, Window, anchored, black, deferred, div, point, prelude::*, px, rems,
+    App, Bounds, CursorStyle, ElementId, Entity, FocusHandle, IntoElement, KeyDownEvent,
+    ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString, Styled, Window, div,
+    prelude::*, px, rems,
 };
 
-use super::{Icon, IconName, focus, overlay};
+use super::{
+    Icon, IconName, focus,
+    overlay::{self, Align, Placement, Side},
+};
 use crate::{
     ActiveTheme,
-    tokens::{ControlSize, TextToken as _, space, text},
+    tokens::{ControlSize, TextToken as _, space},
 };
 
 const MIN_LIST_WIDTH: f32 = 144.;
 const MAX_LIST_HEIGHT: f32 = 288.;
 const MIN_LIST_HEIGHT: f32 = 64.;
-const LIST_GAP: f32 = 4.;
-const WINDOW_MARGIN: f32 = 8.;
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -24,7 +25,6 @@ struct State {
     open: bool,
     /// Option the keyboard or the mouse is on.
     active: usize,
-    trigger: Bounds<Pixels>,
     scroll: ScrollHandle,
 }
 
@@ -235,76 +235,44 @@ fn option(index: usize, is_active: bool, behavior: &Behavior, cx: &App) -> impl 
         )
 }
 
-/// Tallest list that fits above or below the field, so that it never covers it.
-fn max_list_height(field: Bounds<Pixels>, window_height: Pixels) -> Pixels {
-    let room = field.top().max(window_height - field.bottom());
-    (room - px(LIST_GAP + WINDOW_MARGIN)).clamp(px(MIN_LIST_HEIGHT), px(MAX_LIST_HEIGHT))
+fn placement() -> Placement {
+    Placement::new(Side::Bottom, Align::Start)
 }
 
-fn list(behavior: &Behavior, label: SharedString, window: &Window, cx: &App) -> impl IntoElement {
-    let theme = cx.theme();
-    let state = behavior.state.read(cx);
-    let trigger = state.trigger;
-    let close = behavior.clone();
-    let shadow = |y: f32, blur: f32, spread: f32| BoxShadow {
-        color: black().opacity(0.1),
-        offset: point(px(0.), px(y)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset: false,
-    };
+/// Tallest list that fits above or below the field, so that it never covers it.
+fn max_list_height(field: Bounds<Pixels>, window_height: Pixels) -> Pixels {
+    placement()
+        .room(field, window_height)
+        .clamp(px(MIN_LIST_HEIGHT), px(MAX_LIST_HEIGHT))
+}
 
-    let popup = div()
+fn list(
+    behavior: &Behavior,
+    label: SharedString,
+    field: Bounds<Pixels>,
+    window: &Window,
+    cx: &App,
+) -> impl IntoElement {
+    let state = behavior.state.read(cx);
+    let close = behavior.clone();
+    let surface = overlay::surface(cx)
         .id("list")
         .role(Role::ListBox)
         .aria_label(label)
         .debug_selector(|| "ruxtui-select-list".into())
-        .occlude()
         // Keeps focus on the field, which handles the keyboard.
         .on_any_mouse_down(|_, window, _| window.prevent_default())
-        .on_mouse_down_out(move |event, _, cx| {
-            // The field toggles the list itself.
-            if !trigger.contains(&event.position) {
-                close.close(cx);
-            }
-        })
-        .flex()
-        .flex_col()
-        .w(trigger.size.width.max(px(MIN_LIST_WIDTH)))
-        .max_h(max_list_height(trigger, window.viewport_size().height))
+        .w(field.size.width.max(px(MIN_LIST_WIDTH)))
+        .max_h(max_list_height(field, window.viewport_size().height))
         .overflow_y_scroll()
         .track_scroll(&state.scroll)
         .p(space::XS)
-        .rounded(theme.radius)
-        .border_1()
-        .border_color(theme.colors.foreground.opacity(0.1))
-        .bg(theme.colors.popover)
-        .shadow(vec![shadow(4., 6., -1.), shadow(2., 4., -2.)])
-        .text_color(theme.colors.popover_foreground)
-        .text_token(text::BASE)
         .children(
             (0..behavior.options.len())
                 .map(|index| option(index, index == state.active, behavior, cx)),
         );
-
-    // Placed relative to the field so it follows it in the same frame.
-    let field = Bounds::new(point(px(0.), px(0.)), trigger.size);
-    div().absolute().top_0().left_0().child(
-        deferred(
-            anchored()
-                .position_mode(gpui::AnchoredPositionMode::Local)
-                .anchor(Anchor::TopLeft)
-                .attach(field, Anchor::BottomLeft)
-                .offset(point(px(0.), px(LIST_GAP)))
-                .snap_to_window_with_margin(px(WINDOW_MARGIN))
-                .child(
-                    popup.with_animation("fade", overlay::fade_in(), |this, progress| {
-                        this.opacity(progress)
-                    }),
-                ),
-        )
-        .with_priority(overlay::POPUP_LAYER),
-    )
+    // The field toggles the list itself.
+    overlay::popup(field, placement(), move |_, cx| close.close(cx), surface)
 }
 
 impl Select {
@@ -312,7 +280,6 @@ impl Select {
         let state = window.use_keyed_state((self.id.clone(), "list"), cx, |_, _| State {
             open: false,
             active: 0,
-            trigger: Bounds::default(),
             scroll: ScrollHandle::new(),
         });
         // Tab, or a click on another control, closes the list.
@@ -356,7 +323,7 @@ impl RenderOnce for Select {
         };
 
         let field = div()
-            .id(self.id)
+            .id(self.id.clone())
             .role(Role::ComboBox)
             .aria_label(self.label.clone())
             .aria_expanded(open)
@@ -409,22 +376,16 @@ impl RenderOnce for Select {
             )
             .child(Icon::new(IconName::ChevronDown).color(colors.muted_foreground));
 
-        div()
-            .relative()
-            .w_full()
-            .on_children_prepainted(move |children, _, cx| {
-                state.update(cx, |state, _| state.trigger = children[0]);
-            })
-            .child(field)
-            .when(open, |this| {
-                this.child(list(&behavior, self.label, window, cx))
-            })
+        let (wrapper, bounds) = overlay::trigger(&self.id, [field.into_any_element()], window, cx);
+        wrapper.w_full().when(open, |this| {
+            this.child(list(&behavior, self.label, bounds, window, cx))
+        })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use gpui::size;
+    use gpui::{point, size};
 
     use super::*;
 

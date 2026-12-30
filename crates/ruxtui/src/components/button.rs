@@ -131,6 +131,8 @@ pub struct Button {
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     pub(super) joined: Option<Joined>,
+    /// Whether the popup it opens is showing, for a button that has one.
+    pub(super) expanded: Option<bool>,
 }
 
 impl Button {
@@ -150,6 +152,7 @@ impl Button {
             on_click: None,
             style: StyleRefinement::default(),
             joined: None,
+            expanded: None,
         }
     }
 
@@ -230,7 +233,12 @@ impl RenderOnce for Button {
         let focus = focus::handle(&self.id, window, cx);
         let focus_visible = !self.disabled && focus::is_visible(&focus, window);
         let theme = cx.theme();
-        let colors = self.variant.colors(theme);
+        let mut colors = self.variant.colors(theme);
+        if self.expanded == Some(true)
+            && matches!(self.variant, ButtonVariant::Outline | ButtonVariant::Ghost)
+        {
+            colors.fill = theme.colors.muted;
+        }
         let ring = theme.colors.ring;
         let radius = match self.size {
             ControlSize::Sm => theme.radius_sm(),
@@ -246,6 +254,7 @@ impl RenderOnce for Button {
             .id(self.id)
             .role(Role::Button)
             .aria_label(self.label.clone())
+            .when_some(self.expanded, |this, expanded| this.aria_expanded(expanded))
             .flex()
             .flex_none()
             .items_center()

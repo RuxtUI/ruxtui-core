@@ -68,6 +68,7 @@ pub use kbd::Kbd;
 pub use label::Label;
 pub use link::Link;
 pub use pagination::Pagination;
+pub use overlay::{Align, Side};
 pub use progress::Progress;
 pub use radio_group::RadioGroup;
 pub use scroll_area::{ScrollArea, ScrollAxes};
