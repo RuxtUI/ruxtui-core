@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/RuxtUI/ruxtui-core/discussions
+    about: Ask how to do something
+  - name: Vulnerability
+    url: https://github.com/RuxtUI/ruxtui-core/security/advisories/new
+    about: Report it in private

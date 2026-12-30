@@ -1,0 +1,18 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org). While the version starts with 0, a new minor version can break the API.
+
+## Unreleased
+
+### Added
+
+- Every current Lucide icon, 2,212 in total. An application only includes the ones it uses.
+- `IconName::name`, the name of an icon in Lucide.
+
+### Changed
+
+- `IconName` is a struct with one constant per icon, no longer an enum. `IconName::GitBranch` is written the same way, but a `match` on it now needs a `_` arm.
+
+## 0.1.0 - 2026-12-29
+
+First version: Badge, Button, Card, Checkbox, Dialog, Icon, Input, Label, Select, Separator, Switch and Tooltip, with light and dark themes.

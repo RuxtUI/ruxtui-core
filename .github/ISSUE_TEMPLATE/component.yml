@@ -1,0 +1,24 @@
+name: New component
+description: Suggest a component that RuxtUI does not have
+labels: [component]
+body:
+  - type: input
+    attributes:
+      label: Component
+      placeholder: Slider
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you would build with it
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Reference
+      description: The same component in shadcn/ui or in another library
+  - type: checkboxes
+    attributes:
+      label: Help
+      options:
+        - label: I would like to write it
