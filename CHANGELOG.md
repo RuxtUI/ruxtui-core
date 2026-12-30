@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org). While the version starts with 0, a new minor version can break the API.
 
-## Unreleased
+## 0.3.0 - 2026-12-30
 
 ### Added
 
