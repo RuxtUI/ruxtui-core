@@ -45,6 +45,9 @@ mod checkbox {
 mod collapsible {
     pub mod interaction;
 }
+mod description_list {
+    pub mod order;
+}
 mod dialog {
     pub mod confirmation;
     pub mod form;
@@ -228,6 +231,9 @@ components! {
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
+    }
+    description_list, "Description List", "Names and values." => {
+        order, "Details", "Long values wrap." => |_| View;
     }
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;

@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Collapsible, a section that opens and closes.
 - Accordion, a column of collapsible sections.
 - GroupBox, an outlined box with a title.
+- DescriptionList, names and values in rows.
 
 ### Changed
 
