@@ -131,6 +131,10 @@ mod label {
 mod link {
     pub mod address;
 }
+mod list_box {
+    pub mod contacts;
+    pub mod folders;
+}
 mod live_region {
     pub mod results;
 }
@@ -443,6 +447,10 @@ components! {
     }
     link, "Link", "Text that opens an address or a screen." => {
         address, "Address", "Opens in the browser of the system." => |_| View;
+    }
+    list_box, "List Box", "List of items to select from, with sections and search." => {
+        folders, "Sections", "The arrows select, Enter or a double click open. Disabled items are skipped." => |_| View::default();
+        contacts, "Search and several selections", "Space, a click or Enter add and remove a contact. The search ignores case and accents." => |_| View::default();
     }
     live_region, "Live Region", "Text that screen readers announce when it changes." => {
         results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;

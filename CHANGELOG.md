@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - VirtualList, a list of rows of the same height that only draws the ones on screen, with `VirtualListHandle` to scroll it.
 - ShortcutInput, a field that records a keyboard shortcut and gives it as the text of a key binding, without running the bindings of the application.
 - Tree, a hierarchy that opens and closes, with keyboard navigation, type-ahead, children loaded on demand and only the rows on screen drawn.
+- ListBox, a list to select one or several items from, with sections, search and type-ahead.
 
 ### Fixed
 
