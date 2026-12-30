@@ -47,6 +47,9 @@ mod input {
     pub mod sizes;
     pub mod validation;
 }
+mod kbd {
+    pub mod shortcuts;
+}
 mod label {
     pub mod field;
 }
@@ -172,6 +175,9 @@ components! {
         validation, "Validation", "The application decides what is valid. The field shows it." => View::new;
         sizes, "Sizes", "The same scale as the button." => View::new;
         disabled, "Disabled", "Takes neither focus nor edits." => View::new;
+    }
+    kbd, "Kbd", "A keyboard key or a shortcut." => {
+        shortcuts, "Shortcuts", "Shows Command on a Mac and Ctrl on other systems." => |_| View;
     }
     label, "Label", "Names a form control." => {
         field, "With a field", "Click the text to focus the field." => View::new;

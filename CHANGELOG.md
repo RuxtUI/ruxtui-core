@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Alert, a message that stays on the page.
 - Avatar, a picture with initials as the fallback.
 - EmptyState, for pages and lists without content.
+- Kbd, which names the keys of a shortcut like the user's system does.
 
 ### Changed
 
