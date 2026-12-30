@@ -34,6 +34,10 @@ mod button_group {
     pub mod actions;
     pub mod filled;
 }
+mod calendar {
+    pub mod interaction;
+    pub mod range;
+}
 mod card {
     pub mod composition;
     pub mod content;
@@ -230,6 +234,10 @@ components! {
     button_group, "Button Group", "Related buttons joined in one row." => {
         actions, "Actions", "Outline buttons share their borders." => |_| View;
         filled, "With a menu button", "Filled buttons keep a thin gap." => |_| View;
+    }
+    calendar, "Calendar", "Picks a day or a range of days in a month." => {
+        interaction, "One day", "Days before today cannot be picked. The arrows move through the days." => |_| View::default();
+        range, "Range", "The first pick starts the range and the second one ends it." => |_| View::default();
     }
     card, "Card", "Groups related content and its actions." => {
         composition, "Composition", "Header, content and footer are optional and accept any element." => View::new;

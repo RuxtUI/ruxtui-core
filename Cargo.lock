@@ -4656,6 +4656,7 @@ name = "ruxtui"
 version = "0.1.0"
 dependencies = [
  "gpui",
+ "jiff",
  "unicode-segmentation",
 ]
 

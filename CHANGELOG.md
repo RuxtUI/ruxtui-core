@@ -33,6 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Table, rows of data under named columns.
 - Item, a row with a title, a description and actions.
 - CopyButton, which copies a text and confirms it.
+- Calendar, which picks a date or a range of dates, with `Date`, a day without time or time zone.
 
 ### Changed
 
