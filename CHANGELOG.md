@@ -48,6 +48,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - DatePicker, a field that opens a Calendar to pick a date or a range of dates.
 - Sheet, a panel that slides in from an edge of the window.
 - Stepper, the steps of a process, in a row or a column.
+- HoverCard, a preview that opens when the pointer rests on a link or the link gets keyboard focus.
 
 ### Changed
 

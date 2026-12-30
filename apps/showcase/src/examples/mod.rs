@@ -77,6 +77,10 @@ mod field {
 mod group_box {
     pub mod settings;
 }
+mod hover_card {
+    pub mod placement;
+    pub mod profile;
+}
 mod icon {
     pub mod sizes;
 }
@@ -325,6 +329,10 @@ components! {
     }
     group_box, "Group Box", "An outlined box with a title." => {
         settings, "Settings", "Groups controls about the same subject." => |_| View::default();
+    }
+    hover_card, "Hover Card", "Previews what a link leads to." => {
+        profile, "Profile", "Rest the pointer on the name, or reach it with Tab. Escape closes the card." => |_| View;
+        placement, "Side and alignment", "It moves to the opposite side when there is no room." => |_| View;
     }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;
