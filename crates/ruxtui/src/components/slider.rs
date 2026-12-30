@@ -1,13 +1,12 @@
 use std::rc::Rc;
 
 use gpui::{
-    AccessibleAction, App, Bounds, CursorStyle, ElementId, Entity, FocusHandle, HitboxBehavior,
-    IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    ParentElement, Pixels, RenderOnce, Role, SharedString, Styled, Window, canvas, div, prelude::*,
-    px, relative, rems, white,
+    AccessibleAction, App, Bounds, CursorStyle, ElementId, IntoElement, KeyDownEvent,
+    ParentElement, Pixels, RenderOnce, Role, SharedString, Styled, Window, div, prelude::*, px,
+    relative, rems, white,
 };
 
-use super::focus;
+use super::{drag, focus};
 use crate::{ActiveTheme, tokens::space};
 
 const THUMB: f32 = 12.;
@@ -167,55 +166,6 @@ impl Behavior {
         }
         cx.stop_propagation();
     }
-
-    /// Area that follows the pointer. It listens on the window so that a drag goes on
-    /// outside the slider.
-    fn pointer_area(self, dragging: Entity<bool>, focus: FocusHandle) -> impl IntoElement {
-        canvas(
-            |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
-            move |track, hitbox, window, _| {
-                let press = (self.clone(), dragging.clone());
-                window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
-                    let is_press = phase.bubble() && event.button == MouseButton::Left;
-                    if !is_press || !hitbox.is_hovered(window) {
-                        return;
-                    }
-                    let (behavior, dragging) = &press;
-                    set(dragging, true, cx);
-                    window.focus(&focus, cx);
-                    window.prevent_default();
-                    let value = behavior.scale.value_at(event.position.x, track);
-                    behavior.change(value, window, cx);
-                });
-                let drag = dragging.clone();
-                window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
-                    if !phase.bubble() || !*drag.read(cx) {
-                        return;
-                    }
-                    if event.pressed_button != Some(MouseButton::Left) {
-                        // The button was released outside the window.
-                        return set(&drag, false, cx);
-                    }
-                    let value = self.scale.value_at(event.position.x, track);
-                    self.change(value, window, cx);
-                });
-                window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
-                    if phase.bubble() && *dragging.read(cx) {
-                        set(&dragging, false, cx);
-                    }
-                });
-            },
-        )
-        .absolute()
-        .size_full()
-    }
-}
-
-fn set(dragging: &Entity<bool>, value: bool, cx: &mut App) {
-    dragging.update(cx, |dragging, cx| {
-        *dragging = value;
-        cx.notify();
-    });
 }
 
 impl RenderOnce for Slider {
@@ -297,7 +247,14 @@ impl RenderOnce for Slider {
                     .on_a11y_action(AccessibleAction::Decrement, move |_, window, cx| {
                         decrement.move_by(-1., window, cx);
                     })
-                    .child(behavior.pointer_area(dragging, focus))
+                    .child(drag::area(
+                        dragging,
+                        focus,
+                        move |pointer, track, window, cx| {
+                            let value = behavior.scale.value_at(pointer.x, track);
+                            behavior.change(value, window, cx);
+                        },
+                    ))
             })
     }
 }
@@ -306,7 +263,7 @@ impl RenderOnce for Slider {
 mod tests {
     use std::cell::Cell;
 
-    use gpui::{Modifiers, Point, TestAppContext, VisualTestContext, point};
+    use gpui::{Modifiers, MouseButton, Point, TestAppContext, VisualTestContext, point};
 
     use super::*;
     use crate::components::testing::{draw, measure, press, size_of};

@@ -61,6 +61,10 @@ mod chip_group {
 mod collapsible {
     pub mod interaction;
 }
+mod color_picker {
+    pub mod accent;
+    pub mod opacity;
+}
 mod combobox {
     pub mod multiple;
     pub mod single;
@@ -447,6 +451,10 @@ components! {
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
+    }
+    color_picker, "Color Picker", "A field that picks any color." => {
+        accent, "With ready colors", "The code in the field can also be typed or pasted." => |_| View::default();
+        opacity, "Opacity", "A second bar sets how opaque the color is." => |_| View::default();
     }
     combobox, "Combobox", "Picks one option or several from a list with a search." => {
         single, "One option", "Type to search. The button on the right clears the choice." => |_| View::default();
