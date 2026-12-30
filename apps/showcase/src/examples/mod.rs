@@ -50,6 +50,10 @@ mod card {
     pub mod composition;
     pub mod content;
 }
+mod carousel {
+    pub mod several;
+    pub mod tour;
+}
 mod checkbox {
     pub mod disabled;
     pub mod interaction;
@@ -444,6 +448,10 @@ components! {
     card, "Card", "Groups related content and its actions." => {
         composition, "Composition", "Header, content and footer are optional and accept any element." => View::new;
         content, "Content only", "Without a header or footer, it is a plain surface." => |_| View;
+    }
+    carousel, "Carousel", "A row of slides that shows one or a few at a time." => {
+        tour, "One at a time", "The arrow keys work while the focus is inside." => |_| View::default();
+        several, "Several at a time", "The slides share the width." => |_| View::default();
     }
     checkbox, "Checkbox", "Turns an option on or off." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter toggle it too." => |_| View::default();

@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
 - TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.
 - ChipGroup, short entries that the user can remove, with one Tab stop.
+- Carousel, a row of slides that shows one or a few at a time.
 - Heading, Paragraph, TextList and Code, the typography of a page.
 - `Theme::mono_font_family`, the font of code. Geist Mono now comes with the library.
 - ColorPicker, a field that picks a color with the pointer, the keyboard, its hex code or a ready color, with an optional opacity.

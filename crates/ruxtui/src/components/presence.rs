@@ -99,6 +99,49 @@ pub(crate) fn progress(
     shown
 }
 
+struct Glide {
+    target: f32,
+    from: f32,
+    elapsed: Stopwatch,
+}
+
+/// Follows a number and returns where it is on the way to `target`. It does not animate
+/// the first time.
+pub(crate) fn glide(
+    duration: Duration,
+    id: &ElementId,
+    target: f32,
+    window: &mut Window,
+    cx: &mut App,
+) -> f32 {
+    let state = window.use_keyed_state((id.clone(), "glide"), cx, |_, cx| Glide {
+        target,
+        from: target,
+        elapsed: start(cx),
+    });
+    let value = state.update(cx, |state, cx| {
+        let value = |state: &Glide| {
+            let progress = (state.elapsed)(cx).as_secs_f32() / duration.as_secs_f32();
+            if cx.reduce_motion() || progress >= 1. {
+                return state.target;
+            }
+            let eased = gpui::ease_out_quint()(progress);
+            state.from + (state.target - state.from) * eased
+        };
+        if state.target != target {
+            // Starts from where it is, so changing direction halfway does not jump.
+            state.from = value(state);
+            state.target = target;
+            state.elapsed = start(cx);
+        }
+        value(state)
+    });
+    if value != target {
+        window.request_animation_frame();
+    }
+    value
+}
+
 /// `Instant` is another type on the web and GPUI does not export it, hence the closure.
 fn start(cx: &App) -> Stopwatch {
     let start = cx.background_executor().now();
