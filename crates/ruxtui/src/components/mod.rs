@@ -11,6 +11,7 @@ mod card;
 mod checkbox;
 mod collapsible;
 mod copy_button;
+mod date_picker;
 mod description_list;
 mod dialog;
 mod empty_state;
@@ -66,6 +67,7 @@ pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardT
 pub use checkbox::Checkbox;
 pub use collapsible::Collapsible;
 pub use copy_button::CopyButton;
+pub use date_picker::DatePicker;
 pub use description_list::DescriptionList;
 pub use dialog::Dialog;
 pub use empty_state::EmptyState;

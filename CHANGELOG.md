@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - LiveRegion, text that screen readers announce when it changes.
 - Toast, a short notice that leaves by itself. `app_root` shows it in the corner of the window.
 - Rating, a score shown as stars that the user can pick or only read.
+- DatePicker, a field that opens a Calendar to pick a date or a range of dates.
 
 ### Changed
 

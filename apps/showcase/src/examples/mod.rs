@@ -56,6 +56,10 @@ mod collapsible {
 mod copy_button {
     pub mod command;
 }
+mod date_picker {
+    pub mod interaction;
+    pub mod range;
+}
 mod description_list {
     pub mod order;
 }
@@ -292,6 +296,10 @@ components! {
     }
     copy_button, "Copy Button", "Copies a text and confirms it." => {
         command, "Command", "The check mark goes away after two seconds." => |_| View;
+    }
+    date_picker, "Date Picker", "Picks a date or a range in a calendar that opens below the field." => {
+        interaction, "One day", "Picking a day closes the calendar. The text of the date is up to you." => |_| View::default();
+        range, "Range", "The calendar stays open until the second pick." => |_| View::default();
     }
     description_list, "Description List", "Names and values." => {
         order, "Details", "Long values wrap." => |_| View;
