@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, Role, StyleRefinement,
-    Styled, Window, prelude::*, px, rems,
+    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, Role, SharedString,
+    StyleRefinement, Styled, Window, prelude::*, px, rems,
 };
 
 use super::{
@@ -16,6 +16,15 @@ const PADDING: f32 = 10.;
 const MIN_HEIGHT: f32 = 64.;
 
 type OpenHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+
+enum Trigger {
+    Button(Box<Button>),
+    /// Control that opens and closes the popover by itself and fills the width.
+    Field {
+        label: SharedString,
+        control: AnyElement,
+    },
+}
 
 /// Content that opens next to a button, over the page.
 ///
@@ -40,7 +49,7 @@ type OpenHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 #[derive(IntoElement)]
 pub struct Popover {
     id: ElementId,
-    trigger: Button,
+    trigger: Trigger,
     open: bool,
     side: Side,
     align: Align,
@@ -53,8 +62,18 @@ impl Popover {
     /// Creates a closed popover attached to `trigger`. The `id` must be unique in the
     /// window.
     pub fn new(id: impl Into<ElementId>, trigger: Button) -> Self {
+        Self::attached(id.into(), Trigger::Button(Box::new(trigger)))
+    }
+
+    /// Popover of a form field, which handles its own clicks and keys. Screen readers
+    /// use `label` as the name of the content.
+    pub(super) fn of_field(id: ElementId, label: SharedString, control: AnyElement) -> Self {
+        Self::attached(id, Trigger::Field { label, control })
+    }
+
+    fn attached(id: ElementId, trigger: Trigger) -> Self {
         Self {
-            id: id.into(),
+            id,
             trigger,
             open: false,
             side: Side::default(),
@@ -111,16 +130,26 @@ impl RenderOnce for Popover {
         let focus = focus::follow_open(&self.id, open, window, cx);
         let set_open = self.on_open_change.unwrap_or_else(|| Rc::new(|_, _, _| {}));
 
-        let label = self.trigger.label.clone();
-        let toggle = set_open.clone();
-        let mut trigger = self
-            .trigger
-            .on_click(move |_, window, cx| toggle(&!open, window, cx));
-        trigger.expanded = Some(open);
-        let (wrapper, bounds) =
-            overlay::trigger(&self.id, [trigger.into_any_element()], window, cx);
-        // Its natural size, so that the layer is centered on the button.
-        let wrapper = wrapper.id(self.id).flex().flex_none();
+        let fills_width = matches!(self.trigger, Trigger::Field { .. });
+        let (label, trigger) = match self.trigger {
+            Trigger::Button(button) => {
+                let label = button.label.clone();
+                let toggle = set_open.clone();
+                let mut button = button.on_click(move |_, window, cx| toggle(&!open, window, cx));
+                button.expanded = Some(open);
+                (label, button.into_any_element())
+            }
+            Trigger::Field { label, control } => (label, control),
+        };
+        let (wrapper, bounds) = overlay::trigger(&self.id, [trigger], window, cx);
+        let wrapper = wrapper.id(self.id).map(|this| {
+            if fills_width {
+                this.w_full()
+            } else {
+                // Its natural size, so that the layer is centered on the button.
+                this.flex().flex_none()
+            }
+        });
         if !open {
             return wrapper;
         }
