@@ -240,6 +240,10 @@ mod tooltip {
     pub mod button;
     pub mod icon;
 }
+mod virtual_list {
+    pub mod jump;
+    pub mod selection;
+}
 mod window_frame {
     pub mod window;
 }
@@ -541,6 +545,10 @@ components! {
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
         icon, "On icons", "Useful where the control has no visible text." => |_| View;
+    }
+    virtual_list, "Virtual List", "A list that only draws the rows on screen." => {
+        selection, "Selection", "Ten thousand rows with one selected. Enter or a double click opens it." => |_| View::default();
+        jump, "Scroll to a row", "A plain list that the caller scrolls with a handle." => |_| View::default();
     }
     window_frame, "Window Frame", "The border, shadow and resize edges of a window on Linux." => {
         window, "Window", "Opens a window with its own title bar." => |_| View;

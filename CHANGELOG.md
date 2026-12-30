@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - TitleBar, which replaces the title bar of the system and holds an icon, a title and controls. `TitleBar::window_options` opens a window for it.
 - WindowFrame, which draws the corners, the border, the shadow and the resize edges of a window without the frame of the desktop, on Linux.
 - StatusBar, the thin bar at the bottom of a window, with plain or clickable items at both ends.
+- VirtualList, a list of rows of the same height that only draws the ones on screen, with `VirtualListHandle` to scroll it.
 
 ### Fixed
 
