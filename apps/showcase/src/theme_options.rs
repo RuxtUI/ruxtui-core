@@ -444,22 +444,32 @@ impl Choices {
             ThemeMode::Dark => "dark",
         };
         let mut changes = Vec::new();
+        let mut helpers = Vec::new();
         if built_in.font_family != self.font {
             changes.push(format!("theme.font_family = {:?}.into();", self.font));
         }
         if built_in.radius != px(self.radius) {
+            helpers.push("px");
             changes.push(format!("theme.radius = px({}.);", self.radius));
         }
         for (name, color, field) in self.palette(mode).fields() {
             if *field(&mut built_in.colors) != rgb(color).into() {
+                if !helpers.contains(&"rgb") {
+                    helpers.push("rgb");
+                }
                 changes.push(format!("theme.colors.{name} = rgb(0x{color:06X}).into();"));
             }
         }
         if changes.is_empty() {
-            return format!("Theme::{constructor}().apply(cx);");
+            return format!("use ruxtui::Theme;\n\nTheme::{constructor}().apply(cx);");
         }
+        let gpui = match helpers.as_slice() {
+            [] => String::new(),
+            [helper] => format!("use gpui::{helper};\n"),
+            helpers => format!("use gpui::{{{}}};\n", helpers.join(", ")),
+        };
         format!(
-            "let mut theme = Theme::{constructor}();\n{}\ntheme.apply(cx);",
+            "{gpui}use ruxtui::Theme;\n\nlet mut theme = Theme::{constructor}();\n{}\ntheme.apply(cx);",
             changes.join("\n")
         )
     }
@@ -496,7 +506,7 @@ mod tests {
         }
         assert_eq!(
             Choices::default().code(ThemeMode::Dark),
-            "Theme::dark().apply(cx);"
+            "use ruxtui::Theme;\n\nTheme::dark().apply(cx);"
         );
     }
 
@@ -511,6 +521,9 @@ mod tests {
         assert_eq!(
             choices.code(ThemeMode::Light),
             [
+                "use gpui::{px, rgb};",
+                "use ruxtui::Theme;",
+                "",
                 "let mut theme = Theme::light();",
                 "theme.font_family = \"Segoe UI\".into();",
                 "theme.radius = px(6.);",
