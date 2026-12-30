@@ -19,6 +19,7 @@ mod radio_group;
 mod select;
 mod separator;
 mod skeleton;
+mod slider;
 mod spinner;
 mod switch;
 #[cfg(test)]
@@ -46,6 +47,7 @@ pub use radio_group::RadioGroup;
 pub use select::Select;
 pub use separator::Separator;
 pub use skeleton::Skeleton;
+pub use slider::Slider;
 pub use spinner::Spinner;
 pub use switch::Switch;
 pub use toggle::{Toggle, ToggleVariant};

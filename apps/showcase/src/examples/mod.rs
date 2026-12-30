@@ -77,6 +77,10 @@ mod separator {
 mod skeleton {
     pub mod card;
 }
+mod slider {
+    pub mod disabled;
+    pub mod interaction;
+}
 mod spinner {
     pub mod sizes;
 }
@@ -231,6 +235,10 @@ components! {
     }
     skeleton, "Skeleton", "Holds the place of content that is still loading." => {
         card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
+    }
+    slider, "Slider", "Picks a number by dragging." => {
+        interaction, "Dragging", "The arrows, Page Up, Page Down, Home and End also move it." => |_| View::default();
+        disabled, "Disabled", "It takes neither focus nor clicks." => |_| View;
     }
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;
