@@ -172,6 +172,9 @@ mod live_region {
 mod menubar {
     pub mod window;
 }
+mod navigation_menu {
+    pub mod places;
+}
 mod number_input {
     pub mod interaction;
     pub mod states;
@@ -573,6 +576,9 @@ components! {
     }
     menubar, "Menubar", "The File, Edit and View menus of a desktop window." => {
         window, "Menus of a window", "With a menu open, Left, Right and the pointer go to the next one." => |_| View::default();
+    }
+    navigation_menu, "Navigation Menu", "The main places of an application, with panels of links." => {
+        places, "Music", "Click an item, or use the arrow keys, Enter and Escape." => |_| View::default();
     }
     number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
         interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;
