@@ -71,6 +71,7 @@ mod toggle;
 mod toggle_group;
 mod toolbar;
 mod tooltip;
+mod window_frame;
 
 pub use accordion::Accordion;
 pub use alert::{Alert, AlertVariant};
@@ -139,3 +140,4 @@ pub use toggle::{Toggle, ToggleVariant};
 pub use toggle_group::ToggleGroup;
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::Tooltip;
+pub use window_frame::WindowFrame;

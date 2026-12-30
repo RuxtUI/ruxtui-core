@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Sidebar, the navigation column of an application, which collapses to icons.
 - DocumentTabs, the tabs of open documents, which close, scroll, stay pinned and move by dragging or with the keyboard.
 - TitleBar, which replaces the title bar of the system and holds an icon, a title and controls. `TitleBar::window_options` opens a window for it.
+- WindowFrame, which draws the corners, the border, the shadow and the resize edges of a window without the frame of the desktop, on Linux.
 
 ### Fixed
 

@@ -85,6 +85,8 @@ type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 /// The bar moves the window, and a double click does what it does in the system. On
 /// Windows and Linux it also draws the minimize, maximize and close buttons, and a right
 /// click opens the window menu. On macOS it leaves room for the buttons of the system.
+/// Wrap the root of the window with a [`WindowFrame`](super::WindowFrame), which draws the
+/// border and the resize edges that Linux then leaves out.
 ///
 /// What is added with `.child(...)`, [`center`](Self::center) and
 /// [`trailing`](Self::trailing) does not move the window. Everything else in the bar does.

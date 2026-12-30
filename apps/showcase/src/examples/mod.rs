@@ -237,6 +237,9 @@ mod tooltip {
     pub mod button;
     pub mod icon;
 }
+mod window_frame {
+    pub mod window;
+}
 
 macro_rules! components {
     ($($component:ident, $title:literal, $intro:literal => {
@@ -532,6 +535,9 @@ components! {
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
         icon, "On icons", "Useful where the control has no visible text." => |_| View;
+    }
+    window_frame, "Window Frame", "The border, shadow and resize edges of a window on Linux." => {
+        window, "Window", "Opens a window with its own title bar." => |_| View;
     }
 }
 
