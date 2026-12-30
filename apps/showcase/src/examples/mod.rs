@@ -122,6 +122,10 @@ mod input_group {
     pub mod addons;
     pub mod button;
 }
+mod input_otp {
+    pub mod states;
+    pub mod verification;
+}
 mod item {
     pub mod actions;
     pub mod variants;
@@ -485,6 +489,10 @@ components! {
     input_group, "Input Group", "A text field with icons, text or buttons inside its outline." => {
         addons, "Icons, text and keys", "A click on them focuses the field." => View::new;
         button, "Button", "Copies the text of the field." => View::new;
+    }
+    input_otp, "Input OTP", "A field for a code of a fixed length, such as one sent by email." => {
+        verification, "Verification", "It is checked when the last slot is filled. Paste a whole code at once." => View::new;
+        states, "Letters and disabled", "A code can have one group of slots or several." => View::new;
     }
     item, "Item", "A row with a title, a description and actions." => {
         variants, "Variants", "Default, outline and muted." => |_| View;
