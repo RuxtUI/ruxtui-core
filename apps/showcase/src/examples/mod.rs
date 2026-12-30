@@ -145,6 +145,10 @@ mod rating {
     pub mod interaction;
     pub mod read_only;
 }
+mod resizable {
+    pub mod nested;
+    pub mod sidebar;
+}
 mod scroll_area {
     pub mod horizontal;
     pub mod vertical;
@@ -409,6 +413,10 @@ components! {
         interaction, "Selection", "The pointer previews the score. Tab stops once and the arrows select." => |_| View::default();
         read_only, "Read only", "Without a change handler it can show part of a star." => |_| View;
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    resizable, "Resizable", "Panels with handles that change their sizes." => {
+        sidebar, "Sidebar", "Drag the line, or focus it and use the arrows. Enter collapses the files." => |_| View::default();
+        nested, "Nested", "A group can be the content of a panel." => |_| View::default();
     }
     scroll_area, "Scroll Area", "Scrolls content that does not fit." => {
         vertical, "Vertical", "Drag the thumb, click the track, or focus the area and use the arrows." => |_| View;
