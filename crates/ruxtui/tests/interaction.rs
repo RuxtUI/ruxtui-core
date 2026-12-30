@@ -4,7 +4,7 @@ use gpui::{
     Context, Entity, IntoElement, KeyUpEvent, Keystroke, Modifiers, ParentElement, Render,
     Subscription, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
-use ruxtui::{Button, Checkbox, Input, InputEvent, app_root};
+use ruxtui::{Button, Checkbox, Input, InputChange, app_root};
 
 const PASTE: &str = if cfg!(target_os = "macos") {
     "cmd-v"
@@ -19,7 +19,7 @@ const SELECT_ALL_AND_CUT: &str = if cfg!(target_os = "macos") {
 
 struct Form {
     input: Entity<Input>,
-    events: Vec<InputEvent>,
+    events: Vec<InputChange>,
     clicks: usize,
     checked: bool,
     disabled: bool,
@@ -29,7 +29,7 @@ struct Form {
 impl Form {
     fn new(cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| Input::new("Name", cx));
-        let subscription = cx.subscribe(&input, |this: &mut Self, _, event: &InputEvent, _| {
+        let subscription = cx.subscribe(&input, |this: &mut Self, _, event: &InputChange, _| {
             this.events.push(event.clone());
         });
         Self {
@@ -200,6 +200,6 @@ fn input_emits_only_user_changes(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     assert_eq!(
         form.read_with(cx, |form, _| form.events.clone()),
-        [InputEvent::Change("ab".into()), InputEvent::Submit]
+        [InputChange::Change("ab".into()), InputChange::Submit]
     );
 }

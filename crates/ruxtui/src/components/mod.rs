@@ -21,7 +21,7 @@ pub use checkbox::Checkbox;
 pub use dialog::Dialog;
 pub use icon::{Icon, IconName};
 pub(crate) use input::bind_keys as bind_input_keys;
-pub use input::{Input, InputEvent};
+pub use input::{Input, InputChange};
 pub use label::Label;
 pub use select::Select;
 pub use separator::Separator;

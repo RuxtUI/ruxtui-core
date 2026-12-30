@@ -1,5 +1,5 @@
 use gpui::{Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*, px};
-use ruxtui::{ActiveTheme, Input, InputEvent, Label};
+use ruxtui::{ActiveTheme, Input, InputChange, Label};
 
 pub struct Example {
     email: Entity<Input>,
@@ -15,7 +15,7 @@ impl Example {
                 .invalid(true)
         });
         let subscription = cx.subscribe(&email, |this, email, event, cx| {
-            if let InputEvent::Change(value) = event {
+            if let InputChange::Change(value) = event {
                 this.invalid = !value.contains('@');
                 email.update(cx, |email, cx| email.set_invalid(this.invalid, cx));
                 cx.notify();

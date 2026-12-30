@@ -1,5 +1,5 @@
 use gpui::{Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*, px};
-use ruxtui::{ActiveTheme, Input, InputEvent, Label};
+use ruxtui::{ActiveTheme, Input, InputChange, Label};
 
 pub struct Example {
     name: Entity<Input>,
@@ -12,8 +12,8 @@ impl Example {
         let name = cx.new(|cx| Input::new("Project name", cx).placeholder("my-app"));
         let subscription = cx.subscribe(&name, |this, name, event, cx| {
             this.status = match event {
-                InputEvent::Change(value) => format!("{} characters", value.chars().count()),
-                InputEvent::Submit => format!("Submitted “{}”", name.read(cx).value()),
+                InputChange::Change(value) => format!("{} characters", value.chars().count()),
+                InputChange::Submit => format!("Submitted “{}”", name.read(cx).value()),
             };
             cx.notify();
         });

@@ -99,7 +99,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
 
 /// Events emitted by an [`Input`]. Listen with `cx.subscribe`.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum InputEvent {
+pub enum InputChange {
     /// The user changed the text. Carries the new value.
     Change(SharedString),
     /// Enter was pressed.
@@ -143,7 +143,7 @@ struct InputLayout {
     text_left: Pixels,
 }
 
-impl EventEmitter<InputEvent> for Input {}
+impl EventEmitter<InputChange> for Input {}
 
 impl Input {
     /// Creates an empty field. `label` is the name announced by screen readers; showing
@@ -201,7 +201,7 @@ impl Input {
         &self.value
     }
 
-    /// Replaces the text from code. Does not emit [`InputEvent::Change`].
+    /// Replaces the text from code. Does not emit [`InputChange::Change`].
     pub fn set_value(&mut self, value: impl Into<SharedString>, cx: &mut Context<Self>) {
         self.replace_value(value.into());
         cx.notify();
@@ -401,7 +401,7 @@ impl Input {
     }
 
     fn submit(&mut self, _: &Submit, _: &mut Window, cx: &mut Context<Self>) {
-        cx.emit(InputEvent::Submit);
+        cx.emit(InputChange::Submit);
     }
 
     fn on_mouse_down(
@@ -469,7 +469,7 @@ impl Input {
         let value = [&self.value[..range.start], &text, &self.value[range.end..]].concat();
         if value != self.value.as_ref() {
             self.value = value.into();
-            cx.emit(InputEvent::Change(self.value.clone()));
+            cx.emit(InputChange::Change(self.value.clone()));
         }
         range.start..range.start + text.len()
     }
