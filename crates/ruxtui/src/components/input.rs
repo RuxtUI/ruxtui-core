@@ -1,9 +1,9 @@
 use std::{ops::Range, rc::Rc};
 
 use gpui::{
-    AccessibleAction, App, Bounds, ContentMask, Context, CursorStyle, Element, ElementId,
-    ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle, Focusable,
-    GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad,
+    AccessibleAction, AnyElement, App, Bounds, ContentMask, Context, CursorStyle, Element,
+    ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
+    Focusable, GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad,
     ParentElement, Pixels, Point, Rems, Render, Role, ShapedLine, SharedString, Style, Styled,
     TextAlign, UTF16Selection, Window, actions, div, fill, point, prelude::*, px, relative, size,
     transparent_black,
@@ -13,10 +13,10 @@ use unicode_segmentation::UnicodeSegmentation;
 use crate::{
     ActiveTheme,
     components::{
-        focus,
+        Icon, IconName, focus,
         text_editor::{self, TextBuffer, TextEditor},
     },
-    tokens::{ControlSize, TextToken as _},
+    tokens::{ControlSize, TextToken as _, space},
 };
 
 const KEY_CONTEXT: &str = "RuxtuiInput";
@@ -133,7 +133,7 @@ pub struct Input {
     focus: FocusHandle,
     pub(super) label: SharedString,
     text: TextBuffer,
-    placeholder: SharedString,
+    pub(super) placeholder: SharedString,
     pub(super) size: ControlSize,
     pub(super) disabled: bool,
     pub(super) invalid: bool,
@@ -143,6 +143,10 @@ pub struct Input {
     /// Left and right padding inside an [`InputGroup`](super::InputGroup), which draws
     /// the outline. The group sets it every frame, so the outline returns outside one.
     pub(super) grouped: Option<(Rems, Rems)>,
+    /// What the text searches, drawn under it, in the popup of a component that sets it
+    /// every frame. It goes inside the field because GPUI only announces an active
+    /// descendant that is inside the element with the focus.
+    pub(super) results: Option<AnyElement>,
 }
 
 type StepHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
@@ -185,6 +189,7 @@ impl Input {
             scroll: px(0.),
             layout: None,
             grouped: None,
+            results: None,
         }
     }
 
@@ -369,6 +374,8 @@ impl Focusable for Input {
 impl Render for Input {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let grouped = self.grouped.take();
+        let results = self.results.take();
+        let has_outline = grouped.is_none() && results.is_none();
         let theme = cx.theme();
         let colors = &theme.colors;
         let focused = !self.disabled && self.focus.is_focused(window);
@@ -404,7 +411,7 @@ impl Render for Input {
             .bg(fill)
             .text_color(colors.foreground)
             .text_token(self.size.text())
-            .when_some(ring.filter(|_| grouped.is_none()), |this, color| {
+            .when_some(ring.filter(|_| has_outline), |this, color| {
                 this.child(focus::ring(color, radius))
             })
             .when_some(self.spin.as_ref(), |this, spin| {
@@ -436,7 +443,10 @@ impl Render for Input {
                 focus::track(text_editor::with_editing(this, cx), &self.focus, cx)
                     .key_context(KEY_CONTEXT)
                     .cursor(CursorStyle::IBeam)
-                    .on_action(cx.listener(Self::submit))
+                    // Enter picks a result, and the popup handles it.
+                    .when(results.is_none(), |this| {
+                        this.on_action(cx.listener(Self::submit))
+                    })
             })
             .when_some(grouped, |this, (left, right)| {
                 this.h_full()
@@ -446,8 +456,46 @@ impl Render for Input {
                     .bg(transparent_black())
                     .opacity(1.)
             })
-            .child(InputText { input: cx.entity() })
+            .map(|this| {
+                let text = InputText { input: cx.entity() };
+                let Some(results) = results else {
+                    return this.child(text);
+                };
+                this.role(Role::EditableComboBox)
+                    .aria_expanded(true)
+                    .flex_col()
+                    .items_stretch()
+                    .h_auto()
+                    .min_h_0()
+                    .p_0()
+                    .border_0()
+                    .bg(transparent_black())
+                    .child(search_row(self.size, text, cx))
+                    .child(results)
+            })
     }
+}
+
+/// Outline of a field at the top of a popup. The caret is enough to show the focus.
+fn search_row(size: ControlSize, text: InputText, cx: &App) -> impl IntoElement {
+    let theme = cx.theme();
+    let colors = &theme.colors;
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(px(6.))
+        .h(size.height())
+        .m(space::XS)
+        .mb_0()
+        .px(space::SM)
+        .rounded(theme.radius)
+        .border_1()
+        .border_color(colors.input.opacity(0.3))
+        .bg(colors.input.opacity(0.3))
+        .debug_selector(|| "ruxtui-search".into())
+        .child(Icon::new(IconName::Search).color(colors.muted_foreground))
+        .child(div().flex_1().min_w_0().child(text))
 }
 
 /// Paints text, selection and caret, with horizontal scrolling.

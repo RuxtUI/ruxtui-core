@@ -12,6 +12,8 @@ use super::{
 use crate::{FocusNext, FocusPrevious};
 
 const WIDTH: f32 = 288.;
+/// Narrowest content of a field. Otherwise it is as wide as the field.
+const MIN_FIELD_WIDTH: f32 = 144.;
 const PADDING: f32 = 10.;
 const MIN_HEIGHT: f32 = 64.;
 
@@ -163,6 +165,11 @@ impl RenderOnce for Popover {
             move |window: &mut Window, cx: &mut App| focus::step_within(&content, step, window, cx)
         };
         let (next, previous) = (trap(Window::focus_next), trap(Window::focus_prev));
+        let width = if fills_width {
+            bounds.size.width.max(px(MIN_FIELD_WIDTH))
+        } else {
+            px(WIDTH)
+        };
         let mut content = overlay::surface(cx)
             .id("content")
             .role(Role::Dialog)
@@ -172,7 +179,7 @@ impl RenderOnce for Popover {
             .tab_group()
             .on_action(move |_: &FocusNext, window, cx| next(window, cx))
             .on_action(move |_: &FocusPrevious, window, cx| previous(window, cx))
-            .w(px(WIDTH))
+            .w(width)
             .max_h(max_height)
             .overflow_y_scroll()
             .gap(rems(PADDING / 16.))
