@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Link, text that opens an address or a screen.
 - Breadcrumb, the path to the current page.
 - Pagination, which hides the pages far from the current one.
+- Tabs, panels that share the same place.
 
 ### Changed
 

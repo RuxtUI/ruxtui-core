@@ -26,6 +26,7 @@ mod skeleton;
 mod slider;
 mod spinner;
 mod switch;
+mod tabs;
 #[cfg(test)]
 mod testing;
 mod toggle;
@@ -58,6 +59,7 @@ pub use skeleton::Skeleton;
 pub use slider::Slider;
 pub use spinner::Spinner;
 pub use switch::Switch;
+pub use tabs::Tabs;
 pub use toggle::{Toggle, ToggleVariant};
 pub use toggle_group::ToggleGroup;
 pub use tooltip::Tooltip;

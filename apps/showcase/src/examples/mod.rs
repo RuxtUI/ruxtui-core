@@ -101,6 +101,9 @@ mod switch {
     pub mod disabled;
     pub mod interaction;
 }
+mod tabs {
+    pub mod panels;
+}
 mod toggle {
     pub mod interaction;
     pub mod variants;
@@ -272,6 +275,9 @@ components! {
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    tabs, "Tabs", "Panels that share the same place." => {
+        panels, "Panels", "The arrows move through the tabs and open them." => |_| View::default();
     }
     toggle, "Toggle", "A button that stays pressed." => {
         interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();
