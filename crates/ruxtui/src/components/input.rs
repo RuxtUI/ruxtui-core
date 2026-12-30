@@ -50,7 +50,7 @@ actions!(
     ]
 );
 
-/// Registers the field's key bindings, active only while it is focused.
+/// Registers the key bindings of the text fields, active only while one is focused.
 pub(crate) fn bind_keys(cx: &mut App) {
     let context = Some(KEY_CONTEXT);
     cx.bind_keys([
@@ -104,14 +104,15 @@ pub(crate) fn bind_keys(cx: &mut App) {
             KeyBinding::new("ctrl-delete", DeleteWordRight, context),
         ]);
     }
+    super::textarea::bind_keys(cx);
 }
 
-/// Events emitted by an [`Input`]. Listen with `cx.subscribe`.
+/// Events emitted by an [`Input`] or a [`Textarea`](super::Textarea). Listen with `cx.subscribe`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InputChange {
     /// The user changed the text. Carries the new value.
     Change(SharedString),
-    /// Enter was pressed.
+    /// Enter was pressed. In a [`Textarea`](super::Textarea), Ctrl+Enter or Cmd+Enter.
     Submit,
 }
 

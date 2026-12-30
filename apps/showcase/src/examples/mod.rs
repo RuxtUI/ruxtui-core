@@ -142,6 +142,10 @@ mod table {
 mod tabs {
     pub mod panels;
 }
+mod textarea {
+    pub mod message;
+    pub mod states;
+}
 mod toggle {
     pub mod interaction;
     pub mod variants;
@@ -354,6 +358,10 @@ components! {
     }
     tabs, "Tabs", "Panels that share the same place." => {
         panels, "Panels", "The arrows move through the tabs and open them." => |_| View::default();
+    }
+    textarea, "Textarea", "Several lines of editable text." => {
+        message, "Message", "It grows up to six rows and then scrolls. Ctrl+Enter or Cmd+Enter submits." => View::new;
+        states, "Invalid and disabled", "The application decides what is valid. A disabled field takes neither focus nor edits." => View::new;
     }
     toggle, "Toggle", "A button that stays pressed." => {
         interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();

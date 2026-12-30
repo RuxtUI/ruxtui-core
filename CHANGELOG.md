@@ -39,6 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Popover, content that opens next to a button, with `Side` and `Align` to place it.
 - AlertDialog, a question that only its two buttons or Escape can close.
 - Undo and redo in Input.
+- Textarea, a text field with several lines that grows with its text.
 
 ### Changed
 

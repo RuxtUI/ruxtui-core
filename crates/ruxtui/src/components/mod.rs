@@ -43,6 +43,7 @@ mod tabs;
 #[cfg(test)]
 mod testing;
 mod text_editor;
+mod textarea;
 mod toggle;
 mod toggle_group;
 mod tooltip;
@@ -88,6 +89,7 @@ pub use spinner::Spinner;
 pub use switch::Switch;
 pub use table::{Table, TableCell, TableColumn};
 pub use tabs::Tabs;
+pub use textarea::Textarea;
 pub use toggle::{Toggle, ToggleVariant};
 pub use toggle_group::ToggleGroup;
 pub use tooltip::Tooltip;
