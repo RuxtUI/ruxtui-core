@@ -35,6 +35,9 @@ mod dialog {
     pub mod confirmation;
     pub mod form;
 }
+mod empty_state {
+    pub mod action;
+}
 mod icon {
     pub mod sizes;
 }
@@ -157,6 +160,9 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    empty_state, "Empty State", "What a page shows when it has no content yet." => {
+        action, "With actions", "Say why it is empty and what to do next." => |_| View;
     }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;

@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `IconName::name`, the name of an icon in Lucide.
 - Alert, a message that stays on the page.
 - Avatar, a picture with initials as the fallback.
+- EmptyState, for pages and lists without content.
 
 ### Changed
 
