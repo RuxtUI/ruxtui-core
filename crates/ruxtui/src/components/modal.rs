@@ -7,8 +7,8 @@
 use std::{rc::Rc, time::Duration};
 
 use gpui::{
-    AnyElement, App, Div, ElementId, FocusHandle, MouseButton, Pixels, Rems, Role, SharedString,
-    Stateful, Window, anchored, black, deferred, div, point, prelude::*,
+    AnyElement, App, Div, ElementId, Entity, FocusHandle, MouseButton, Pixels, Rems, Role,
+    SharedString, Stateful, Window, anchored, black, deferred, div, point, prelude::*,
 };
 
 use super::{
@@ -62,17 +62,19 @@ impl Modal {
 
     /// Returns `None` while there is nothing to draw. Call it on every render.
     pub fn follow(self, window: &mut Window, cx: &mut App) -> Option<Shown> {
-        let focus = self.follow_focus(window, cx);
+        let state = self.follow_focus(window, cx);
+        let focus = state.read(cx).focus.clone();
         let presence = presence::follow(self.duration, &self.id, &focus, self.open, window, cx)?;
         Some(Shown {
             modal: self,
+            state,
             focus,
             presence,
         })
     }
 
     /// Moves focus in when the panel opens and back when it closes.
-    fn follow_focus(&self, window: &mut Window, cx: &mut App) -> FocusHandle {
+    fn follow_focus(&self, window: &mut Window, cx: &mut App) -> Entity<State> {
         let state = window.use_keyed_state(self.id.clone(), cx, |_, cx| State {
             focus: cx.focus_handle(),
             open: false,
@@ -81,14 +83,13 @@ impl Modal {
         let focused = window.focused(cx);
         let open = self.open;
         state.update(cx, |state, cx| {
-            let panel = state.focus.clone();
             if open == state.open {
-                return panel;
+                return;
             }
+            let panel = state.focus.clone();
             state.open = open;
             if open {
                 state.restore = focused;
-                let panel = panel.clone();
                 // The panel can only take focus once it is in the tree.
                 window.defer(cx, move |window, cx| {
                     window.focus(&panel, cx);
@@ -96,21 +97,21 @@ impl Modal {
                 });
             } else {
                 let restore = state.restore.take();
-                let panel = panel.clone();
                 window.defer(cx, move |window, cx| match restore {
                     Some(restore) => window.focus(&restore, cx),
                     None if panel.contains_focused(window, cx) => window.blur(cx),
                     None => {}
                 });
             }
-            panel
-        })
+        });
+        state
     }
 }
 
 /// A [`Modal`] that is on screen, even if on its way out.
 pub(super) struct Shown {
     modal: Modal,
+    state: Entity<State>,
     focus: FocusHandle,
     presence: Presence,
 }
@@ -119,6 +120,19 @@ impl Shown {
     /// How far in it is: 0 is gone and 1 is fully there.
     pub fn progress(&self) -> f32 {
         self.presence.shown
+    }
+
+    /// Closes the panel to do something else. The focus goes back at once, and not in the
+    /// next frame, so that another panel opened now gives it back to the same place.
+    pub fn leave(&self) -> impl Fn(&mut Window, &mut App) + 'static {
+        let (state, on_close) = (self.state.clone(), self.modal.on_close.clone());
+        move |window, cx| {
+            on_close(window, cx);
+            match state.update(cx, |state, _| state.restore.take()) {
+                Some(restore) => window.focus(&restore, cx),
+                None => window.blur(cx),
+            }
+        }
     }
 
     /// Panel without size, padding or edges.

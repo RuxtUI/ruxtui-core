@@ -19,7 +19,7 @@ use crate::{
     tokens::{ControlSize, TextToken as _, space},
 };
 
-const KEY_CONTEXT: &str = "RuxtuiInput";
+pub(super) const KEY_CONTEXT: &str = "RuxtuiInput";
 const CARET_WIDTH: Pixels = px(1.5);
 
 actions!(
@@ -147,6 +147,8 @@ pub struct Input {
     /// every frame. It goes inside the field because GPUI only announces an active
     /// descendant that is inside the element with the focus.
     pub(super) results: Option<AnyElement>,
+    /// Whether an element around it has the role, the focus and the keys.
+    pub(super) focused_by_parent: bool,
 }
 
 type StepHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
@@ -190,6 +192,7 @@ impl Input {
             layout: None,
             grouped: None,
             results: None,
+            focused_by_parent: false,
         }
     }
 
@@ -396,7 +399,7 @@ impl Render for Input {
 
         div()
             .id(("ruxtui-input", cx.entity_id()))
-            .role(Role::TextInput)
+            .when(!self.focused_by_parent, |this| this.role(Role::TextInput))
             .aria_label(self.label.clone())
             .aria_value(self.text.value.clone())
             .aria_placeholder(self.placeholder.clone())
@@ -440,9 +443,12 @@ impl Render for Input {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
-                focus::track(text_editor::with_editing(this, cx), &self.focus, cx)
+                let this = text_editor::with_editing(this, cx).cursor(CursorStyle::IBeam);
+                if self.focused_by_parent {
+                    return this;
+                }
+                focus::track(this, &self.focus, cx)
                     .key_context(KEY_CONTEXT)
-                    .cursor(CursorStyle::IBeam)
                     // Enter picks a result, and the popup handles it.
                     .when(results.is_none(), |this| {
                         this.on_action(cx.listener(Self::submit))

@@ -465,6 +465,11 @@ pub(super) fn with_editing<T: TextEditor>(
     element: Stateful<Div>,
     cx: &Context<T>,
 ) -> Stateful<Div> {
+    with_keys(element, cx).on_mouse_down(MouseButton::Left, cx.listener(T::on_mouse_down))
+}
+
+/// Only the keyboard, for an element around the field that has the focus instead of it.
+pub(super) fn with_keys<T: TextEditor>(element: Stateful<Div>, cx: &Context<T>) -> Stateful<Div> {
     element
         .on_action(cx.listener(T::backspace))
         .on_action(cx.listener(T::delete))
@@ -488,7 +493,6 @@ pub(super) fn with_editing<T: TextEditor>(
         .on_action(cx.listener(T::paste_clipboard))
         .on_action(cx.listener(T::undo))
         .on_action(cx.listener(T::redo))
-        .on_mouse_down(MouseButton::Left, cx.listener(T::on_mouse_down))
 }
 
 /// Extends the selection while the pointer drags. Call it while painting. These are
