@@ -1,0 +1,49 @@
+# RuxtUI Core
+
+Native interface components for GPUI, written in Rust, with a Showcase application.
+
+## Requirements
+
+- Rust 1.100 (`rustup` installs it from `rust-toolchain.toml`)
+- Windows: Visual Studio Build Tools with C++ and the Windows SDK
+- macOS and Linux: [GPUI](https://gpui.rs/docs/) system dependencies
+
+## Technologies
+
+- Rust 2024 + GPUI 0.3
+- Geist + Geist Mono (embedded fonts, OFL license)
+- Lucide (embedded icons, ISC license)
+
+## Configuration
+
+There are no environment variables. To use the library in another GPUI project, add it to `Cargo.toml`:
+
+```toml
+[dependencies]
+gpui = "0.3.0"
+gpui_platform = "0.3.0"
+ruxtui = "0.1.0"
+```
+
+Call `ruxtui::init(cx)` when the application starts and build each window from `ruxtui::app_root(cx)`.
+
+## Installation and running
+
+```bash
+cargo run -p ruxtui-showcase        # opens the Showcase window
+```
+
+## Other commands
+
+```bash
+cargo check --workspace --all-targets     # type checking
+cargo test --workspace                    # tests
+cargo clippy --workspace --all-targets    # lint
+cargo llvm-cov --workspace                # test coverage
+cargo fmt --all                           # formatting
+cargo doc -p ruxtui --no-deps --open      # API documentation
+cargo build --release -p ruxtui-showcase  # production build
+
+# browser build, used by the website (once: rustup target add wasm32-unknown-unknown)
+cargo build --release --lib -p ruxtui-showcase --target wasm32-unknown-unknown
+```
