@@ -8,7 +8,7 @@ use ruxtui::{
 };
 
 use crate::{
-    examples::{COMPONENTS, overview::Overview},
+    examples::{COMPONENTS, SCREENS, overview::Overview},
     page::Page,
 };
 
@@ -21,6 +21,11 @@ pub struct Showcase {
 impl Showcase {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let mut pages = vec![("Overview", cx.new(Overview::new).into())];
+        pages.extend(
+            SCREENS
+                .iter()
+                .map(|screen| (screen.title, (screen.build)(cx))),
+        );
         pages.extend(COMPONENTS.iter().map(|component| {
             (
                 component.title,

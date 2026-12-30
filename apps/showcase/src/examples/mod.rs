@@ -176,6 +176,12 @@ mod scroll_area {
     pub mod horizontal;
     pub mod vertical;
 }
+mod screens {
+    pub mod files;
+    pub mod monitor;
+    pub mod preferences;
+    pub mod sign_in;
+}
 mod select {
     pub mod basic;
     pub mod disabled;
@@ -312,11 +318,48 @@ impl Example {
     }
 }
 
-/// Builds the example with this id, such as `button/sizes`, or the `overview`.
+/// A complete part of an application, built only with components of the library.
+pub struct Screen {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub build: fn(&mut App) -> AnyView,
+}
+
+pub const SCREENS: &[Screen] = &[
+    Screen {
+        id: "screens/files",
+        title: "Files",
+        build: |cx| cx.new(screens::files::Files::new).into(),
+    },
+    Screen {
+        id: "screens/preferences",
+        title: "Preferences",
+        build: |cx| {
+            cx.new(|_| screens::preferences::Preferences::default())
+                .into()
+        },
+    },
+    Screen {
+        id: "screens/sign_in",
+        title: "Sign in",
+        build: |cx| cx.new(screens::sign_in::SignIn::new).into(),
+    },
+    Screen {
+        id: "screens/monitor",
+        title: "System monitor",
+        build: |cx| cx.new(|_| screens::monitor::Monitor).into(),
+    },
+];
+
+/// Builds the example with this id, such as `button/sizes` or `screens/files`, or the
+/// `overview`.
 #[cfg_attr(not(any(test, target_family = "wasm")), expect(dead_code))]
 pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
     if id == "overview" {
         return Some(cx.new(overview::Overview::new).into());
+    }
+    if let Some(screen) = SCREENS.iter().find(|screen| screen.id == id) {
+        return Some((screen.build)(cx));
     }
     COMPONENTS
         .iter()
@@ -608,6 +651,15 @@ mod tests {
             cx.add_window_view(|_, _| Host(view));
             assert!(example.source().contains("use ruxtui::"), "{}", example.id);
             assert!(!example.source().contains("test"), "{}", example.id);
+        }
+    }
+
+    #[gpui::test]
+    fn every_screen_renders(cx: &mut TestAppContext) {
+        cx.update(|cx| ruxtui::init(cx).unwrap());
+        for screen in SCREENS {
+            let view = cx.update(|cx| build(screen.id, cx)).expect(screen.id);
+            cx.add_window_view(|_, _| Host(view));
         }
     }
 
