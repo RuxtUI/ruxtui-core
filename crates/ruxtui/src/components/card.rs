@@ -55,7 +55,7 @@ impl RenderOnce for Card {
             .py(space::LG)
             .rounded(theme.radius_xl())
             .border_1()
-            .border_color(theme.colors.foreground.opacity(0.1))
+            .border_color(theme.colors.border)
             .bg(theme.colors.card)
             .text_color(theme.colors.card_foreground)
             .text_token(text::BASE);

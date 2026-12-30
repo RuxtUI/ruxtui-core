@@ -247,7 +247,7 @@ pub(crate) fn surface(cx: &App) -> Div {
         .flex_col()
         .rounded(theme.radius)
         .border_1()
-        .border_color(theme.colors.foreground.opacity(0.1))
+        .border_color(theme.colors.border)
         .bg(theme.colors.popover)
         .shadow(vec![shadow(4., 6., -1.), shadow(2., 4., -2.)])
         .text_color(theme.colors.popover_foreground)

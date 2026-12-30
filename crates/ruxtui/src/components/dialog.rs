@@ -176,7 +176,7 @@ impl RenderOnce for Dialog {
             .p(space::LG)
             .rounded(radius)
             .border_1()
-            .border_color(colors.foreground.opacity(0.1));
+            .border_color(colors.border);
         panel.style().refine(&self.style);
 
         let backdrop = modal::backdrop(window, cx)

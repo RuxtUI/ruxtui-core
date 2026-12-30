@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- Card, Dialog, menus and the command palette draw their outline with the `border` color of the theme, instead of a fixed share of the text color.
 - Input and Textarea take the shortcuts of the user's system at run time, so in the browser on a Mac they use Command instead of Ctrl.
 
 ## 0.2.0 - 2026-12-30

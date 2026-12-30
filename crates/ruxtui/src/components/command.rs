@@ -738,7 +738,7 @@ impl RenderOnce for CommandDialog {
             .max_h(height - top - px(WINDOW_MARGIN))
             .rounded(theme.radius_xl())
             .border_1()
-            .border_color(theme.colors.foreground.opacity(0.1));
+            .border_color(theme.colors.border);
         panel.style().refine(&self.style);
 
         let backdrop = modal::backdrop(window, cx)
