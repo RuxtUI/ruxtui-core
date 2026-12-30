@@ -116,6 +116,10 @@ mod hover_card {
 mod icon {
     pub mod sizes;
 }
+mod image {
+    pub mod fallback;
+    pub mod ratios;
+}
 mod input {
     pub mod disabled;
     pub mod editing;
@@ -491,6 +495,10 @@ components! {
     }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;
+    }
+    image, "Image", "A picture that keeps its proportion." => {
+        ratios, "Proportions", "The height follows the width, and what does not fit is cut." => |_| View::default();
+        fallback, "Fallback", "An image that fails keeps its space and shows its description." => |_| View;
     }
     input, "Input", "A single line of editable text." => {
         editing, "Editing", "Supports selection, clipboard, word navigation and input methods." => View::new;
