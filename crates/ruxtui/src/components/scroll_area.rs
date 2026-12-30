@@ -329,7 +329,7 @@ impl Behavior {
 }
 
 /// Shortest move that shows `target`, or its start when it is longer than `view`.
-fn shift_into_view(target: Bounds<Pixels>, view: Bounds<Pixels>, axis: Axis) -> Pixels {
+pub(super) fn shift_into_view(target: Bounds<Pixels>, view: Bounds<Pixels>, axis: Axis) -> Pixels {
     let before = view.origin.along(axis) - target.origin.along(axis);
     let after = target.bottom_right().along(axis) - view.bottom_right().along(axis);
     if before > px(0.) || target.size.along(axis) > view.size.along(axis) {

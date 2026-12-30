@@ -127,7 +127,7 @@ pub struct Button {
     variant: ButtonVariant,
     size: ControlSize,
     disabled: bool,
-    loading: bool,
+    pub(super) loading: bool,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     pub(super) joined: Option<Joined>,
