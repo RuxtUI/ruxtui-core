@@ -130,6 +130,9 @@ mod link {
 mod live_region {
     pub mod results;
 }
+mod menubar {
+    pub mod window;
+}
 mod number_input {
     pub mod interaction;
     pub mod states;
@@ -411,6 +414,9 @@ components! {
     }
     live_region, "Live Region", "Text that screen readers announce when it changes." => {
         results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;
+    }
+    menubar, "Menubar", "The File, Edit and View menus of a desktop window." => {
+        window, "Menus of a window", "With a menu open, Left, Right and the pointer go to the next one." => |_| View::default();
     }
     number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
         interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;

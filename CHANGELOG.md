@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Toolbar, the main actions of a window, which moves what does not fit to a menu.
+- Menubar, the File, Edit and View menus of a desktop window, which Alt and F10 reach on Windows and Linux.
 
 ### Fixed
 
