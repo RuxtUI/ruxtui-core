@@ -4,7 +4,7 @@
 //! [`Shown::panel`] is the panel, with the keyboard trap and Escape, and
 //! [`Shown::layer`] puts the [`backdrop`] with the panel over the page.
 
-use std::rc::Rc;
+use std::{rc::Rc, time::Duration};
 
 use gpui::{
     AnyElement, App, Div, ElementId, FocusHandle, MouseButton, Pixels, Rems, Role, SharedString,
@@ -38,6 +38,8 @@ pub(super) struct Modal {
     pub open: bool,
     /// Whether it needs an answer: a click outside does not close it.
     pub question: bool,
+    /// How long it takes to enter or leave.
+    pub duration: Duration,
     on_close: CloseHandler,
 }
 
@@ -49,6 +51,7 @@ impl Modal {
             description: None,
             open: false,
             question: false,
+            duration: presence::DURATION,
             on_close: Rc::new(|_, _| {}),
         }
     }
@@ -60,7 +63,7 @@ impl Modal {
     /// Returns `None` while there is nothing to draw. Call it on every render.
     pub fn follow(self, window: &mut Window, cx: &mut App) -> Option<Shown> {
         let focus = self.follow_focus(window, cx);
-        let presence = presence::follow(&self.id, &focus, self.open, window, cx)?;
+        let presence = presence::follow(self.duration, &self.id, &focus, self.open, window, cx)?;
         Some(Shown {
             modal: self,
             focus,

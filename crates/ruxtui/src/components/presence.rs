@@ -5,12 +5,13 @@ use gpui::{
     InspectorElementId, IntoElement, LayoutId, Pixels, WeakFocusHandle, Window,
 };
 
-const DURATION: Duration = Duration::from_millis(100);
+pub(crate) const DURATION: Duration = Duration::from_millis(100);
 
 type Stopwatch = Box<dyn Fn(&App) -> Duration>;
 
 struct State {
     open: bool,
+    duration: Duration,
     from: f32,
     elapsed: Stopwatch,
     leaving: bool,
@@ -30,8 +31,10 @@ pub(crate) struct Presence {
 }
 
 /// Follows `open` and returns `None` once the element can leave the tree. Call it on
-/// every render, with the focus handle that contains the controls of the element.
+/// every render, with the same `duration` and with the focus handle that contains the
+/// controls of the element.
 pub(crate) fn follow(
+    duration: Duration,
     id: &ElementId,
     panel: &FocusHandle,
     open: bool,
@@ -40,6 +43,7 @@ pub(crate) fn follow(
 ) -> Option<Presence> {
     let state = window.use_keyed_state(id.clone(), cx, |_, cx| State {
         open: false,
+        duration,
         from: 0.,
         elapsed: start(cx),
         leaving: false,
@@ -81,7 +85,7 @@ impl State {
         if cx.reduce_motion() {
             return target;
         }
-        let progress = (self.elapsed)(cx).as_secs_f32() / DURATION.as_secs_f32();
+        let progress = (self.elapsed)(cx).as_secs_f32() / self.duration.as_secs_f32();
         let eased = gpui::ease_out_quint()(progress.min(1.));
         self.from + (target - self.from) * eased
     }
@@ -215,7 +219,7 @@ mod tests {
         fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
             let id = ElementId::from("panel");
             let focus = crate::components::focus::handle(&id, window, cx).tab_stop(false);
-            let presence = follow(&id, &focus, self.open, window, cx);
+            let presence = follow(DURATION, &id, &focus, self.open, window, cx);
             self.shown
                 .borrow_mut()
                 .push(presence.as_ref().map(|presence| presence.shown));
