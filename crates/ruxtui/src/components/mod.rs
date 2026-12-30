@@ -27,6 +27,7 @@ mod kbd;
 mod label;
 mod link;
 mod live_region;
+mod modal;
 mod number_input;
 mod on_off;
 mod overlay;
