@@ -12,6 +12,10 @@ mod alert {
     pub mod action;
     pub mod variants;
 }
+mod alert_dialog {
+    pub mod confirmation;
+    pub mod destructive;
+}
 mod avatar {
     pub mod sizes;
 }
@@ -220,6 +224,10 @@ components! {
     alert, "Alert", "A message that stays on the page." => {
         variants, "Variants", "The destructive one is for problems that block the user." => |_| View;
         action, "With an action", "Offer the next step when there is one." => |_| View;
+    }
+    alert_dialog, "Alert Dialog", "A question the user must answer before going on." => {
+        destructive, "Destructive", "Focus starts on the button that changes nothing." => |_| View::default();
+        confirmation, "Confirmation", "For an action that is not destructive, the main button is primary." => |_| View::default();
     }
     avatar, "Avatar", "A picture of a person, or their initials." => {
         sizes, "Sizes", "The initials come from the first and the last word of the name." => |_| View;

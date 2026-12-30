@@ -37,6 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - ScrollArea, a container with thin scrollbars, for one direction or both.
 - Moving focus with the keyboard scrolls a ScrollArea just enough to show the control.
 - Popover, content that opens next to a button, with `Side` and `Align` to place it.
+- AlertDialog, a question that only its two buttons or Escape can close.
 
 ### Changed
 

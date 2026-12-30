@@ -58,6 +58,7 @@ pub struct Dialog {
     actions: Vec<AnyElement>,
     on_close: Option<CloseHandler>,
     style: StyleRefinement,
+    question: bool,
 }
 
 impl Dialog {
@@ -72,6 +73,7 @@ impl Dialog {
             actions: Vec::new(),
             on_close: None,
             style: StyleRefinement::default(),
+            question: false,
         }
     }
 
@@ -96,6 +98,13 @@ impl Dialog {
     /// Called when the user asks to close the dialog.
     pub fn on_close(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.on_close = Some(Rc::new(handler));
+        self
+    }
+
+    /// Turns it into the panel of an [`AlertDialog`](super::AlertDialog): only an
+    /// action or Escape closes it.
+    pub(super) fn question(mut self) -> Self {
+        self.question = true;
         self
     }
 
@@ -165,12 +174,17 @@ impl RenderOnce for Dialog {
             .flex()
             .flex_none()
             .flex_col()
-            .gap(space::SM)
+            .gap(if self.question {
+                rems(0.375)
+            } else {
+                space::SM
+            })
             .child(
                 div()
-                    .pr(space::XL)
-                    .text_size(text::LG.size)
-                    .line_height(relative(1.))
+                    .text_token(text::LG)
+                    .when(!self.question, |this| {
+                        this.pr(space::XL).line_height(relative(1.))
+                    })
                     .font_weight(weight::MEDIUM)
                     .child(self.title.clone()),
             )
@@ -212,7 +226,7 @@ impl RenderOnce for Dialog {
                 .children(self.actions)
         });
 
-        let close = {
+        let close = (!self.question).then(|| {
             let on_close = on_close.clone();
             div()
                 .absolute()
@@ -225,7 +239,7 @@ impl RenderOnce for Dialog {
                         .size(ControlSize::Sm)
                         .on_click(move |_, window, cx| on_close(window, cx)),
                 )
-        };
+        });
 
         let trap = |step: fn(&mut Window, &mut App)| {
             let panel = focus.clone();
@@ -235,7 +249,11 @@ impl RenderOnce for Dialog {
         let escape = on_close.clone();
         let mut panel = div()
             .id(self.id)
-            .role(Role::Dialog)
+            .role(if self.question {
+                Role::AlertDialog
+            } else {
+                Role::Dialog
+            })
             .aria_label(self.title)
             .when_some(self.description.clone(), |this, text| {
                 this.aria_description(text)
@@ -273,7 +291,9 @@ impl RenderOnce for Dialog {
             .occlude()
             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                 window.prevent_default();
-                on_close(window, cx);
+                if !self.question {
+                    on_close(window, cx);
+                }
             })
             .flex()
             .items_center()
@@ -287,7 +307,7 @@ impl RenderOnce for Dialog {
                     .child(header)
                     .children(body)
                     .children(footer)
-                    .child(close),
+                    .children(close),
             )
             .opacity(presence.shown);
 

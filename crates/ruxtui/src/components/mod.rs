@@ -1,5 +1,6 @@
 mod accordion;
 mod alert;
+mod alert_dialog;
 mod avatar;
 mod badge;
 mod breadcrumb;
@@ -46,6 +47,7 @@ mod tooltip;
 
 pub use accordion::Accordion;
 pub use alert::{Alert, AlertVariant};
+pub use alert_dialog::AlertDialog;
 pub use avatar::Avatar;
 pub use badge::{Badge, BadgeVariant};
 pub use breadcrumb::Breadcrumb;
