@@ -151,8 +151,17 @@ pub struct Input {
     /// every frame. It goes inside the field because GPUI only announces an active
     /// descendant that is inside the element with the focus.
     pub(super) results: Option<AnyElement>,
+    /// List that an [`Autocomplete`](super::Autocomplete) opens under the field. It sets
+    /// this every frame, and it goes inside the field for the same reason as `results`.
+    pub(super) suggestions: Option<Suggestions>,
     /// Whether an element around it has the role, the focus and the keys.
     pub(super) focused_by_parent: bool,
+}
+
+/// What an [`Autocomplete`](super::Autocomplete) adds to its field.
+pub(super) struct Suggestions {
+    /// Popup with the list, while it is open.
+    pub list: Option<AnyElement>,
 }
 
 type StepHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
@@ -196,6 +205,7 @@ impl Input {
             layout: None,
             grouped: None,
             results: None,
+            suggestions: None,
             focused_by_parent: false,
         }
     }
@@ -382,6 +392,7 @@ impl Render for Input {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let grouped = self.grouped.take();
         let results = self.results.take();
+        let suggestions = self.suggestions.take();
         let has_outline = grouped.is_none() && results.is_none();
         let theme = cx.theme();
         let colors = &theme.colors;
@@ -465,6 +476,11 @@ impl Render for Input {
                     .border_0()
                     .bg(transparent_black())
                     .opacity(1.)
+            })
+            .when_some(suggestions, |this, suggestions| {
+                this.role(Role::EditableComboBox)
+                    .aria_expanded(suggestions.list.is_some())
+                    .children(suggestions.list)
             })
             .map(|this| {
                 let text = InputText { input: cx.entity() };

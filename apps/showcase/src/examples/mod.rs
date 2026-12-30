@@ -16,6 +16,10 @@ mod alert_dialog {
     pub mod confirmation;
     pub mod destructive;
 }
+mod autocomplete {
+    pub mod cities;
+    pub mod email;
+}
 mod avatar {
     pub mod sizes;
 }
@@ -398,6 +402,10 @@ components! {
     alert_dialog, "Alert Dialog", "A question the user must answer before going on." => {
         destructive, "Destructive", "Focus starts on the button that changes nothing." => |_| View::default();
         confirmation, "Confirmation", "For an action that is not destructive, the main button is primary." => |_| View::default();
+    }
+    autocomplete, "Autocomplete", "A text field that suggests how to go on while you type." => {
+        cities, "Free text", "The user can pick a suggestion or write something else." => View::new;
+        email, "Suggestions from the text", "The list is built from what the user types, so it is not filtered again." => View::new;
     }
     avatar, "Avatar", "A picture of a person, or their initials." => {
         sizes, "Sizes", "The initials come from the first and the last word of the name." => |_| View;
