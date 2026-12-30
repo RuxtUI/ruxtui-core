@@ -43,6 +43,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `IconName` is a struct with one constant per icon, no longer an enum. `IconName::GitBranch` is written the same way, but a `match` on it now needs a `_` arm.
 - Dialog fades out when it closes. `App::set_reduce_motion` turns the animation off.
 
+### Fixed
+
+- Screen readers announce the description of a Dialog.
+
 ## 0.1.0 - 2026-12-29
 
 First version: Badge, Button, Card, Checkbox, Dialog, Icon, Input, Label, Select, Separator, Switch and Tooltip, with light and dark themes.

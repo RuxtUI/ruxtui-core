@@ -176,6 +176,7 @@ impl RenderOnce for Dialog {
             )
             .children(
                 self.description
+                    .clone()
                     .map(|text| div().text_color(colors.muted_foreground).child(text)),
             );
 
@@ -236,6 +237,9 @@ impl RenderOnce for Dialog {
             .id(self.id)
             .role(Role::Dialog)
             .aria_label(self.title)
+            .when_some(self.description.clone(), |this, text| {
+                this.aria_description(text)
+            })
             .debug_selector(|| "ruxtui-dialog".into())
             .track_focus(&focus)
             .tab_group()

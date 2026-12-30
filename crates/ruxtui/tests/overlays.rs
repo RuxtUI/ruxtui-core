@@ -393,6 +393,17 @@ fn dialog_fades_out_without_getting_in_the_way(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn dialog_tells_screen_readers_its_description(cx: &mut TestAppContext) {
+    let (_, cx) = open(cx);
+    cx.simulate_accessibility_activation();
+    open_dialog(cx);
+    let tree = cx
+        .update(|window, _| window.debug_a11y_tree_json())
+        .unwrap();
+    assert!(tree.contains(r#""description": "Description""#));
+}
+
+#[gpui::test]
 fn dialog_closes_at_once_with_reduced_motion(cx: &mut TestAppContext) {
     let (_, cx) = open(cx);
     cx.update(|_, cx| cx.set_reduce_motion(true));
