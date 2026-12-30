@@ -1,5 +1,7 @@
 # RuxtUI Core
 
+[![CI](https://github.com/RuxtUI/ruxtui-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RuxtUI/ruxtui-core/actions/workflows/ci.yml)
+
 Native interface components for GPUI, written in Rust, with a Showcase application.
 
 ## Requirements
