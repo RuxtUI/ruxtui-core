@@ -17,6 +17,7 @@ mod empty_state;
 mod field;
 mod focus;
 mod group_box;
+mod history;
 mod icon;
 mod input;
 mod item;

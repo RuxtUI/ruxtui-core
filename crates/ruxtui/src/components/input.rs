@@ -12,7 +12,10 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use crate::{
     ActiveTheme,
-    components::focus,
+    components::{
+        focus,
+        history::{History, Snapshot},
+    },
     tokens::{ControlSize, TextToken as _},
 };
 
@@ -42,6 +45,8 @@ actions!(
         Copy,
         Cut,
         Paste,
+        Undo,
+        Redo,
         Submit,
     ]
 );
@@ -70,6 +75,8 @@ pub(crate) fn bind_keys(cx: &mut App) {
             KeyBinding::new("cmd-c", Copy, context),
             KeyBinding::new("cmd-x", Cut, context),
             KeyBinding::new("cmd-v", Paste, context),
+            KeyBinding::new("cmd-z", Undo, context),
+            KeyBinding::new("cmd-shift-z", Redo, context),
             KeyBinding::new("cmd-left", Home, context),
             KeyBinding::new("cmd-right", End, context),
             KeyBinding::new("cmd-shift-left", SelectHome, context),
@@ -87,6 +94,9 @@ pub(crate) fn bind_keys(cx: &mut App) {
             KeyBinding::new("ctrl-c", Copy, context),
             KeyBinding::new("ctrl-x", Cut, context),
             KeyBinding::new("ctrl-v", Paste, context),
+            KeyBinding::new("ctrl-z", Undo, context),
+            KeyBinding::new("ctrl-shift-z", Redo, context),
+            KeyBinding::new("ctrl-y", Redo, context),
             KeyBinding::new("ctrl-left", WordLeft, context),
             KeyBinding::new("ctrl-right", WordRight, context),
             KeyBinding::new("ctrl-shift-left", SelectWordLeft, context),
@@ -131,6 +141,7 @@ pub struct Input {
     selection_reversed: bool,
     /// Text being composed by the IME, such as a pending accent.
     marked: Option<Range<usize>>,
+    history: History,
     selecting: bool,
     scroll: Pixels,
     layout: Option<InputLayout>,
@@ -160,6 +171,7 @@ impl Input {
             selection: 0..0,
             selection_reversed: false,
             marked: None,
+            history: History::default(),
             selecting: false,
             scroll: px(0.),
             layout: None,
@@ -201,7 +213,8 @@ impl Input {
         &self.value
     }
 
-    /// Replaces the text from code. Does not emit [`InputChange::Change`].
+    /// Replaces the text from code and clears the undo history. Does not emit
+    /// [`InputChange::Change`].
     pub fn set_value(&mut self, value: impl Into<SharedString>, cx: &mut Context<Self>) {
         self.replace_value(value.into());
         cx.notify();
@@ -225,6 +238,7 @@ impl Input {
         self.selection = self.value.len()..self.value.len();
         self.selection_reversed = false;
         self.marked = None;
+        self.history = History::default();
     }
 
     fn cursor(&self) -> usize {
@@ -238,6 +252,7 @@ impl Input {
     fn move_to(&mut self, offset: usize, window: &Window, cx: &mut Context<Self>) {
         self.selection = offset..offset;
         self.selection_reversed = false;
+        self.history.close_step();
         window.notify_text_selection_changed(&self.focus);
         cx.notify();
     }
@@ -250,6 +265,7 @@ impl Input {
         };
         self.selection_reversed = offset < anchor;
         self.selection = offset.min(anchor)..offset.max(anchor);
+        self.history.close_step();
         window.notify_text_selection_changed(&self.focus);
         cx.notify();
     }
@@ -261,11 +277,15 @@ impl Input {
 
     /// Deletes the selection or, without one, from the caret to `target`.
     fn delete_to(&mut self, target: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selection.is_empty() {
-            self.select_to(target, window, cx);
-        }
-        if !self.selection.is_empty() {
-            self.replace_text_in_range(None, "", window, cx);
+        let range = if self.selection.is_empty() {
+            let caret = self.cursor();
+            caret.min(target)..caret.max(target)
+        } else {
+            self.selection.clone()
+        };
+        if !range.is_empty() {
+            let range = self.range_to_utf16(&range);
+            self.replace_text_in_range(Some(range), "", window, cx);
         }
     }
 
@@ -400,6 +420,35 @@ impl Input {
         }
     }
 
+    fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
+        let step = self.history.undo(self.snapshot());
+        self.restore(step, window, cx);
+    }
+
+    fn redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
+        let step = self.history.redo(self.snapshot());
+        self.restore(step, window, cx);
+    }
+
+    fn snapshot(&self) -> Snapshot {
+        Snapshot {
+            value: self.value.clone(),
+            selection: self.selection.clone(),
+            selection_reversed: self.selection_reversed,
+        }
+    }
+
+    fn restore(&mut self, step: Option<Snapshot>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(step) = step else { return };
+        self.value = step.value;
+        self.selection = step.selection;
+        self.selection_reversed = step.selection_reversed;
+        self.marked = None;
+        cx.emit(InputChange::Change(self.value.clone()));
+        window.notify_text_input_changed(&self.focus);
+        cx.notify();
+    }
+
     fn submit(&mut self, _: &Submit, _: &mut Window, cx: &mut Context<Self>) {
         cx.emit(InputChange::Submit);
     }
@@ -468,6 +517,8 @@ impl Input {
         let text = single_line(text);
         let value = [&self.value[..range.start], &text, &self.value[range.end..]].concat();
         if value != self.value.as_ref() {
+            self.history
+                .record(self.snapshot(), &range, &text, self.marked.is_some());
             self.value = value.into();
             cx.emit(InputChange::Change(self.value.clone()));
         }
@@ -656,6 +707,8 @@ impl Render for Input {
                     .on_action(cx.listener(Self::copy))
                     .on_action(cx.listener(Self::cut))
                     .on_action(cx.listener(Self::paste_clipboard))
+                    .on_action(cx.listener(Self::undo))
+                    .on_action(cx.listener(Self::redo))
                     .on_action(cx.listener(Self::submit))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             })

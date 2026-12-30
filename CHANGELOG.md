@@ -38,6 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Moving focus with the keyboard scrolls a ScrollArea just enough to show the control.
 - Popover, content that opens next to a button, with `Side` and `Align` to place it.
 - AlertDialog, a question that only its two buttons or Escape can close.
+- Undo and redo in Input.
 
 ### Changed
 

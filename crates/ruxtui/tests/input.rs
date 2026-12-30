@@ -1,10 +1,12 @@
 //! Text editing: words, mouse selection, scrolling and input methods.
 
+use std::{cell::RefCell, rc::Rc};
+
 use gpui::{
     AppContext as _, Bounds, Entity, EntityInputHandler as _, Focusable as _, Modifiers,
     MouseButton, MouseDownEvent, Pixels, TestAppContext, VisualTestContext, point, px, size,
 };
-use ruxtui::Input;
+use ruxtui::{Input, InputChange};
 
 const WORD_MODIFIER: &str = if cfg!(target_os = "macos") {
     "alt"
@@ -222,4 +224,116 @@ fn renders_every_state(cx: &mut TestAppContext) {
             .disabled(true)
     });
     assert_eq!(value(&built, cx), "");
+}
+
+fn undo(cx: &mut VisualTestContext) {
+    cx.simulate_keystrokes(if cfg!(target_os = "macos") {
+        "cmd-z"
+    } else {
+        "ctrl-z"
+    });
+}
+
+fn redo(cx: &mut VisualTestContext) {
+    cx.simulate_keystrokes(if cfg!(target_os = "macos") {
+        "cmd-shift-z"
+    } else {
+        "ctrl-shift-z"
+    });
+}
+
+#[gpui::test]
+fn undoes_and_redoes_typing_by_word(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "");
+    cx.simulate_input("one two");
+    undo(cx);
+    assert_eq!(value(&input, cx), "one ");
+    undo(cx);
+    undo(cx);
+    assert_eq!(value(&input, cx), "");
+    redo(cx);
+    assert_eq!(value(&input, cx), "one ");
+    assert_eq!(selection(&input, cx), 4..4);
+    if cfg!(target_os = "macos") {
+        redo(cx);
+    } else {
+        cx.simulate_keystrokes("ctrl-y");
+    }
+    redo(cx);
+    assert_eq!(value(&input, cx), "one two");
+}
+
+#[gpui::test]
+fn moving_the_caret_starts_another_undo_step(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "");
+    cx.simulate_input("ab");
+    cx.simulate_keystrokes("left right");
+    cx.simulate_input("c");
+    undo(cx);
+    assert_eq!(value(&input, cx), "ab");
+}
+
+#[gpui::test]
+fn undo_brings_back_deleted_text_and_the_selection(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "one two");
+    cx.simulate_keystrokes("backspace backspace");
+    undo(cx);
+    assert_eq!(value(&input, cx), "one two");
+    assert_eq!(selection(&input, cx), 7..7);
+
+    word_keys(cx, &["shift-left"]);
+    cx.simulate_input("x");
+    assert_eq!(value(&input, cx), "one x");
+    undo(cx);
+    assert_eq!(value(&input, cx), "one two");
+    assert_eq!(selection(&input, cx), 4..7);
+}
+
+#[gpui::test]
+fn a_new_edit_drops_what_could_be_redone(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "");
+    cx.simulate_input("a");
+    undo(cx);
+    cx.simulate_input("b");
+    redo(cx);
+    assert_eq!(value(&input, cx), "b");
+}
+
+#[gpui::test]
+fn undo_takes_back_a_whole_composition(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "");
+    cx.update(|window, cx| {
+        input.update(cx, |input, cx| {
+            input.replace_and_mark_text_in_range(None, "n", None, window, cx);
+            input.replace_and_mark_text_in_range(None, "ni hao", None, window, cx);
+            input.replace_text_in_range(None, "你好", window, cx);
+        });
+    });
+    cx.run_until_parked();
+    assert_eq!(value(&input, cx), "你好");
+    undo(cx);
+    assert_eq!(value(&input, cx), "");
+    redo(cx);
+    assert_eq!(value(&input, cx), "你好");
+}
+
+#[gpui::test]
+fn undo_reports_the_change_and_set_value_clears_it(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "");
+    cx.simulate_input("a");
+    let changes = Rc::new(RefCell::new(Vec::new()));
+    let log = changes.clone();
+    cx.update(|_, cx| {
+        cx.subscribe(&input, move |_, event: &InputChange, _| {
+            log.borrow_mut().push(event.clone());
+        })
+        .detach();
+    });
+    undo(cx);
+    assert_eq!(*changes.borrow(), [InputChange::Change("".into())]);
+
+    cx.simulate_input("a");
+    input.update(cx, |input, cx| input.set_value("fixed", cx));
+    undo(cx);
+    assert_eq!(value(&input, cx), "fixed");
 }
