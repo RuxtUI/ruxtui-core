@@ -73,6 +73,7 @@ mod toggle;
 mod toggle_group;
 mod toolbar;
 mod tooltip;
+mod tree;
 mod virtual_list;
 mod window_frame;
 
@@ -145,5 +146,6 @@ pub use toggle::{Toggle, ToggleVariant};
 pub use toggle_group::ToggleGroup;
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::Tooltip;
+pub use tree::{Tree, TreeNode, TreeToggle};
 pub use virtual_list::{VirtualList, VirtualListHandle};
 pub use window_frame::WindowFrame;

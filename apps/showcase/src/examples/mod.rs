@@ -243,6 +243,10 @@ mod tooltip {
     pub mod button;
     pub mod icon;
 }
+mod tree {
+    pub mod files;
+    pub mod lazy;
+}
 mod virtual_list {
     pub mod jump;
     pub mod selection;
@@ -551,6 +555,10 @@ components! {
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
         icon, "On icons", "Useful where the control has no visible text." => |_| View;
+    }
+    tree, "Tree", "A hierarchy that opens and closes, such as files in folders." => {
+        files, "Files", "Folders and files with their icons. Enter or a double click activates a node." => |_| View::default();
+        lazy, "Loading on demand", "The children arrive a second after the branch first opens." => |_| View::default();
     }
     virtual_list, "Virtual List", "A list that only draws the rows on screen." => {
         selection, "Selection", "Ten thousand rows with one selected. Enter or a double click opens it." => |_| View::default();
