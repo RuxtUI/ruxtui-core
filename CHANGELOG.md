@@ -40,6 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - AlertDialog, a question that only its two buttons or Escape can close.
 - Undo and redo in Input.
 - Textarea, a text field with several lines that grows with its text.
+- NumberInput, which takes a number by typing, with the arrows or with its buttons.
 
 ### Changed
 

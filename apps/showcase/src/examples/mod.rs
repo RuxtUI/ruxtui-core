@@ -95,6 +95,10 @@ mod label {
 mod link {
     pub mod address;
 }
+mod number_input {
+    pub mod interaction;
+    pub mod states;
+}
 mod pagination {
     pub mod pages;
 }
@@ -311,6 +315,10 @@ components! {
     }
     link, "Link", "Text that opens an address or a screen." => {
         address, "Address", "Opens in the browser of the system." => |_| View;
+    }
+    number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
+        interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;
+        states, "Decimals and disabled", "A button is disabled at its limit." => View::new;
     }
     pagination, "Pagination", "Moves through the pages of a list." => {
         pages, "Pages", "The buttons keep their place near the ends." => |_| View::default();
