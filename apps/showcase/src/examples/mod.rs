@@ -99,6 +99,9 @@ mod label {
 mod link {
     pub mod address;
 }
+mod live_region {
+    pub mod results;
+}
 mod number_input {
     pub mod interaction;
     pub mod states;
@@ -323,6 +326,9 @@ components! {
     }
     link, "Link", "Text that opens an address or a screen." => {
         address, "Address", "Opens in the browser of the system." => |_| View;
+    }
+    live_region, "Live Region", "Text that screen readers announce when it changes." => {
+        results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;
     }
     number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
         interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;

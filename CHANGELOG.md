@@ -42,6 +42,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Textarea, a text field with several lines that grows with its text.
 - NumberInput, which takes a number by typing, with the arrows or with its buttons.
 - InputGroup, which puts icons, text, keys and buttons inside the outline of an Input.
+- LiveRegion, text that screen readers announce when it changes.
 
 ### Changed
 
