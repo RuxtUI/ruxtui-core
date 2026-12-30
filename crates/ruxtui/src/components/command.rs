@@ -12,7 +12,7 @@ use super::{
     modal::{self, Modal},
     scroll_area,
     search::Query,
-    text_editor,
+    text_editor, window_frame,
 };
 use crate::{
     ActiveTheme,
@@ -727,7 +727,7 @@ impl RenderOnce for CommandDialog {
         palette.leave = Some(Rc::new(shown.leave()));
 
         let theme = cx.theme();
-        let height = window.viewport_size().height;
+        let height = window_frame::content_bounds(window).size.height;
         // High on the page, so that the field stays put while the list changes.
         let top = height / 3.;
         let mut panel = shown
@@ -741,13 +741,13 @@ impl RenderOnce for CommandDialog {
             .border_color(theme.colors.foreground.opacity(0.1));
         panel.style().refine(&self.style);
 
-        let backdrop = modal::backdrop(window)
+        let backdrop = modal::backdrop(window, cx)
             .items_start()
             .justify_center()
             .px(px(WINDOW_MARGIN))
             .pt(top)
             .child(panel.child(palette));
-        shown.layer(backdrop)
+        shown.layer(backdrop, window)
     }
 }
 

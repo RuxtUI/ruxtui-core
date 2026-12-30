@@ -1,5 +1,5 @@
 use gpui::{
-    AnyElement, App, BoxShadow, Corners, CursorStyle, Decorations, Div, Edges, IntoElement,
+    AnyElement, App, Bounds, BoxShadow, Corners, CursorStyle, Decorations, Div, Edges, IntoElement,
     MouseButton, Pixels, RenderOnce, ResizeEdge, StyleRefinement, Styled, Tiling, Window, black,
     div, point, prelude::*, px,
 };
@@ -71,6 +71,16 @@ impl WindowFrame {
     }
 }
 
+/// The edges without a frame, or `None` when the window has none at all.
+fn framed(window: &Window) -> Option<Tiling> {
+    // Only the frame sets an inset, and it takes it back when the desktop draws the frame.
+    let inset = window.client_inset().is_some_and(|inset| inset > px(0.));
+    match window.window_decorations() {
+        Decorations::Client { tiling } if inset => Some(tiling),
+        _ => None,
+    }
+}
+
 /// Width of the shadow on each side.
 fn insets(tiling: Tiling) -> Edges<Pixels> {
     let inset = |tiled: bool| if tiled { px(0.) } else { SHADOW };
@@ -80,6 +90,32 @@ fn insets(tiling: Tiling) -> Edges<Pixels> {
         bottom: inset(tiling.bottom),
         left: inset(tiling.left),
     }
+}
+
+/// The window without its shadow, for layers that cover it.
+pub(super) fn content_bounds(window: &Window) -> Bounds<Pixels> {
+    let edges = framed(window).map(insets).unwrap_or_default();
+    let viewport = window.viewport_size();
+    Bounds::from_corners(
+        point(edges.left, edges.top),
+        point(viewport.width - edges.right, viewport.height - edges.bottom),
+    )
+}
+
+/// A layer with the size and the corners of [`content_bounds`].
+pub(super) fn cover(window: &Window, cx: &App) -> Div {
+    let size = content_bounds(window).size;
+    let radii = match framed(window) {
+        Some(_) => WindowFrame::corner_radii(window, cx),
+        None => Corners::default(),
+    };
+    div()
+        .w(size.width)
+        .h(size.height)
+        .rounded_tl(radii.top_left)
+        .rounded_tr(radii.top_right)
+        .rounded_bl(radii.bottom_left)
+        .rounded_br(radii.bottom_right)
 }
 
 /// The edges and corners that resize the window. The corners come last, over the edges.
@@ -204,11 +240,11 @@ impl RenderOnce for WindowFrame {
 #[cfg(test)]
 mod tests {
     use gpui::{
-        Bounds, Context, Modifiers, MouseDownEvent, Render, TestAppContext, VisualTestContext, size,
+        Context, Modifiers, MouseDownEvent, Render, TestAppContext, VisualTestContext, size,
     };
 
     use super::*;
-    use crate::{app_root, components::testing::click};
+    use crate::{Sheet, Side, Toast, app_root, components::testing::click};
 
     const HANDLES: [&str; 8] = [
         "ruxtui-window-frame-Top",
@@ -288,6 +324,7 @@ mod tests {
         let cx = open(cx, client(Tiling::default()));
         let inside = bounds(12., 12., 788., 588.);
         assert_eq!(cx.debug_bounds(CONTENT), Some(inside));
+        assert_eq!(cx.update(|window, _| content_bounds(window)), inside);
         assert_eq!(painted(cx), HANDLES);
         assert_eq!(radii(cx), Corners::all(px(10.)));
         assert_eq!(cx.update(|window, _| window.client_inset()), Some(SHADOW));
@@ -328,6 +365,10 @@ mod tests {
         let cx = open(cx, client(Tiling::default()));
         decorate(cx, Decorations::Server);
         assert_eq!(cx.update(|window, _| window.client_inset()), Some(px(0.)));
+        assert_eq!(
+            cx.update(|window, _| content_bounds(window)),
+            bounds(0., 0., 800., 600.)
+        );
     }
 
     #[gpui::test]
@@ -343,6 +384,33 @@ mod tests {
         // The corners do not reach under the content.
         cx.simulate_click(point(px(20.), px(20.)), Modifiers::default());
         assert_eq!(page.read_with(cx, |page, _| page.presses), 1);
+    }
+
+    struct Covered;
+
+    impl Render for Covered {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            WindowFrame::new(
+                app_root(cx).child(Sheet::new("sheet", "Settings").open(true).side(Side::Right)),
+            )
+        }
+    }
+
+    #[gpui::test]
+    fn sheets_and_toasts_stay_inside_the_frame(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            crate::init(cx).unwrap();
+            cx.set_reduce_motion(true);
+        });
+        let (_, cx) = cx.add_window_view(|_, _| Covered);
+        cx.simulate_resize(size(px(800.), px(600.)));
+        cx.update(|window, cx| Toast::new("Saved").show(window, cx));
+        decorate(cx, client(Tiling::default()));
+        let sheet = cx.debug_bounds("ruxtui-sheet").expect("painted");
+        assert_eq!((sheet.top(), sheet.right()), (px(12.), px(788.)));
+        assert_eq!(sheet.bottom(), px(588.));
+        let toast = cx.debug_bounds("ruxtui-toast-0").expect("painted");
+        assert_eq!((toast.right(), toast.bottom()), (px(764.), px(564.)));
     }
 
     #[test]

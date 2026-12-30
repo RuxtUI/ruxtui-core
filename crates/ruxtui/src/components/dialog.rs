@@ -3,7 +3,10 @@ use gpui::{
     StyleRefinement, Styled, Window, div, prelude::*, px, relative, rems,
 };
 
-use super::modal::{self, Modal};
+use super::{
+    modal::{self, Modal},
+    window_frame,
+};
 use crate::{
     ActiveTheme,
     tokens::{TextToken as _, space, text, weight},
@@ -169,14 +172,14 @@ impl RenderOnce for Dialog {
             .gap(space::LG)
             .w_full()
             .max_w(px(WIDTH))
-            .max_h(window.viewport_size().height - px(WINDOW_MARGIN * 2.))
+            .max_h(window_frame::content_bounds(window).size.height - px(WINDOW_MARGIN * 2.))
             .p(space::LG)
             .rounded(radius)
             .border_1()
             .border_color(colors.foreground.opacity(0.1));
         panel.style().refine(&self.style);
 
-        let backdrop = modal::backdrop(window)
+        let backdrop = modal::backdrop(window, cx)
             .items_center()
             .justify_center()
             .p(px(WINDOW_MARGIN))
@@ -187,6 +190,6 @@ impl RenderOnce for Dialog {
                     .children(footer)
                     .children(close),
             );
-        shown.layer(backdrop)
+        shown.layer(backdrop, window)
     }
 }

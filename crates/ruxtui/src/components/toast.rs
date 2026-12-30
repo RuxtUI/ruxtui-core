@@ -2,12 +2,12 @@ use std::{collections::HashMap, rc::Rc, time::Duration};
 
 use gpui::{
     AnimationExt as _, App, BoxShadow, ClickEvent, Context, Div, Empty, Entity, FocusHandle,
-    Global, HoverListenerMode, IntoElement, ParentElement, Pixels, Render, RenderOnce, Role,
-    SharedString, Styled, Task, Window, WindowId, accesskit::Live, anchored, black, deferred, div,
-    point, prelude::*, px, rems,
+    Global, HoverListenerMode, IntoElement, ParentElement, Render, RenderOnce, Role, SharedString,
+    Styled, Task, Window, WindowId, accesskit::Live, anchored, black, deferred, div, point,
+    prelude::*, px, rems,
 };
 
-use super::{Button, ButtonVariant, Icon, IconName, LiveRegion, overlay};
+use super::{Button, ButtonVariant, Icon, IconName, LiveRegion, overlay, window_frame};
 use crate::{
     ActiveTheme,
     tokens::{ControlSize, TextToken as _, space, text, weight},
@@ -453,18 +453,17 @@ impl Render for Stack {
             .max_w(px(WIDTH))
             .children(toasts);
 
-        let viewport = window.viewport_size();
+        let window = window_frame::content_bounds(window);
         let corner = div()
             .flex()
             .flex_col()
             .items_end()
             .justify_end()
-            .w(viewport.width)
-            .h(viewport.height)
+            .w(window.size.width)
+            .h(window.size.height)
             .p(space::XL)
             .child(list);
-        let origin = point(Pixels::ZERO, Pixels::ZERO);
-        deferred(anchored().position(origin).child(corner))
+        deferred(anchored().position(window.origin).child(corner))
             .with_priority(overlay::TOAST_LAYER)
             .into_any_element()
     }
