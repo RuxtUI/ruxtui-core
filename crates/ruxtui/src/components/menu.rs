@@ -3,7 +3,7 @@
 //! [`MenuList`] and [`MenuEntry`] describe a menu, whatever opens it. [`Menu`] is the
 //! behavior behind it. A component keeps one, opens it when it has to, and adds
 //! [`Menu::layer`] next to its target. The target can be a point: empty bounds, in an
-//! element placed at that point.
+//! element placed at that point. In a bar, [`Menu::in_bar`] tells how the user leaves it.
 
 use std::{rc::Rc, time::Duration};
 
@@ -25,8 +25,8 @@ use crate::{
 };
 
 const MIN_WIDTH: f32 = 128.;
-/// Least width of a menu that opens at a point, with no trigger to match.
-const MIN_WIDTH_AT_POINT: f32 = 144.;
+/// Least width of a menu that has no trigger to match: one at a point or in a bar.
+const MIN_WIDTH_ALONE: f32 = 144.;
 const MAX_WIDTH: f32 = 320.;
 const MIN_HEIGHT: f32 = 64.;
 const PADDING: f32 = 4.;
@@ -293,6 +293,20 @@ impl Start {
     }
 }
 
+/// How the user leaves a menu of a bar. Escape is not here: it goes back to the title,
+/// like in any other menu.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Exit {
+    /// To the menu before it. This one is still open.
+    Previous,
+    /// To the menu after it. This one is still open.
+    Next,
+    /// Back to the application, after a choice or a press outside. It is already closed.
+    Done,
+}
+
+type ExitHandler = Rc<dyn Fn(Exit, &mut Window, &mut App)>;
+
 struct Level {
     /// Every menu has its own, since a submenu is not inside the first menu for screen
     /// readers: they only follow the active item of the menu that has the focus.
@@ -395,6 +409,7 @@ fn is_heading_to(from: Point<Pixels>, to: Point<Pixels>, target: Bounds<Pixels>)
 pub(super) struct Menu {
     state: Entity<State>,
     list: Rc<MenuList>,
+    on_exit: Option<ExitHandler>,
 }
 
 impl Menu {
@@ -411,9 +426,27 @@ impl Menu {
         let menu = Self {
             state,
             list: Rc::new(list),
+            on_exit: None,
         };
         menu.drop_stale_levels(window, cx);
         menu
+    }
+
+    /// Makes it a menu of a bar.
+    pub fn in_bar(mut self, on_exit: impl Fn(Exit, &mut Window, &mut App) + 'static) -> Self {
+        self.on_exit = Some(Rc::new(on_exit));
+        self
+    }
+
+    fn exit(&self, exit: Exit, window: &mut Window, cx: &mut App) {
+        if let Some(on_exit) = &self.on_exit {
+            on_exit(exit, window, cx);
+        }
+    }
+
+    fn finish(&self, window: &mut Window, cx: &mut App) {
+        self.close(window, cx);
+        self.exit(Exit::Done, window, cx);
     }
 
     /// The caller may have removed or disabled what was active.
@@ -562,7 +595,7 @@ impl Menu {
         }
         let on_click = entry.on_click.clone();
         if !keep_open {
-            self.close(window, cx);
+            self.finish(window, cx);
         }
         if let Some(on_click) = on_click {
             on_click(event, window, cx);
@@ -585,8 +618,12 @@ impl Menu {
         let Some(list) = self.list_at(depth, cx) else {
             return;
         };
-        cx.stop_propagation();
         let key = keystroke.key.as_str();
+        if key == "f10" && self.on_exit.is_some() {
+            // The bar takes it.
+            return;
+        }
+        cx.stop_propagation();
         if key == "space" && self.type_letters(" ", window, cx) {
             return;
         }
@@ -595,12 +632,14 @@ impl Menu {
             "down" => self.activate(depth, list.after(active), true, window, cx),
             "home" => self.activate(depth, list.first(), true, window, cx),
             "end" => self.activate(depth, list.last(), true, window, cx),
-            "right" => {
-                if let Some(index) = active {
+            "right" => match active {
+                Some(index) if list.entry(index).is_some_and(|e| e.list().is_some()) => {
                     self.open_submenu((depth, index), Start::First, window, cx);
                 }
-            }
+                _ => self.exit(Exit::Next, window, cx),
+            },
             "left" if depth > 0 => self.close_submenu(depth, window, cx),
+            "left" => self.exit(Exit::Previous, window, cx),
             "escape" if menus > 1 => self.close_submenu(menus - 1, window, cx),
             "escape" => self.close(window, cx),
             "enter" | "space" => {
@@ -741,8 +780,8 @@ impl Menu {
             move |window: &mut Window, cx: &mut App| menu.leave(step, window, cx)
         };
         let (next, previous) = (leave(Window::focus_next), leave(Window::focus_prev));
-        let min_width = if target.is_empty() {
-            px(MIN_WIDTH_AT_POINT)
+        let min_width = if target.is_empty() || self.on_exit.is_some() {
+            px(MIN_WIDTH_ALONE)
         } else {
             target.size.width.max(px(MIN_WIDTH))
         };
@@ -757,7 +796,7 @@ impl Menu {
         Some(overlay::popup(
             target,
             placement,
-            move |window, cx| close.close(window, cx),
+            move |window, cx| close.finish(window, cx),
             content,
         ))
     }
