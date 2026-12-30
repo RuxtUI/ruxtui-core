@@ -53,6 +53,9 @@ mod kbd {
 mod label {
     pub mod field;
 }
+mod progress {
+    pub mod values;
+}
 mod select {
     pub mod basic;
     pub mod disabled;
@@ -181,6 +184,9 @@ components! {
     }
     label, "Label", "Names a form control." => {
         field, "With a field", "Click the text to focus the field." => View::new;
+    }
+    progress, "Progress", "Shows how much of a task is done." => {
+        values, "Values", "The bar fills the width of its container." => |_| View;
     }
     select, "Select", "Picks one option from a list." => {
         basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();
