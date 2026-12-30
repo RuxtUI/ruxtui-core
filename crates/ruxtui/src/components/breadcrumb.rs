@@ -86,7 +86,7 @@ impl RenderOnce for Breadcrumb {
                 if index == last {
                     page.aria_selected(true).text_color(foreground)
                 } else {
-                    page.track_focus(&focus)
+                    focus::track(page, &focus, cx)
                         .cursor_pointer()
                         .hover(|style| style.text_color(foreground))
                         .when(focus_visible, |this| {

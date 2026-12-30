@@ -633,8 +633,8 @@ impl Render for Input {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
-                this.key_context(KEY_CONTEXT)
-                    .track_focus(&self.focus)
+                focus::track(this, &self.focus, cx)
+                    .key_context(KEY_CONTEXT)
                     .cursor(CursorStyle::IBeam)
                     .on_action(cx.listener(Self::backspace))
                     .on_action(cx.listener(Self::delete))

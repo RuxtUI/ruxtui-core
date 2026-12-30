@@ -32,3 +32,25 @@ impl Render for Example {
             )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+
+    use super::*;
+    use crate::testing::open;
+
+    #[gpui::test]
+    fn tab_goes_through_the_area_and_every_region(cx: &mut TestAppContext) {
+        let (_, cx) = open(cx, |_| Example);
+        let mut stops = Vec::new();
+        for _ in 0..=REGIONS.len() {
+            cx.simulate_keystrokes("tab");
+            stops.extend(cx.update(|window, cx| window.focused(cx)));
+        }
+        cx.simulate_keystrokes("tab");
+        let next = cx.update(|window, cx| window.focused(cx));
+        assert_eq!(next.as_ref(), stops.first());
+        assert_eq!(stops.len(), REGIONS.len() + 1);
+    }
+}

@@ -128,7 +128,7 @@ impl RenderOnce for Tabs {
                     .aria_position_in_set(index + 1)
                     .aria_size_of_set(count)
                     .debug_selector(move || format!("ruxtui-tab-{index}"))
-                    .track_focus(handle)
+                    .map(|this| focus::track(this, handle, cx))
                     .flex()
                     .items_center()
                     .h_full()

@@ -1,6 +1,6 @@
 use gpui::{
-    AbsoluteLength, Along as _, AnyElement, App, Axis, Bounds, Div, ElementId, Entity, Hitbox,
-    HitboxBehavior, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
+    AbsoluteLength, Along as _, AnyElement, App, Axis, Bounds, Div, ElementId, Entity, FocusHandle,
+    Hitbox, HitboxBehavior, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, ParentElement, Pixels, Point, RenderOnce, Role, ScrollHandle, SharedString,
     StyleRefinement, Styled, Window, canvas, div, fill, prelude::*, px,
 };
@@ -56,7 +56,8 @@ impl ScrollAxes {
 ///
 /// While the content does not fit, the area is a stop for Tab. The arrows, Page Up,
 /// Page Down, Home and End scroll it, also from a control inside that does not use
-/// the key.
+/// the key. When the keyboard moves focus to a control of this library that is out of
+/// sight, the area scrolls just enough to show it.
 ///
 /// ```
 /// # use gpui::{ParentElement, Styled, div, px};
@@ -198,6 +199,34 @@ impl Behavior {
         }
     }
 
+    /// Shows the bounds that something inside asked for, moving as little as possible.
+    /// The areas around this one then do the same.
+    fn reveal(&self, focus: &FocusHandle, window: &mut Window, cx: &mut App) {
+        // A request from outside belongs to an area around this one.
+        if !focus.contains_focused(window, cx) {
+            return;
+        }
+        let Some(mut target) = window.take_autoscroll() else {
+            return;
+        };
+        let scroll = self.state.read(cx).scroll.clone();
+        let (view, current) = (scroll.bounds(), scroll.offset());
+        let wanted =
+            [Axis::Horizontal, Axis::Vertical]
+                .into_iter()
+                .fold(current, |offset, axis| {
+                    offset.apply_along(axis, |value| value + shift_into_view(target, view, axis))
+                });
+        let next = self.clamp(wanted, cx);
+        if next != current {
+            scroll.set_offset(next);
+            target.origin += next - current;
+            // The content already has its place in this frame.
+            window.defer(cx, |window, _| window.refresh());
+        }
+        window.request_autoscroll(target.intersect(&view));
+    }
+
     /// Records what the frame shows and lays the scrollbars over it.
     fn prepaint(&self, window: &mut Window, cx: &mut App) -> Vec<(Bar, Hitbox)> {
         let limits = [Axis::Vertical, Axis::Horizontal].map(|axis| (axis, self.limit(axis, cx)));
@@ -296,6 +325,17 @@ impl Behavior {
             state.hovered = hovered.then_some(axis);
             cx.notify();
         });
+    }
+}
+
+/// Shortest move that shows `target`, or its start when it is longer than `view`.
+fn shift_into_view(target: Bounds<Pixels>, view: Bounds<Pixels>, axis: Axis) -> Pixels {
+    let before = view.origin.along(axis) - target.origin.along(axis);
+    let after = target.bottom_right().along(axis) - view.bottom_right().along(axis);
+    if before > px(0.) || target.size.along(axis) > view.size.along(axis) {
+        before
+    } else {
+        -after.max(Pixels::ZERO)
     }
 }
 
@@ -422,20 +462,23 @@ impl RenderOnce for ScrollArea {
             .id(self.id)
             .role(Role::Region)
             .aria_label(self.label)
-            .track_focus(&focus)
             .relative()
             .flex()
             .flex_col()
             .min_w_0()
             .min_h_0();
         area.style().refine(&self.style);
+        let content_focus = focus.clone();
         area.on_key_down(move |event, _, cx| keys.on_key_down(event, cx))
             // Runs after the viewport has moved, because it is behind it.
             .on_scroll(move |_, _, cx| wheel.after_wheel(cx))
             .child(viewport(self.axes, &scroll, self.children))
             .child(
                 canvas(
-                    move |_, window, cx| behavior.prepaint(window, cx),
+                    move |_, window, cx| {
+                        behavior.reveal(&content_focus, window, cx);
+                        behavior.prepaint(window, cx)
+                    },
                     move |_, visible, window, cx| {
                         for (bar, hitbox) in visible {
                             bars.paint_bar(bar, hitbox, window, cx);
@@ -445,6 +488,8 @@ impl RenderOnce for ScrollArea {
                 .absolute()
                 .size_full(),
             )
+            // After the canvas, which would take its own request.
+            .map(|this| focus::track(this, &focus, cx))
             .when(focus_visible, |this| this.child(focus::ring(ring, radius)))
     }
 }
@@ -457,7 +502,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        Button, Slider,
+        Button, Checkbox, Dialog, Input, RadioGroup, Select, Slider, Toggle,
         components::testing::{draw, measure, press},
     };
 
@@ -598,6 +643,144 @@ mod tests {
         assert_eq!(scrolled(cx), (0., 0.), "the slider takes it");
         press(cx, "tab down");
         assert_eq!(scrolled(cx), (0., 40.), "the button leaves it");
+    }
+
+    fn button(name: &'static str) -> impl IntoElement {
+        div().child(Button::new(name, name))
+    }
+
+    /// Ten buttons of 32px, each in a row of 100px.
+    fn rows() -> impl Iterator<Item = Div> {
+        const NAMES: [&str; 10] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+        NAMES
+            .into_iter()
+            .map(|name| div().h(px(100.)).flex_none().child(button(name)))
+    }
+
+    #[gpui::test]
+    fn tab_scrolls_just_enough_to_show_the_control(cx: &mut TestAppContext) {
+        let cx = draw(cx, || {
+            ScrollArea::new("area", "Area")
+                .size(px(VIEW))
+                .child(square("content", 1000.).children(rows()))
+        });
+        press(cx, "tab tab");
+        assert_eq!(scrolled(cx), (0., 0.), "already visible");
+        // The ring takes 4px, less the border, on each side.
+        let ring = 3.;
+        press(cx, "tab");
+        assert_eq!(scrolled(cx).1, 100. + 32. + ring - VIEW);
+        press(cx, "tab");
+        assert_eq!(scrolled(cx).1, 200. + 32. + ring - VIEW);
+        press(cx, "shift-tab");
+        assert_eq!(scrolled(cx).1, 100. - ring);
+
+        wheel(cx, at(50., 50.), 0., -500.);
+        assert_eq!(scrolled(cx).1, 597., "stays where the user leaves it");
+        press(cx, "down");
+        assert_eq!(scrolled(cx).1, 637.);
+    }
+
+    #[gpui::test]
+    fn tab_shows_a_control_through_nested_areas(cx: &mut TestAppContext) {
+        let cx = draw(cx, || {
+            ScrollArea::new("outer", "Outer").size(px(VIEW)).child(
+                square("content", 1000.)
+                    .child(button("first"))
+                    .child(div().h(px(268.)))
+                    .child(
+                        ScrollArea::new("inner", "Inner")
+                            .axes(ScrollAxes::Horizontal)
+                            .size(px(80.))
+                            .child(
+                                div()
+                                    .flex()
+                                    .child(div().w(px(300.)).h(px(20.)).flex_none())
+                                    .child(button("last")),
+                            ),
+                    ),
+            )
+        });
+        press(cx, "tab tab");
+        assert_eq!(scrolled(cx).1, 0., "the inner area leaves the button alone");
+        press(cx, "tab");
+        // The ring of an area without border starts 1px further out.
+        assert_eq!(
+            scrolled(cx).1,
+            300. + 80. + 4. - VIEW,
+            "the inner area itself"
+        );
+        press(cx, "home tab");
+        assert!(scrolled(cx).1 <= 300. && scrolled(cx).1 >= 300. + 35. - VIEW);
+    }
+
+    #[gpui::test]
+    fn every_control_can_be_revealed(cx: &mut TestAppContext) {
+        let controls: [fn() -> AnyElement; 6] = [
+            || Button::new("a", "A").into_any_element(),
+            || Checkbox::new("a", "A").into_any_element(),
+            || Slider::new("a", "A").into_any_element(),
+            || Select::new("a", "A").into_any_element(),
+            || Toggle::new("a", "A").into_any_element(),
+            || RadioGroup::new("a", "A").options(["A"]).into_any_element(),
+        ];
+        for (index, build) in controls.into_iter().enumerate() {
+            let cx = draw(cx, move || below_the_fold(build()));
+            press(cx, "tab tab");
+            assert!(scrolled(cx).1 > 200., "control {index}");
+        }
+    }
+
+    fn below_the_fold(control: impl IntoElement) -> ScrollArea {
+        ScrollArea::new("area", "Area").size(px(VIEW)).child(
+            square("content", 400.)
+                .child(div().h(px(300.)))
+                .child(control),
+        )
+    }
+
+    #[gpui::test]
+    fn tab_shows_a_field_inside_a_dialog(cx: &mut TestAppContext) {
+        let input = cx.update(|cx| cx.new(|cx| Input::new("Name", cx)));
+        let cx = draw(cx, move || {
+            Dialog::new("dialog", "Dialog")
+                .open(true)
+                .child(below_the_fold(input.clone()))
+        });
+        let top = |cx: &mut VisualTestContext| cx.debug_bounds("content").unwrap().top();
+        // The dialog opens on the field. Back to the area and to its start.
+        press(cx, "shift-tab home");
+        let start = top(cx);
+        press(cx, "tab");
+        assert!(start - top(cx) > px(200.));
+    }
+
+    #[gpui::test]
+    fn the_arrows_of_a_group_show_the_option(cx: &mut TestAppContext) {
+        let cx = draw(cx, || {
+            ScrollArea::new("area", "Area").size(px(VIEW)).child(
+                square("content", 400.).child(
+                    RadioGroup::new("plan", "Plan")
+                        .options((0..10).map(|index| format!("Plan {index}"))),
+                ),
+            )
+        });
+        press(cx, "tab tab up");
+        assert!(scrolled(cx).1 > 100.);
+    }
+
+    #[test]
+    fn shows_the_start_of_what_is_larger_than_the_view() {
+        let view = Bounds::new(at(0., 100.), size(px(50.), px(100.)));
+        let shift = |top: f32, height: f32| {
+            let target = Bounds::new(at(0., top), size(px(10.), px(height)));
+            f32::from(shift_into_view(target, view, Axis::Vertical))
+        };
+        assert_eq!(shift(120., 20.), 0.);
+        assert_eq!(shift(80., 20.), 20.);
+        assert_eq!(shift(190., 20.), -10.);
+        assert_eq!(shift(150., 200.), -50.);
+        assert_eq!(shift(50., 200.), 50.);
     }
 
     #[gpui::test]

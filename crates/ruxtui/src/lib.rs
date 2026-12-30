@@ -90,7 +90,10 @@ fn move_focus(cx: &mut App, step: fn(&mut Window, &mut App)) {
     cx.defer(move |cx| {
         if let Some(window) = cx.active_window() {
             // Only fails if the window has just been closed.
-            let _ = window.update(cx, |_, window, cx| step(window, cx));
+            let _ = window.update(cx, |_, window, cx| {
+                step(window, cx);
+                components::reveal_focus(window, cx);
+            });
         }
     });
 }

@@ -389,8 +389,8 @@ impl RenderOnce for Select {
                 }
                 let keys = behavior.clone();
                 let click = behavior.clone();
-                this.cursor_pointer()
-                    .track_focus(&focus)
+                focus::track(this, &focus, cx)
+                    .cursor_pointer()
                     .hover(|style| style.bg(hover))
                     .on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
                     .on_click(move |event, _, cx| {

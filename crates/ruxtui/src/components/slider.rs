@@ -288,8 +288,8 @@ impl RenderOnce for Slider {
                 let keys = behavior.clone();
                 let increment = behavior.clone();
                 let decrement = behavior.clone();
-                this.cursor_pointer()
-                    .track_focus(&focus)
+                focus::track(this, &focus, cx)
+                    .cursor_pointer()
                     .on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
                     .on_a11y_action(AccessibleAction::Increment, move |_, window, cx| {
                         increment.move_by(1., window, cx);

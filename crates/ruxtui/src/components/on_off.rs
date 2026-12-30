@@ -43,7 +43,7 @@ impl OnOff {
     pub fn row(
         self,
         role: Role,
-        focus: &FocusHandle,
+        handle: &FocusHandle,
         indicator: impl IntoElement,
         cx: &App,
     ) -> Stateful<Div> {
@@ -67,8 +67,8 @@ impl OnOff {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
                 let next = !self.checked;
-                this.cursor_pointer()
-                    .track_focus(focus)
+                focus::track(this, handle, cx)
+                    .cursor_pointer()
                     .when_some(self.on_change, |this, handler| {
                         this.on_click(move |_, window, cx| handler(&next, window, cx))
                     })

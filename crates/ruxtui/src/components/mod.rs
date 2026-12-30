@@ -58,6 +58,7 @@ pub use description_list::DescriptionList;
 pub use dialog::Dialog;
 pub use empty_state::EmptyState;
 pub use field::Field;
+pub(crate) use focus::reveal as reveal_focus;
 pub use group_box::GroupBox;
 pub use icon::{Icon, IconName};
 pub(crate) use input::bind_keys as bind_input_keys;

@@ -84,7 +84,7 @@ impl RenderOnce for Collapsible {
             .aria_label(self.title.clone())
             .aria_expanded(self.open)
             .debug_selector(|| "ruxtui-collapsible-trigger".into())
-            .track_focus(&focus)
+            .map(|this| focus::track(this, &focus, cx))
             .flex()
             .items_center()
             .justify_between()

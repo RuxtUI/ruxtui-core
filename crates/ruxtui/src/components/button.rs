@@ -271,7 +271,7 @@ impl RenderOnce for Button {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
-                let this = this.track_focus(&focus);
+                let this = focus::track(this, &focus, cx);
                 if self.loading {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }

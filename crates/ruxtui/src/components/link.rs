@@ -58,7 +58,7 @@ impl RenderOnce for Link {
             .id(self.id)
             .role(Role::Link)
             .aria_label(self.label.clone())
-            .track_focus(&focus)
+            .map(|this| focus::track(this, &focus, cx))
             .relative()
             .rounded(px(RADIUS))
             .cursor_pointer()

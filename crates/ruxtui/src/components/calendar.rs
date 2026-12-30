@@ -671,7 +671,7 @@ impl RenderOnce for Calendar {
             .flex_col()
             .gap(space::SM)
             .when(!self.disabled, |this| {
-                this.track_focus(&focus)
+                focus::track(this, &focus, cx)
                     .on_key_down(move |event, window, cx| behavior.on_key_down(event, window, cx))
             })
             .child(month.weekdays(cx))

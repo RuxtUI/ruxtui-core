@@ -1,4 +1,7 @@
-use gpui::{App, Div, ElementId, FocusHandle, Hsla, KeyDownEvent, Pixels, Styled, Window, div, px};
+use gpui::{
+    App, Div, ElementId, FocusHandle, Global, Hsla, KeyDownEvent, ParentElement, Pixels, Stateful,
+    Styled, WeakFocusHandle, Window, canvas, div, prelude::*, px,
+};
 
 const RING_WIDTH: f32 = 3.;
 const CONTROL_BORDER: f32 = 1.;
@@ -11,6 +14,44 @@ pub(crate) fn handle(id: &ElementId, window: &mut Window, cx: &mut App) -> Focus
         })
         .read(cx)
         .clone()
+}
+
+/// Control that the keyboard has just reached and that no frame has shown yet.
+struct Reached(WeakFocusHandle);
+
+impl Global for Reached {}
+
+/// Asks the scroll areas around the focused control to show it. Call it after moving
+/// focus with the keyboard. It only works for controls that use [`track`].
+pub(crate) fn reveal(window: &mut Window, cx: &mut App) {
+    if let Some(focused) = window.focused(cx) {
+        cx.set_global(Reached(focused.downgrade()));
+        // Focus may not have moved, when there is a single control.
+        window.refresh();
+    }
+}
+
+/// Gives focus to a control, like `track_focus`, and lets [`reveal`] find it.
+pub(crate) fn track(control: Stateful<Div>, handle: &FocusHandle, cx: &App) -> Stateful<Div> {
+    let reached = cx
+        .try_global::<Reached>()
+        .is_some_and(|reached| reached.0 == *handle);
+    control.track_focus(handle).when(reached, |this| {
+        this.child(
+            canvas(
+                |bounds, window, cx| {
+                    if cx.has_global::<Reached>() {
+                        cx.remove_global::<Reached>();
+                    }
+                    window.request_autoscroll(bounds);
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            // The ring has to be visible too.
+            .inset(px(-RING_WIDTH - CONTROL_BORDER)),
+        )
+    })
 }
 
 pub(crate) fn is_visible(handle: &FocusHandle, window: &Window) -> bool {
@@ -33,6 +74,7 @@ pub(crate) fn step_within(
     loop {
         step(window, cx);
         if container.contains_focused(window, cx) {
+            reveal(window, cx);
             return;
         }
         let outside = window.focused(cx);
@@ -89,6 +131,7 @@ pub(crate) fn rove(
         _ => return None,
     };
     window.focus(&handles[next], cx);
+    reveal(window, cx);
     cx.stop_propagation();
     Some(next)
 }
