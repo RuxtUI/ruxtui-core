@@ -2,14 +2,14 @@ use std::{collections::HashMap, rc::Rc, time::Duration};
 
 use gpui::{
     AnimationExt as _, App, BoxShadow, ClickEvent, Context, Div, Empty, Entity, FocusHandle,
-    Global, HoverListenerMode, IntoElement, ParentElement, Render, RenderOnce, Role, SharedString,
-    Styled, Task, Window, WindowId, accesskit::Live, anchored, black, deferred, div, point,
-    prelude::*, px, rems,
+    Global, HoverListenerMode, Hsla, IntoElement, ParentElement, Render, RenderOnce, Role,
+    SharedString, Styled, Task, Window, WindowId, accesskit::Live, anchored, black, deferred, div,
+    point, prelude::*, px, rems,
 };
 
 use super::{Button, ButtonVariant, Icon, IconName, LiveRegion, overlay, window_frame};
 use crate::{
-    ActiveTheme,
+    ActiveTheme, ThemeColors,
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
@@ -49,6 +49,15 @@ impl ToastVariant {
             Self::Info => Some(IconName::Info),
             Self::Warning => Some(IconName::TriangleExclamationPoint),
             Self::Destructive => Some(IconName::OctagonX),
+        }
+    }
+
+    fn color(self, colors: &ThemeColors) -> Option<Hsla> {
+        match self {
+            Self::Default | Self::Info => None,
+            Self::Success => Some(colors.success),
+            Self::Warning => Some(colors.warning),
+            Self::Destructive => Some(colors.destructive),
         }
     }
 }
@@ -339,8 +348,8 @@ impl Entry {
         let icon = toast.variant.icon().map(|icon| {
             div()
                 .flex_none()
-                .when(toast.variant == ToastVariant::Destructive, |this| {
-                    this.text_color(colors.destructive)
+                .when_some(toast.variant.color(colors), |this, color| {
+                    this.text_color(color)
                 })
                 .child(Icon::new(icon))
         });

@@ -50,6 +50,10 @@ pub struct ThemeColors {
     pub muted_foreground: Hsla,
     /// Destructive action and error.
     pub destructive: Hsla,
+    /// Something that worked or is available.
+    pub success: Hsla,
+    /// Something that may need care.
+    pub warning: Hsla,
     /// Dividers and surface outlines.
     pub border: Hsla,
     /// Control outlines.
@@ -94,6 +98,8 @@ impl Theme {
                 muted_foreground: hex(0x737373),
                 // Darker than shadcn's #E7000B, which misses AA on its own tint.
                 destructive: hex(0xD4000A),
+                success: hex(0x007A33),
+                warning: hex(0x9A5800),
                 border: hex(0xE5E5E5),
                 input: hex(0xE5E5E5),
                 ring: hex(0xA1A1A1),
@@ -119,6 +125,8 @@ impl Theme {
                 muted: hex(0x262626),
                 muted_foreground: hex(0xA1A1A1),
                 destructive: hex(0xFF6467),
+                success: hex(0x05DF72),
+                warning: hex(0xFFB900),
                 border: white().opacity(0.10),
                 input: white().opacity(0.15),
                 ring: hex(0x737373),
@@ -188,8 +196,12 @@ impl Theme {
 
     /// Soft fill behind destructive text.
     pub(crate) fn destructive_tint(&self) -> Hsla {
-        let alpha = if self.is_dark() { 0.2 } else { 0.1 };
-        self.colors.destructive.opacity(alpha)
+        self.tint(self.colors.destructive)
+    }
+
+    /// Soft fill behind text of the same `color`.
+    pub(crate) fn tint(&self, color: Hsla) -> Hsla {
+        color.opacity(if self.is_dark() { 0.2 } else { 0.1 })
     }
 }
 
@@ -259,6 +271,20 @@ mod tests {
                     "destructive tint",
                     c.destructive,
                     c.background.blend(theme.destructive_tint()),
+                ),
+                ("success", c.success, c.background),
+                ("success on card", c.success, c.card),
+                (
+                    "success tint",
+                    c.success,
+                    c.background.blend(theme.tint(c.success)),
+                ),
+                ("warning", c.warning, c.background),
+                ("warning on card", c.warning, c.card),
+                (
+                    "warning tint",
+                    c.warning,
+                    c.background.blend(theme.tint(c.warning)),
                 ),
             ];
             for (name, text, fill) in pairs {

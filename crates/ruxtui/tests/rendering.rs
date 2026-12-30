@@ -104,6 +104,8 @@ fn every_variant_paints_in_both_themes(cx: &mut TestAppContext) {
             BadgeVariant::Primary,
             BadgeVariant::Secondary,
             BadgeVariant::Outline,
+            BadgeVariant::Success,
+            BadgeVariant::Warning,
             BadgeVariant::Destructive,
         ];
         Card::new()

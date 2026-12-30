@@ -6,10 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- The theme colors `success` and `warning`, and the variants of the same name in Badge and Alert.
 - InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
 - TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.
 - ChipGroup, short entries that the user can remove, with one Tab stop.
 - Image, a picture that keeps its proportion while it loads and shows its description when it fails.
+
+### Changed
+
+- Toast shows the icon of a success in green and the icon of a warning in amber.
+- `ThemeColors` has two more fields, `success` and `warning`. Code that writes every field has to set them. Code that starts from `Theme::light` or `Theme::dark` does not change.
 
 ## 0.3.0 - 2026-12-30
 
