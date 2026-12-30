@@ -113,6 +113,9 @@ mod switch {
     pub mod disabled;
     pub mod interaction;
 }
+mod table {
+    pub mod invoices;
+}
 mod tabs {
     pub mod panels;
 }
@@ -299,6 +302,9 @@ components! {
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    table, "Table", "Rows of data under named columns." => {
+        invoices, "Invoices", "Columns share the width or have their own." => |_| View;
     }
     tabs, "Tabs", "Panels that share the same place." => {
         panels, "Panels", "The arrows move through the tabs and open them." => |_| View::default();
