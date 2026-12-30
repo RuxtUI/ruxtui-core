@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 repository = "https://github.com/RuxtUI/ruxtui-core"
-publish = false
+license = "MIT"
 
 [workspace.dependencies]
 gpui = "0.3.0"
