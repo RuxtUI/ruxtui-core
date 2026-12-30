@@ -67,6 +67,10 @@ mod dialog {
     pub mod confirmation;
     pub mod form;
 }
+mod dropdown_menu {
+    pub mod actions;
+    pub mod checkable;
+}
 mod empty_state {
     pub mod action;
 }
@@ -319,6 +323,10 @@ components! {
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    dropdown_menu, "Dropdown Menu", "Menu of actions that opens from a button." => {
+        actions, "Actions and submenu", "Move with the arrows or type the first letters. Right opens a submenu." => |_| View::default();
+        checkable, "Checkboxes and radio items", "Space changes a value and leaves the menu open." => |_| View::default();
     }
     empty_state, "Empty State", "What a page shows when it has no content yet." => {
         action, "With actions", "Say why it is empty and what to do next." => |_| View;

@@ -49,6 +49,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Sheet, a panel that slides in from an edge of the window.
 - Stepper, the steps of a process, in a row or a column.
 - HoverCard, a preview that opens when the pointer rests on a link or the link gets keyboard focus.
+- DropdownMenu, a menu of actions that opens from a button, with `MenuList` and `MenuEntry` for its items: icons, shortcuts, checkboxes, radio items, groups and submenus.
 
 ### Changed
 
