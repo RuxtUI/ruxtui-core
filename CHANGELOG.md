@@ -19,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - ListBox, a list to select one or several items from, with sections, search and type-ahead.
 - DataTable, a table that only draws the rows on screen, with sorting and selection kept by the caller and columns that resize, and `TableCell::label` to name a cell for screen readers.
 
+### Changed
+
+- The license is now Apache 2.0. Versions up to 0.2.0 stay under the MIT license.
+
 ### Fixed
 
 - Card, Dialog, menus and the command palette draw their outline with the `border` color of the theme, instead of a fixed share of the text color.
