@@ -156,6 +156,10 @@ mod slider {
 mod spinner {
     pub mod sizes;
 }
+mod stepper {
+    pub mod checkout;
+    pub mod vertical;
+}
 mod switch {
     pub mod disabled;
     pub mod interaction;
@@ -400,6 +404,10 @@ components! {
     }
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;
+    }
+    stepper, "Stepper", "Shows the steps of a process and how far the user is." => {
+        checkout, "Checkout", "Choose a step to go back. The steps ahead open one at a time." => |_| View::default();
+        vertical, "Vertical", "Without a change handler it only shows progress. A cross marks the step with an error." => |_| View;
     }
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
