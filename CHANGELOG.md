@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Menubar, the File, Edit and View menus of a desktop window, which Alt and F10 reach on Windows and Linux.
 - Sidebar, the navigation column of an application, which collapses to icons.
 - DocumentTabs, the tabs of open documents, which close, scroll, stay pinned and move by dragging or with the keyboard.
+- TitleBar, which replaces the title bar of the system and holds an icon, a title and controls. `TitleBar::window_options` opens a window for it.
 
 ### Fixed
 

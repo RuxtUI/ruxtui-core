@@ -213,6 +213,9 @@ mod textarea {
     pub mod message;
     pub mod states;
 }
+mod title_bar {
+    pub mod content;
+}
 mod toast {
     pub mod action;
     pub mod variants;
@@ -505,6 +508,9 @@ components! {
     textarea, "Textarea", "Several lines of editable text." => {
         message, "Message", "It grows up to six rows and then scrolls. Ctrl+Enter or Cmd+Enter submits." => View::new;
         states, "Invalid and disabled", "The application decides what is valid. A disabled field takes neither focus nor edits." => View::new;
+    }
+    title_bar, "Title Bar", "The top of a window, drawn by the application." => {
+        content, "Content", "The empty parts of the bar move this window. In the browser there is no window to move or close." => View::new;
     }
     toast, "Toast", "A short notice that leaves by itself." => {
         variants, "Variants", "The icon tells them apart. The destructive one interrupts a screen reader." => |_| View;
