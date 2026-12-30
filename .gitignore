@@ -1,0 +1,13 @@
+# Builds
+/target/
+
+# Test coverage
+*.profraw
+*.profdata
+lcov.info
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
