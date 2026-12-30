@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
 - TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.
 - ChipGroup, short entries that the user can remove, with one Tab stop.
+- Status, a colored dot with the name of the state of a person, a device or a service.
 - Image, a picture that keeps its proportion while it loads and shows its description when it fails.
 
 ### Changed

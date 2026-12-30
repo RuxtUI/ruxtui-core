@@ -49,7 +49,7 @@ These are settled conventions, so RuxtUI follows them:
 
 ## Deliberate differences
 
-- `success` (green) and `warning` (amber) do not exist in shadcn/ui. Badge, Alert and Toast use them, always with text or an icon beside the color.
+- `success` (green) and `warning` (amber) do not exist in shadcn/ui. Badge, Alert, Toast and Status use them, always with text or an icon beside the color.
 - `destructive` in the light theme is `#D4000A`, not `#E7000B`. The original has a contrast of about 4.0:1 on its own tint, under the 4.5:1 of WCAG AA.
 - `Checkbox` and `Switch` include their label, so the whole row is clickable by default.
 - The backdrop of a dialog or sheet is 40% black. The original is 10% plus a blur, which GPUI does not offer.

@@ -224,6 +224,9 @@ mod slider {
 mod spinner {
     pub mod sizes;
 }
+mod status {
+    pub mod people;
+}
 mod status_bar {
     pub mod editor;
 }
@@ -597,6 +600,9 @@ components! {
     }
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;
+    }
+    status, "Status", "The state of a person, a device or a service." => {
+        people, "People", "The name is always beside the dot." => |_| View;
     }
     status_bar, "Status Bar", "A thin bar at the bottom of a window with the state of the application." => {
         editor, "Code editor", "The indentation is a button. The other items are plain text." => |_| View::default();
