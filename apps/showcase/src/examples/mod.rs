@@ -45,6 +45,9 @@ mod checkbox {
 mod collapsible {
     pub mod interaction;
 }
+mod copy_button {
+    pub mod command;
+}
 mod description_list {
     pub mod order;
 }
@@ -238,6 +241,9 @@ components! {
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
+    }
+    copy_button, "Copy Button", "Copies a text and confirms it." => {
+        command, "Command", "The check mark goes away after two seconds." => |_| View;
     }
     description_list, "Description List", "Names and values." => {
         order, "Details", "Long values wrap." => |_| View;

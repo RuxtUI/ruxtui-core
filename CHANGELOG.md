@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - DescriptionList, names and values in rows.
 - Table, rows of data under named columns.
 - Item, a row with a title, a description and actions.
+- CopyButton, which copies a text and confirms it.
 
 ### Changed
 
