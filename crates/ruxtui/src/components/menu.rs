@@ -509,6 +509,19 @@ impl Menu {
         window.focus(&focus, cx);
     }
 
+    /// Opens or closes the menu when its trigger is clicked. The keyboard starts on the
+    /// first item, and the mouse on none.
+    pub fn toggle(&self, event: &ClickEvent, window: &mut Window, cx: &mut App) {
+        if self.is_open(cx) {
+            return self.close(window, cx);
+        }
+        let start = match event {
+            ClickEvent::Keyboard(_) => Start::First,
+            _ => Start::Nothing,
+        };
+        self.open(start, window, cx);
+    }
+
     /// Closes the menu. The focus goes back at once, and not in the next frame, so that a
     /// dialog opened by an item gives it back to the same place.
     pub fn close(&self, window: &mut Window, cx: &mut App) {
