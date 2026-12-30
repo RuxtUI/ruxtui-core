@@ -1,0 +1,181 @@
+use gpui::{
+    AnyView, Context, IntoElement, ParentElement, Render, ScrollHandle, Styled, Window, div, point,
+    prelude::*, px,
+};
+use ruxtui::{
+    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, IconName, Theme, ThemeMode, app_root,
+    tokens::{ControlSize, TextToken as _, space, text, weight},
+};
+
+use crate::{
+    examples::{COMPONENTS, overview::Overview},
+    page::Page,
+};
+
+pub struct Showcase {
+    pages: Vec<(&'static str, AnyView)>,
+    selected: usize,
+    scroll: ScrollHandle,
+}
+
+impl Showcase {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        let mut pages = vec![("Overview", cx.new(Overview::new).into())];
+        pages.extend(COMPONENTS.iter().map(|component| {
+            (
+                component.title,
+                cx.new(|cx| Page::new(component, cx)).into(),
+            )
+        }));
+        Self {
+            pages,
+            selected: 0,
+            scroll: ScrollHandle::new(),
+        }
+    }
+
+    fn select(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.selected = index;
+        self.scroll.set_offset(point(px(0.), px(0.)));
+        cx.notify();
+    }
+
+    fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let (next_mode, icon, label) = match cx.theme().mode {
+            ThemeMode::Light => (ThemeMode::Dark, IconName::Moon, "Switch to dark theme"),
+            ThemeMode::Dark => (ThemeMode::Light, IconName::Sun, "Switch to light theme"),
+        };
+
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(space::SM)
+            .h(px(56.))
+            .px(space::XL)
+            .child(
+                div()
+                    .text_token(text::LG)
+                    .font_weight(weight::SEMIBOLD)
+                    .child("RuxtUI"),
+            )
+            .child(
+                Badge::new(concat!("v", env!("CARGO_PKG_VERSION")))
+                    .variant(BadgeVariant::Secondary),
+            )
+            .child(div().flex_1())
+            .child(
+                div().debug_selector(|| "theme".into()).child(
+                    Button::icon_only("theme", label, icon)
+                        .variant(ButtonVariant::Ghost)
+                        .on_click(move |_, _, cx| Theme::for_mode(next_mode).apply(cx)),
+                ),
+            )
+    }
+
+    fn sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let muted = cx.theme().colors.muted_foreground;
+        let items = self.pages.iter().enumerate().map(|(index, (name, _))| {
+            let selected = index == self.selected;
+            div().debug_selector(|| (*name).into()).child(
+                Button::new(*name, *name)
+                    .variant(if selected {
+                        ButtonVariant::Secondary
+                    } else {
+                        ButtonVariant::Ghost
+                    })
+                    .size(ControlSize::Sm)
+                    .on_click(cx.listener(move |this, _, _, cx| this.select(index, cx))),
+            )
+        });
+
+        div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .items_start()
+            .gap(space::XS)
+            .w(px(200.))
+            .pl(space::LG)
+            .pt(space::XL)
+            .child(
+                div()
+                    .px(px(11.))
+                    .pb(space::XS)
+                    .text_token(text::SM)
+                    .font_weight(weight::MEDIUM)
+                    .text_color(muted)
+                    .child("Components"),
+            )
+            .children(items)
+    }
+}
+
+impl Render for Showcase {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let (_, page) = &self.pages[self.selected];
+        app_root(cx).flex().flex_col().child(self.header(cx)).child(
+            div()
+                .flex()
+                .flex_1()
+                .min_h_0()
+                .child(self.sidebar(cx))
+                .child(
+                    div()
+                        .id("content")
+                        .flex_1()
+                        .min_w_0()
+                        .h_full()
+                        .overflow_y_scroll()
+                        .track_scroll(&self.scroll)
+                        .px(space::XL)
+                        .pt(space::XL)
+                        .pb(space::XXL)
+                        .child(page.clone()),
+                ),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Modifiers, TestAppContext, VisualTestContext};
+
+    use super::*;
+
+    fn open(cx: &mut TestAppContext) -> (gpui::Entity<Showcase>, &mut VisualTestContext) {
+        cx.update(|cx| ruxtui::init(cx).unwrap());
+        cx.add_window_view(|_, cx| Showcase::new(cx))
+    }
+
+    fn click(cx: &mut VisualTestContext, selector: &'static str) {
+        let bounds = cx.debug_bounds(selector).expect("element was painted");
+        cx.simulate_click(bounds.center(), Modifiers::default());
+    }
+
+    #[gpui::test]
+    fn sidebar_opens_every_page(cx: &mut TestAppContext) {
+        let (showcase, cx) = open(cx);
+        let names: Vec<_> = showcase.read_with(cx, |showcase, _| {
+            showcase.pages.iter().map(|(name, _)| *name).collect()
+        });
+        for (index, name) in names.into_iter().enumerate() {
+            click(cx, name);
+            assert_eq!(
+                showcase.read_with(cx, |showcase, _| showcase.selected),
+                index
+            );
+        }
+    }
+
+    #[gpui::test]
+    fn header_toggles_the_theme(cx: &mut TestAppContext) {
+        let (_, cx) = open(cx);
+        cx.update(|_, cx| Theme::light().apply(cx));
+        cx.run_until_parked();
+        for expected in [ThemeMode::Dark, ThemeMode::Light] {
+            click(cx, "theme");
+            assert_eq!(cx.update(|_, cx| cx.theme().mode), expected);
+        }
+    }
+}

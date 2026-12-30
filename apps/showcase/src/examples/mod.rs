@@ -1,0 +1,204 @@
+//! Every example is one self-contained file: the Showcase and the website run it
+//! and show its source.
+
+use gpui::{AnyView, App, prelude::*};
+
+pub mod overview;
+
+mod badge {
+    pub mod icon;
+    pub mod variants;
+}
+mod button {
+    pub mod disabled;
+    pub mod icons;
+    pub mod interaction;
+    pub mod sizes;
+    pub mod variants;
+}
+mod card {
+    pub mod composition;
+    pub mod content;
+}
+mod checkbox {
+    pub mod disabled;
+    pub mod interaction;
+}
+mod dialog {
+    pub mod confirmation;
+    pub mod form;
+}
+mod input {
+    pub mod disabled;
+    pub mod editing;
+    pub mod sizes;
+    pub mod validation;
+}
+mod label {
+    pub mod field;
+}
+mod select {
+    pub mod basic;
+    pub mod disabled;
+    pub mod sizes;
+}
+mod separator {
+    pub mod horizontal;
+    pub mod vertical;
+}
+mod switch {
+    pub mod disabled;
+    pub mod interaction;
+}
+mod tooltip {
+    pub mod button;
+    pub mod icon;
+}
+
+macro_rules! components {
+    ($($component:ident, $title:literal, $intro:literal => {
+        $($example:ident, $name:literal, $note:literal => $build:expr;)*
+    })*) => {
+        /// Every component, in the order of the sidebar.
+        pub const COMPONENTS: &[Component] = &[$(Component {
+            title: $title,
+            intro: $intro,
+            examples: &[$({
+                use $component::$example::Example as View;
+                Example {
+                    id: concat!(stringify!($component), "/", stringify!($example)),
+                    title: $name,
+                    note: $note,
+                    file: include_str!(concat!(
+                        stringify!($component), "/", stringify!($example), ".rs"
+                    )),
+                    build: |cx| {
+                        let build: fn(&mut gpui::Context<View>) -> View = $build;
+                        cx.new(build).into()
+                    },
+                }
+            },)*],
+        },)*];
+    };
+}
+
+pub struct Component {
+    pub title: &'static str,
+    pub intro: &'static str,
+    pub examples: &'static [Example],
+}
+
+pub struct Example {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub note: &'static str,
+    file: &'static str,
+    pub build: fn(&mut App) -> AnyView,
+}
+
+impl Example {
+    /// The file without its tests.
+    pub fn source(&self) -> &'static str {
+        let end = self.file.find("#[cfg(test)]").unwrap_or(self.file.len());
+        self.file[..end].trim_end()
+    }
+}
+
+/// Builds the example with this id, such as `button/sizes`, or the `overview`.
+#[cfg_attr(not(any(test, target_family = "wasm")), expect(dead_code))]
+pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
+    if id == "overview" {
+        return Some(cx.new(overview::Overview::new).into());
+    }
+    COMPONENTS
+        .iter()
+        .flat_map(|component| component.examples)
+        .find(|example| example.id == id)
+        .map(|example| (example.build)(cx))
+}
+
+components! {
+    badge, "Badge", "A short label for status or category." => {
+        variants, "Variants", "Color supports the text, so the label must make sense on its own." => |_| View;
+        icon, "With icon", "Use an icon to make a status faster to recognize." => |_| View;
+    }
+    button, "Button", "Starts an action, by mouse or keyboard." => {
+        variants, "Variants", "Keep one primary button per screen area. The others step back." => |_| View;
+        sizes, "Sizes", "Heights match the text field and the select of the same size." => |_| View;
+        icons, "Icons", "An icon-only button still needs a label for screen readers." => |_| View;
+        interaction, "Interaction", "Click the button, or reach it with Tab and press Enter or Space." => |_| View::default();
+        disabled, "Disabled", "Takes neither focus nor clicks." => |_| View;
+    }
+    card, "Card", "Groups related content and its actions." => {
+        composition, "Composition", "Header, content and footer are optional and accept any element." => View::new;
+        content, "Content only", "Without a header or footer, it is a plain surface." => |_| View;
+    }
+    checkbox, "Checkbox", "Turns an option on or off." => {
+        interaction, "Interaction", "The label is part of the target. Space and Enter toggle it too." => |_| View::default();
+        disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    dialog, "Dialog", "Asks for attention or input above the page." => {
+        form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
+        confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    input, "Input", "A single line of editable text." => {
+        editing, "Editing", "Supports selection, clipboard, word navigation and input methods." => View::new;
+        validation, "Validation", "The application decides what is valid. The field shows it." => View::new;
+        sizes, "Sizes", "The same scale as the button." => View::new;
+        disabled, "Disabled", "Takes neither focus nor edits." => View::new;
+    }
+    label, "Label", "Names a form control." => {
+        field, "With a field", "Click the text to focus the field." => View::new;
+    }
+    select, "Select", "Picks one option from a list." => {
+        basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();
+        sizes, "Sizes", "The same scale as the button and the text field." => |_| View;
+        disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    separator, "Separator", "Divides groups of content." => {
+        horizontal, "Horizontal", "Fills the width of its container." => |_| View;
+        vertical, "Vertical", "Fills the height of its row." => |_| View;
+    }
+    switch, "Switch", "Turns a setting on or off at once." => {
+        interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
+        disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
+        button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
+        icon, "On icons", "Useful where the control has no visible text." => |_| View;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::{Render, TestAppContext, Window, div};
+    use ruxtui::app_root;
+
+    use super::*;
+
+    struct Host(AnyView);
+
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
+            app_root(cx).child(div().child(self.0.clone()))
+        }
+    }
+
+    #[gpui::test]
+    fn every_example_renders_and_shows_its_source(cx: &mut TestAppContext) {
+        cx.update(|cx| ruxtui::init(cx).unwrap());
+        for example in COMPONENTS.iter().flat_map(|component| component.examples) {
+            let view = cx.update(|cx| build(example.id, cx)).expect(example.id);
+            cx.add_window_view(|_, _| Host(view));
+            assert!(example.source().contains("use ruxtui::"), "{}", example.id);
+            assert!(!example.source().contains("test"), "{}", example.id);
+        }
+    }
+
+    #[gpui::test]
+    fn finds_the_overview_but_not_unknown_ids(cx: &mut TestAppContext) {
+        cx.update(|cx| ruxtui::init(cx).unwrap());
+        assert!(cx.update(|cx| build("overview", cx)).is_some());
+        assert!(cx.update(|cx| build("button/missing", cx)).is_none());
+    }
+}

@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/ruxtui", "apps/showcase"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+repository = "https://github.com/RuxtUI/ruxtui-core"
+publish = false
+
+[workspace.dependencies]
+gpui = "0.3.0"
+# The default `multithreaded` feature only affects the web build and needs nightly Rust.
+gpui_platform = { version = "0.3.0", default-features = false }
