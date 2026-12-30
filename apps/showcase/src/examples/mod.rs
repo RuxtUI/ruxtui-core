@@ -50,6 +50,10 @@ mod checkbox {
     pub mod disabled;
     pub mod interaction;
 }
+mod chip_group {
+    pub mod filters;
+    pub mod fixed;
+}
 mod collapsible {
     pub mod interaction;
 }
@@ -421,6 +425,10 @@ components! {
     checkbox, "Checkbox", "Turns an option on or off." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter toggle it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    chip_group, "Chip Group", "Short entries that the user can remove." => {
+        filters, "Filters", "Remove one with a click, or with Delete when it has the focus." => |_| View::default();
+        fixed, "Fixed and disabled", "Chips that cannot be removed have no button." => |_| View;
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
