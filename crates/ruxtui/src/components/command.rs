@@ -20,7 +20,7 @@ use crate::{
 };
 
 /// Goes with the context of the field, whose keys the palette takes over.
-const KEY_CONTEXT: &str = "RuxtuiCommand";
+pub(super) const KEY_CONTEXT: &str = "RuxtuiCommand";
 const LIST_HEIGHT: Rems = rems(18.);
 const ROW_PADDING: Rems = rems(0.375);
 /// Space kept between the highlighted item and the edges of the list.
@@ -510,7 +510,7 @@ impl Behavior {
 }
 
 /// Items under their heading, or nothing without items.
-fn section(
+pub(super) fn section(
     heading: Option<(usize, SharedString)>,
     items: Vec<AnyElement>,
     cx: &App,
