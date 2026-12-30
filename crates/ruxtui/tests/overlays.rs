@@ -1,5 +1,7 @@
 //! Label, Switch, Select, Tooltip and Dialog, driven by mouse and keyboard.
 
+use std::time::Duration;
+
 use gpui::{
     Context, Entity, Focusable, IntoElement, KeyUpEvent, Keystroke, Modifiers, ParentElement,
     Render, TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
@@ -123,8 +125,18 @@ fn open(cx: &mut TestAppContext) -> (Entity<Form>, &mut VisualTestContext) {
     (form, cx)
 }
 
-fn is_shown(cx: &mut VisualTestContext, selector: &'static str) -> bool {
+/// Lets time pass and draws the next frame, which tests do not do on their own.
+fn wait(cx: &mut VisualTestContext, milliseconds: u64) {
     cx.run_until_parked();
+    cx.executor()
+        .advance_clock(Duration::from_millis(milliseconds));
+    cx.update(|window, cx| window.simulate_next_frame(cx));
+    cx.run_until_parked();
+}
+
+/// Whether it is on screen once the animations end.
+fn is_shown(cx: &mut VisualTestContext, selector: &'static str) -> bool {
+    wait(cx, 200);
     cx.debug_bounds(selector).is_some()
 }
 
@@ -356,6 +368,51 @@ fn dialog_without_controls_starts_on_its_close_button(cx: &mut TestAppContext) {
     open_dialog(cx);
     press(cx, "enter");
     assert!(!is_shown(cx, "ruxtui-dialog"));
+}
+
+#[gpui::test]
+fn dialog_fades_out_without_getting_in_the_way(cx: &mut TestAppContext) {
+    let (form, cx) = open(cx);
+    open_dialog(cx);
+    press(cx, "escape");
+    wait(cx, 20);
+    assert!(cx.debug_bounds("ruxtui-dialog").is_some(), "still leaving");
+    press(cx, "escape");
+    press(cx, "enter");
+    assert!(
+        form.read_with(cx, |form, _| form.dialog),
+        "focus is already back on the button"
+    );
+
+    press(cx, "escape");
+    wait(cx, 20);
+    assert!(cx.debug_bounds("ruxtui-dialog").is_some());
+    click(cx, "switch");
+    assert!(form.read_with(cx, |form, _| form.on), "the page is free");
+    assert!(!is_shown(cx, "ruxtui-dialog"));
+}
+
+#[gpui::test]
+fn dialog_closes_at_once_with_reduced_motion(cx: &mut TestAppContext) {
+    let (_, cx) = open(cx);
+    cx.update(|_, cx| cx.set_reduce_motion(true));
+    open_dialog(cx);
+    press(cx, "escape");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("ruxtui-dialog").is_none());
+}
+
+#[gpui::test]
+fn dialog_opened_without_focus_leaves_none_behind(cx: &mut TestAppContext) {
+    let (form, cx) = open(cx);
+    form.update(cx, |form, cx| {
+        form.dialog = true;
+        cx.notify();
+    });
+    assert!(is_shown(cx, "ruxtui-dialog"));
+    assert!(cx.update(|window, cx| window.focused(cx)).is_some());
+    press(cx, "escape");
+    assert!(cx.update(|window, cx| window.focused(cx)).is_none());
 }
 
 #[gpui::test]

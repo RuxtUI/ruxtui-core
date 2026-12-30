@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use gpui::{
     AnyElement, Context, IntoElement, KeyUpEvent, Keystroke, Modifiers, ParentElement, Render,
     Styled, TestAppContext, VisualTestContext, Window, div, prelude::*,
@@ -39,6 +41,14 @@ pub(crate) fn press(cx: &mut VisualTestContext, keys: &'static str) {
             keystroke: Keystroke::parse(key).unwrap(),
         });
     }
+}
+
+/// Lets time pass and draws the next frame, which tests do not do on their own.
+pub(crate) fn wait(cx: &mut VisualTestContext, milliseconds: u64) {
+    cx.executor()
+        .advance_clock(Duration::from_millis(milliseconds));
+    cx.update(|window, cx| window.simulate_next_frame(cx));
+    cx.run_until_parked();
 }
 
 pub(crate) fn click(cx: &mut VisualTestContext, selector: &'static str) {

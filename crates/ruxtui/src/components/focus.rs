@@ -3,6 +3,8 @@ use gpui::{
     Styled, WeakFocusHandle, Window, canvas, div, prelude::*, px,
 };
 
+use super::presence;
+
 const RING_WIDTH: f32 = 3.;
 const CONTROL_BORDER: f32 = 1.;
 
@@ -117,7 +119,7 @@ pub(crate) fn step_within(
 ) {
     let mut first_outside = None;
     loop {
-        step(window, cx);
+        presence::step_focus(step, window, cx);
         if container.contains_focused(window, cx) {
             reveal(window, cx);
             return;

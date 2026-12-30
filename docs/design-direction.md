@@ -60,7 +60,8 @@ These are settled conventions, so RuxtUI follows them:
 - Shadows are painted behind translucent fills, so focus rings are drawn as an outer border.
 - There is no letter spacing, so large headings look slightly looser than on the web.
 - Hover styles change at once: there are no built-in color transitions.
-- Dialogs and lists fade in, but close at once: GPUI does not animate elements that leave the tree.
+- GPUI does not animate elements that leave the tree. Dialogs stay in it until they fade out. Lists and tooltips close at once.
+- An element cannot be scaled, so dialogs move by 8px where shadcn/ui zooms from 95%.
 
 ## Website plan
 

@@ -1,12 +1,12 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnimationExt as _, AnyElement, App, ElementId, Empty, FocusHandle, IntoElement, MouseButton,
-    ParentElement, Pixels, RenderOnce, Role, SharedString, StyleRefinement, Styled, Window,
-    anchored, black, deferred, div, point, prelude::*, px, relative, rems,
+    AnyElement, App, ElementId, Empty, FocusHandle, IntoElement, MouseButton, ParentElement,
+    Pixels, RenderOnce, Role, SharedString, StyleRefinement, Styled, Window, anchored, black,
+    deferred, div, point, prelude::*, px, relative, rems,
 };
 
-use super::{Button, ButtonVariant, IconName, focus, overlay};
+use super::{Button, ButtonVariant, IconName, focus, overlay, presence};
 use crate::{
     ActiveTheme, FocusNext, FocusPrevious,
     tokens::{ControlSize, TextToken as _, space, text, weight},
@@ -16,6 +16,8 @@ const WIDTH: f32 = 384.;
 const WINDOW_MARGIN: f32 = 16.;
 /// Stronger than the 10% of shadcn, which also blurs the page. GPUI cannot blur.
 const BACKDROP: f32 = 0.4;
+/// Takes the place of the 95% zoom of shadcn. GPUI cannot scale an element.
+const RISE: f32 = 8.;
 
 type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
@@ -31,6 +33,8 @@ struct State {
 /// [`on_close`](Self::on_close), which runs on Escape, on the close button and on a
 /// click outside. While open, Tab stays inside. Closing gives focus back to the
 /// control that had it.
+///
+/// It fades out when it closes, so keep passing the same content.
 ///
 /// [`Styled`] methods adjust the panel, for example `.max_w(px(560.))`.
 ///
@@ -118,8 +122,14 @@ impl Dialog {
                     window.focus(&panel, cx);
                     focus::step_within(&panel, Window::focus_next, window, cx);
                 });
-            } else if let Some(restore) = state.restore.take() {
-                window.defer(cx, move |window, cx| window.focus(&restore, cx));
+            } else {
+                let restore = state.restore.take();
+                let panel = panel.clone();
+                window.defer(cx, move |window, cx| match restore {
+                    Some(restore) => window.focus(&restore, cx),
+                    None if panel.contains_focused(window, cx) => window.blur(cx),
+                    None => {}
+                });
             }
             panel
         })
@@ -141,9 +151,9 @@ impl Styled for Dialog {
 impl RenderOnce for Dialog {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = self.follow_focus(window, cx);
-        if !self.open {
+        let Some(presence) = presence::follow(&self.id, &focus, self.open, window, cx) else {
             return Empty.into_any_element();
-        }
+        };
 
         let viewport = window.viewport_size();
         let theme = cx.theme();
@@ -239,6 +249,7 @@ impl RenderOnce for Dialog {
             })
             .occlude()
             .relative()
+            .top(px(RISE * (1. - presence.shown)))
             .flex()
             .flex_col()
             .gap(space::LG)
@@ -274,12 +285,10 @@ impl RenderOnce for Dialog {
                     .children(footer)
                     .child(close),
             )
-            .with_animation("fade", overlay::fade_in(), |this, progress| {
-                this.opacity(progress)
-            });
+            .opacity(presence.shown);
 
         let origin = point(Pixels::ZERO, Pixels::ZERO);
-        deferred(anchored().position(origin).child(overlay))
+        deferred(anchored().position(origin).child(presence.wrap(overlay)))
             .with_priority(overlay::DIALOG_LAYER)
             .into_any_element()
     }
