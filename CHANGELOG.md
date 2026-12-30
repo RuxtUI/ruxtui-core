@@ -53,6 +53,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - DropdownButton, a main action joined to a second button that opens a menu of related actions.
 - ContextMenu, a menu of actions that opens with a right click on any content, or with Shift+F10 or the Menu key from a control in it.
 - Resizable, panels side by side or stacked whose sizes change by dragging or with the keyboard.
+- Combobox, a select with a search, for one option or several.
 
 ### Changed
 
