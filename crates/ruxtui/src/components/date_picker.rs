@@ -1,16 +1,12 @@
 use gpui::{
-    App, ClickEvent, CursorStyle, ElementId, IntoElement, RenderOnce, Role, SharedString, Styled,
-    Window, div, prelude::*, px,
+    App, ClickEvent, ElementId, IntoElement, RenderOnce, SharedString, Styled, Window, prelude::*,
 };
 
 use super::{
-    Align, Calendar, CalendarNames, Date, DateRange, Icon, IconName, Popover, Weekday,
-    calendar::Selection, focus,
+    Align, Calendar, CalendarNames, Date, DateRange, IconName, Popover, Weekday,
+    calendar::Selection, focus, picker_field::PickerField,
 };
-use crate::{
-    ActiveTheme,
-    tokens::{ControlSize, TextToken as _, space},
-};
+use crate::tokens::ControlSize;
 
 type Format = Box<dyn Fn(&Date) -> SharedString>;
 
@@ -178,7 +174,6 @@ impl DatePicker {
 impl RenderOnce for DatePicker {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = focus::handle(&self.id, window, cx);
-        let focus_visible = !self.disabled && focus::is_visible(&focus, window);
         let state = window.use_keyed_state((self.id.clone(), "open"), cx, |_, _| false);
         if self.disabled {
             state.update(cx, |open, _| *open = false);
@@ -191,91 +186,41 @@ impl RenderOnce for DatePicker {
             });
         };
 
-        let value = self.value();
-        let theme = cx.theme();
-        let colors = &theme.colors;
-        let hover = colors.input.opacity(if theme.is_dark() { 0.5 } else { 0. });
-        let radius = match self.size {
-            ControlSize::Sm => theme.radius_sm(),
-            ControlSize::Md | ControlSize::Lg => theme.radius,
-        };
-        let border = if self.invalid {
-            colors.destructive
-        } else if focus_visible {
-            colors.ring
-        } else {
-            colors.input
-        };
-        // The focus comes first: unlike a text field, there is no caret to show it.
-        let ring = if focus_visible {
-            Some(colors.ring.opacity(0.5))
-        } else {
-            let alpha = if theme.is_dark() { 0.4 } else { 0.2 };
-            self.invalid.then(|| colors.destructive.opacity(alpha))
-        };
-
-        let field = div()
-            .id(self.id.clone())
-            .role(Role::ComboBox)
-            .aria_label(self.label.clone())
-            .aria_expanded(open)
-            .when_some(value.clone(), |this, value| this.aria_value(value))
-            .aria_placeholder(self.placeholder.clone())
-            .debug_selector(|| "ruxtui-date-picker".into())
-            .flex()
-            .items_center()
-            .gap(px(6.))
-            .w_full()
-            .h(self.size.height())
-            .pl(ControlSize::PADDING)
-            .pr(space::SM)
-            .rounded(radius)
-            .border_1()
-            .border_color(border)
-            .bg(theme.control_fill())
-            .text_color(if value.is_some() {
-                colors.foreground
-            } else {
-                colors.muted_foreground
-            })
-            .text_token(self.size.text())
-            .when_some(ring, |this, color| this.child(focus::ring(color, radius)))
-            .map(|this| {
-                if self.disabled {
-                    return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
+        let field = PickerField {
+            id: &self.id,
+            label: self.label.clone(),
+            placeholder: self.placeholder.clone(),
+            value: self.value(),
+            icon: Some(IconName::Calendar),
+            size: self.size,
+            open,
+            disabled: self.disabled,
+            invalid: self.invalid,
+        }
+        .draw(&focus, window, cx)
+        .debug_selector(|| "ruxtui-date-picker".into())
+        .when(!self.disabled, |this| {
+            let (press, click) = (set_open.clone(), set_open.clone());
+            this.on_key_down(move |event, _, cx| {
+                let keystroke = &event.keystroke;
+                if keystroke.modifiers.modified()
+                    || !matches!(keystroke.key.as_str(), "enter" | "space" | "down")
+                {
+                    return;
                 }
-                let (press, click) = (set_open.clone(), set_open.clone());
-                focus::track(this, &focus, cx)
-                    .cursor_pointer()
-                    .hover(|style| style.bg(hover))
-                    .on_key_down(move |event, _, cx| {
-                        let keystroke = &event.keystroke;
-                        if keystroke.modifiers.modified()
-                            || !matches!(keystroke.key.as_str(), "enter" | "space" | "down")
-                        {
-                            return;
-                        }
-                        // The key that picked a day may still be down.
-                        if !event.is_held {
-                            press(true, cx);
-                        }
-                        cx.stop_propagation();
-                    })
-                    .on_click(move |event, _, cx| {
-                        // Key presses are handled on key down.
-                        if !matches!(event, ClickEvent::Keyboard(_)) {
-                            click(!open, cx);
-                        }
-                    })
+                // The key that picked a day may still be down.
+                if !event.is_held {
+                    press(true, cx);
+                }
+                cx.stop_propagation();
             })
-            .child(Icon::new(IconName::Calendar).color(colors.muted_foreground))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(value.unwrap_or(self.placeholder)),
-            );
+            .on_click(move |event, _, cx| {
+                // Key presses are handled on key down.
+                if !matches!(event, ClickEvent::Keyboard(_)) {
+                    click(!open, cx);
+                }
+            })
+        });
 
         let close = set_open.clone();
         Popover::of_field(self.id, self.label, field.into_any_element())
@@ -293,8 +238,8 @@ mod tests {
     use std::{cell::RefCell, rc::Rc};
 
     use gpui::{
-        Bounds, KeyDownEvent, Keystroke, Modifiers, Pixels, TestAppContext, VisualTestContext,
-        point, size,
+        Bounds, KeyDownEvent, Keystroke, Modifiers, Pixels, TestAppContext, VisualTestContext, div,
+        point, px, size,
     };
 
     use super::*;

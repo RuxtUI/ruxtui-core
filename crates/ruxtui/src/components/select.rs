@@ -1,18 +1,18 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, Bounds, CursorStyle, ElementId, Entity, FocusHandle, IntoElement, KeyDownEvent,
-    ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString, Styled, Window, div,
-    prelude::*, px, rems,
+    App, Bounds, ElementId, Entity, FocusHandle, IntoElement, KeyDownEvent, ParentElement, Pixels,
+    RenderOnce, Role, ScrollHandle, SharedString, Styled, Window, div, prelude::*, px, rems,
 };
 
 use super::{
     Icon, IconName, focus,
     overlay::{self, Align, Placement, Side},
+    picker_field::PickerField,
 };
 use crate::{
     ActiveTheme,
-    tokens::{ControlSize, TextToken as _, space},
+    tokens::{ControlSize, space},
 };
 
 const MIN_LIST_WIDTH: f32 = 144.;
@@ -296,7 +296,6 @@ impl Select {
 impl RenderOnce for Select {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = focus::handle(&self.id, window, cx);
-        let focus_visible = !self.disabled && focus::is_visible(&focus, window);
         let state = self.state(&focus, window, cx);
         let open = state.read(cx).open;
         let behavior = Behavior {
@@ -306,75 +305,32 @@ impl RenderOnce for Select {
             on_change: self.on_change,
         };
 
-        let theme = cx.theme();
-        let colors = &theme.colors;
-        let hover = colors.input.opacity(if theme.is_dark() { 0.5 } else { 0. });
-        let radius = match self.size {
-            ControlSize::Sm => theme.radius_sm(),
-            ControlSize::Md | ControlSize::Lg => theme.radius,
-        };
-        let value = self
-            .selected
-            .and_then(|index| self.options.get(index).cloned());
-        let value_color = if value.is_some() {
-            colors.foreground
-        } else {
-            colors.muted_foreground
-        };
-
-        let field = div()
-            .id(self.id.clone())
-            .role(Role::ComboBox)
-            .aria_label(self.label.clone())
-            .aria_expanded(open)
-            .when_some(value.clone(), |this, value| this.aria_value(value))
-            .aria_placeholder(self.placeholder.clone())
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap(px(6.))
-            .w_full()
-            .h(self.size.height())
-            .pl(ControlSize::PADDING)
-            .pr(space::SM)
-            .rounded(radius)
-            .border_1()
-            .border_color(if focus_visible {
-                colors.ring
-            } else {
-                colors.input
-            })
-            .bg(theme.control_fill())
-            .text_color(value_color)
-            .text_token(self.size.text())
-            .when(focus_visible, |this| {
-                this.child(focus::ring(colors.ring.opacity(0.5), radius))
-            })
-            .map(|this| {
-                if self.disabled {
-                    return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
-                }
-                let keys = behavior.clone();
-                let click = behavior.clone();
-                focus::track(this, &focus, cx)
-                    .cursor_pointer()
-                    .hover(|style| style.bg(hover))
-                    .on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
-                    .on_click(move |event, _, cx| {
-                        // Key presses are handled on key down, which also chooses.
-                        if !matches!(event, gpui::ClickEvent::Keyboard(_)) {
-                            click.toggle(cx);
-                        }
-                    })
-            })
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(value.unwrap_or(self.placeholder)),
-            )
-            .child(Icon::new(IconName::ChevronDown).color(colors.muted_foreground));
+        let field = PickerField {
+            id: &self.id,
+            label: self.label.clone(),
+            placeholder: self.placeholder,
+            value: self
+                .selected
+                .and_then(|index| self.options.get(index).cloned()),
+            icon: None,
+            size: self.size,
+            open,
+            disabled: self.disabled,
+            invalid: false,
+        }
+        .draw(&focus, window, cx)
+        .when(!self.disabled, |this| {
+            let keys = behavior.clone();
+            let click = behavior.clone();
+            this.on_key_down(move |event, window, cx| keys.on_key_down(event, window, cx))
+                .on_click(move |event, _, cx| {
+                    // Key presses are handled on key down, which also chooses.
+                    if !matches!(event, gpui::ClickEvent::Keyboard(_)) {
+                        click.toggle(cx);
+                    }
+                })
+        })
+        .child(Icon::new(IconName::ChevronDown).color(cx.theme().colors.muted_foreground));
 
         let (wrapper, bounds) = overlay::trigger(&self.id, [field.into_any_element()], window, cx);
         wrapper.w_full().when(open, |this| {

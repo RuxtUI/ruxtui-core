@@ -37,6 +37,7 @@ mod number_input;
 mod on_off;
 mod overlay;
 mod pagination;
+mod picker_field;
 mod popover;
 mod presence;
 mod progress;
