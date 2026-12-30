@@ -59,8 +59,8 @@ impl<T: Into<SharedString>> From<T> for TableColumn {
 
 /// Cell of a [`Table`]. A string makes a text cell.
 pub struct TableCell {
-    text: Option<SharedString>,
-    content: AnyElement,
+    pub(super) text: Option<SharedString>,
+    pub(super) content: AnyElement,
 }
 
 impl TableCell {
@@ -70,6 +70,12 @@ impl TableCell {
             text: None,
             content: content.into_any_element(),
         }
+    }
+
+    /// Name that screen readers announce for the cell. A text cell already has one.
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.text = Some(label.into());
+        self
     }
 }
 
@@ -220,5 +226,19 @@ mod tests {
         assert_eq!(measure(cx), (500., 40. + (36. + 1.) + 36.));
         assert_eq!(size_of(cx, "client").0, 200. - 16.);
         assert_eq!(size_of(cx, "amount").0, 100. - 16.);
+    }
+
+    #[gpui::test]
+    fn a_cell_with_an_element_can_be_named(cx: &mut TestAppContext) {
+        let cx = draw(cx, || {
+            Table::new("jobs", "Jobs")
+                .column("State")
+                .row([TableCell::element(div()).label("Build passed")])
+        });
+        cx.simulate_accessibility_activation();
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let tree = cx.update(|window, _| window.debug_a11y_tree_json());
+        assert!(tree.is_some_and(|tree| tree.contains("\"Build passed\"")));
     }
 }
