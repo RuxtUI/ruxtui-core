@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Every current Lucide icon, 2,212 in total. An application only includes the ones it uses.
 - `IconName::name`, the name of an icon in Lucide.
+- Alert, a message that stays on the page.
 
 ### Changed
 

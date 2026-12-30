@@ -1,3 +1,4 @@
+mod alert;
 mod badge;
 mod button;
 mod card;
@@ -11,9 +12,12 @@ mod overlay;
 mod select;
 mod separator;
 mod switch;
+#[cfg(test)]
+mod testing;
 mod toggle;
 mod tooltip;
 
+pub use alert::{Alert, AlertVariant};
 pub use badge::{Badge, BadgeVariant};
 pub use button::{Button, ButtonVariant};
 pub use card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};

@@ -5,6 +5,10 @@ use gpui::{AnyView, App, prelude::*};
 
 pub mod overview;
 
+mod alert {
+    pub mod action;
+    pub mod variants;
+}
 mod badge {
     pub mod icon;
     pub mod variants;
@@ -121,6 +125,10 @@ pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
 }
 
 components! {
+    alert, "Alert", "A message that stays on the page." => {
+        variants, "Variants", "The destructive one is for problems that block the user." => |_| View;
+        action, "With an action", "Offer the next step when there is one." => |_| View;
+    }
     badge, "Badge", "A short label for status or category." => {
         variants, "Variants", "Color supports the text, so the label must make sense on its own." => |_| View;
         icon, "With icon", "Use an icon to make a status faster to recognize." => |_| View;
