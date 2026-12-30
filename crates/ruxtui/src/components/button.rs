@@ -124,10 +124,12 @@ pub struct Button {
     trailing_icon: Option<IconName>,
     pub(super) icon_only: bool,
     children: Vec<AnyElement>,
-    variant: ButtonVariant,
-    size: ControlSize,
-    disabled: bool,
+    pub(super) variant: ButtonVariant,
+    pub(super) size: ControlSize,
+    pub(super) disabled: bool,
     pub(super) loading: bool,
+    /// Whether another button shows the spinner while this one is loading.
+    pub(super) hides_spinner: bool,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     pub(super) joined: Option<Joined>,
@@ -149,6 +151,7 @@ impl Button {
             size: ControlSize::default(),
             disabled: false,
             loading: false,
+            hides_spinner: false,
             on_click: None,
             style: StyleRefinement::default(),
             joined: None,
@@ -313,7 +316,7 @@ impl RenderOnce for Button {
                 })
             })
             .map(|this| {
-                if self.loading {
+                if self.loading && !self.hides_spinner {
                     this.child(spinner::indicator(icon_size, colors.foreground))
                 } else {
                     this.children(self.icon.map(icon))
