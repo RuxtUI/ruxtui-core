@@ -77,7 +77,7 @@ impl Showcase {
         let muted = cx.theme().colors.muted_foreground;
         let items = self.pages.iter().enumerate().map(|(index, (name, _))| {
             let selected = index == self.selected;
-            div().debug_selector(|| (*name).into()).child(
+            div().flex_none().debug_selector(|| (*name).into()).child(
                 Button::new(*name, *name)
                     .variant(if selected {
                         ButtonVariant::Secondary
@@ -90,16 +90,20 @@ impl Showcase {
         });
 
         div()
+            .id("sidebar")
             .flex()
             .flex_col()
             .flex_none()
+            .h_full()
+            .overflow_y_scroll()
             .items_start()
             .gap(space::XS)
             .w(px(200.))
             .pl(space::LG)
-            .pt(space::XL)
+            .py(space::XL)
             .child(
                 div()
+                    .flex_none()
                     .px(px(11.))
                     .pb(space::XS)
                     .text_token(text::SM)
@@ -139,7 +143,7 @@ impl Render for Showcase {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{Modifiers, TestAppContext, VisualTestContext};
+    use gpui::{Modifiers, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext};
 
     use super::*;
 
@@ -160,6 +164,15 @@ mod tests {
             showcase.pages.iter().map(|(name, _)| *name).collect()
         });
         for (index, name) in names.into_iter().enumerate() {
+            let height = cx.update(|window, _| window.viewport_size().height);
+            let bounds = cx.debug_bounds(name).expect("element was painted");
+            if bounds.bottom() > height {
+                cx.simulate_event(ScrollEvent {
+                    position: point(bounds.center().x, height / 2.),
+                    delta: ScrollDelta::Pixels(point(px(0.), -height / 2.)),
+                    ..Default::default()
+                });
+            }
             click(cx, name);
             assert_eq!(
                 showcase.read_with(cx, |showcase, _| showcase.selected),

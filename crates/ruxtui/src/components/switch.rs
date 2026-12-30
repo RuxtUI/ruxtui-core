@@ -5,7 +5,7 @@ use gpui::{
     SharedString, Styled, Window, div, ease_in_out, prelude::*, px,
 };
 
-use super::{focus, toggle::Toggle};
+use super::{focus, on_off::OnOff};
 use crate::ActiveTheme;
 
 const TRACK_WIDTH: f32 = 32.;
@@ -32,40 +32,40 @@ struct Slide {
 /// ```
 #[derive(IntoElement)]
 pub struct Switch {
-    toggle: Toggle,
+    control: OnOff,
 }
 
 impl Switch {
     /// Creates a switch that is off. The `id` must be unique in the window.
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
         Self {
-            toggle: Toggle::new(id.into(), label.into()),
+            control: OnOff::new(id.into(), label.into()),
         }
     }
 
     /// Sets whether it is on.
     pub fn checked(mut self, checked: bool) -> Self {
-        self.toggle.checked = checked;
+        self.control.checked = checked;
         self
     }
 
     /// When disabled, it takes neither focus nor clicks.
     pub fn disabled(mut self, disabled: bool) -> Self {
-        self.toggle.disabled = disabled;
+        self.control.disabled = disabled;
         self
     }
 
     /// Called with the new value when the user flips the switch.
     pub fn on_change(mut self, handler: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
-        self.toggle.on_change = Some(Box::new(handler));
+        self.control.on_change = Some(Box::new(handler));
         self
     }
 
     /// Whether the value changed since the switch first appeared, so that it does
     /// not slide into place when a screen opens.
     fn has_moved(&self, window: &mut Window, cx: &mut App) -> bool {
-        let checked = self.toggle.checked;
-        let key = ElementId::from((self.toggle.id.clone(), "slide"));
+        let checked = self.control.checked;
+        let key = ElementId::from((self.control.id.clone(), "slide"));
         let slide = window.use_keyed_state(key, cx, |_, _| Slide {
             checked,
             has_moved: false,
@@ -80,9 +80,9 @@ impl Switch {
 
 impl RenderOnce for Switch {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let (focus, focus_visible) = self.toggle.focus(window, cx);
+        let (focus, focus_visible) = self.control.focus(window, cx);
         let has_moved = self.has_moved(window, cx);
-        let checked = self.toggle.checked;
+        let checked = self.control.checked;
         let theme = cx.theme();
         let colors = &theme.colors;
 
@@ -134,7 +134,7 @@ impl RenderOnce for Switch {
                 ))
             });
 
-        self.toggle
+        self.control
             .row(Role::Switch, &focus, indicator.id("track"), cx)
     }
 }

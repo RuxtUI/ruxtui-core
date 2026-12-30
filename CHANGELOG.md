@@ -8,6 +8,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Every current Lucide icon, 2,212 in total. An application only includes the ones it uses.
 - `IconName::name`, the name of an icon in Lucide.
+- Alert, a message that stays on the page.
+- Avatar, a picture with initials as the fallback.
+- EmptyState, for pages and lists without content.
+- Kbd, which names the keys of a shortcut like the user's system does.
+- Progress, a bar from 0 to 100.
+- Skeleton, a placeholder for content that is loading.
+- Spinner, for work of unknown length.
+- `Button::loading`, which shows a spinner and ignores clicks.
+- RadioGroup, which picks one option and shows all of them.
+- Toggle, a button that stays pressed.
+- ToggleGroup, a row of toggles with arrow key navigation.
+- ButtonGroup, related buttons joined in one row.
+- Slider, which picks a number by dragging or with the arrows.
+- Field, a control with its label, help text and error message.
+- Link, text that opens an address or a screen.
+- Breadcrumb, the path to the current page.
+- Pagination, which hides the pages far from the current one.
+- Tabs, panels that share the same place.
+- Collapsible, a section that opens and closes.
+- Accordion, a column of collapsible sections.
+- GroupBox, an outlined box with a title.
+- DescriptionList, names and values in rows.
+- Table, rows of data under named columns.
+- Item, a row with a title, a description and actions.
+- CopyButton, which copies a text and confirms it.
+- Calendar, which picks a date or a range of dates, with `Date`, a day without time or time zone.
 
 ### Changed
 

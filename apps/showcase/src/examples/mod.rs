@@ -5,16 +5,38 @@ use gpui::{AnyView, App, prelude::*};
 
 pub mod overview;
 
+mod accordion {
+    pub mod single;
+}
+mod alert {
+    pub mod action;
+    pub mod variants;
+}
+mod avatar {
+    pub mod sizes;
+}
 mod badge {
     pub mod icon;
     pub mod variants;
+}
+mod breadcrumb {
+    pub mod navigation;
 }
 mod button {
     pub mod disabled;
     pub mod icons;
     pub mod interaction;
+    pub mod loading;
     pub mod sizes;
     pub mod variants;
+}
+mod button_group {
+    pub mod actions;
+    pub mod filled;
+}
+mod calendar {
+    pub mod interaction;
+    pub mod range;
 }
 mod card {
     pub mod composition;
@@ -24,9 +46,28 @@ mod checkbox {
     pub mod disabled;
     pub mod interaction;
 }
+mod collapsible {
+    pub mod interaction;
+}
+mod copy_button {
+    pub mod command;
+}
+mod description_list {
+    pub mod order;
+}
 mod dialog {
     pub mod confirmation;
     pub mod form;
+}
+mod empty_state {
+    pub mod action;
+}
+mod field {
+    pub mod form;
+    pub mod validation;
+}
+mod group_box {
+    pub mod settings;
 }
 mod icon {
     pub mod sizes;
@@ -37,8 +78,28 @@ mod input {
     pub mod sizes;
     pub mod validation;
 }
+mod item {
+    pub mod actions;
+    pub mod variants;
+}
+mod kbd {
+    pub mod shortcuts;
+}
 mod label {
     pub mod field;
+}
+mod link {
+    pub mod address;
+}
+mod pagination {
+    pub mod pages;
+}
+mod progress {
+    pub mod values;
+}
+mod radio_group {
+    pub mod disabled;
+    pub mod interaction;
 }
 mod select {
     pub mod basic;
@@ -49,9 +110,33 @@ mod separator {
     pub mod horizontal;
     pub mod vertical;
 }
+mod skeleton {
+    pub mod card;
+}
+mod slider {
+    pub mod disabled;
+    pub mod interaction;
+}
+mod spinner {
+    pub mod sizes;
+}
 mod switch {
     pub mod disabled;
     pub mod interaction;
+}
+mod table {
+    pub mod invoices;
+}
+mod tabs {
+    pub mod panels;
+}
+mod toggle {
+    pub mod interaction;
+    pub mod variants;
+}
+mod toggle_group {
+    pub mod multiple;
+    pub mod single;
 }
 mod tooltip {
     pub mod button;
@@ -121,9 +206,22 @@ pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
 }
 
 components! {
+    accordion, "Accordion", "Sections that open and close in a column." => {
+        single, "One at a time", "The caller closes the others." => |_| View::default();
+    }
+    alert, "Alert", "A message that stays on the page." => {
+        variants, "Variants", "The destructive one is for problems that block the user." => |_| View;
+        action, "With an action", "Offer the next step when there is one." => |_| View;
+    }
+    avatar, "Avatar", "A picture of a person, or their initials." => {
+        sizes, "Sizes", "The initials come from the first and the last word of the name." => |_| View;
+    }
     badge, "Badge", "A short label for status or category." => {
         variants, "Variants", "Color supports the text, so the label must make sense on its own." => |_| View;
         icon, "With icon", "Use an icon to make a status faster to recognize." => |_| View;
+    }
+    breadcrumb, "Breadcrumb", "The path to the current page." => {
+        navigation, "Navigation", "The last item is the current page." => |_| View::default();
     }
     button, "Button", "Starts an action, by mouse or keyboard." => {
         variants, "Variants", "Keep one primary button per screen area. The others step back." => |_| View;
@@ -131,6 +229,15 @@ components! {
         icons, "Icons", "An icon-only button still needs a label for screen readers." => |_| View;
         interaction, "Interaction", "Click the button, or reach it with Tab and press Enter or Space." => |_| View::default();
         disabled, "Disabled", "Takes neither focus nor clicks." => |_| View;
+        loading, "Loading", "Shows a spinner and ignores clicks until the work ends." => |_| View::default();
+    }
+    button_group, "Button Group", "Related buttons joined in one row." => {
+        actions, "Actions", "Outline buttons share their borders." => |_| View;
+        filled, "With a menu button", "Filled buttons keep a thin gap." => |_| View;
+    }
+    calendar, "Calendar", "Picks a day or a range of days in a month." => {
+        interaction, "One day", "Days before today cannot be picked. The arrows move through the days." => |_| View::default();
+        range, "Range", "The first pick starts the range and the second one ends it." => |_| View::default();
     }
     card, "Card", "Groups related content and its actions." => {
         composition, "Composition", "Header, content and footer are optional and accept any element." => View::new;
@@ -140,9 +247,28 @@ components! {
         interaction, "Interaction", "The label is part of the target. Space and Enter toggle it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
     }
+    collapsible, "Collapsible", "A section that opens and closes." => {
+        interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
+    }
+    copy_button, "Copy Button", "Copies a text and confirms it." => {
+        command, "Command", "The check mark goes away after two seconds." => |_| View;
+    }
+    description_list, "Description List", "Names and values." => {
+        order, "Details", "Long values wrap." => |_| View;
+    }
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         confirmation, "Confirmation", "Say what happens, and name the action on the button." => |_| View::default();
+    }
+    empty_state, "Empty State", "What a page shows when it has no content yet." => {
+        action, "With actions", "Say why it is empty and what to do next." => |_| View;
+    }
+    field, "Field", "A control with its label, help text and error." => {
+        validation, "Validation", "The error takes the place of the help text." => View::new;
+        form, "Form", "Every control works with the keyboard." => View::new;
+    }
+    group_box, "Group Box", "An outlined box with a title." => {
+        settings, "Settings", "Groups controls about the same subject." => |_| View::default();
     }
     icon, "Icon", "A Lucide icon, drawn in the color of the text." => {
         sizes, "Sizes and color", "Icons are decoration for screen readers, so keep the meaning in the text." => |_| View;
@@ -153,8 +279,28 @@ components! {
         sizes, "Sizes", "The same scale as the button." => View::new;
         disabled, "Disabled", "Takes neither focus nor edits." => View::new;
     }
+    item, "Item", "A row with a title, a description and actions." => {
+        variants, "Variants", "Default, outline and muted." => |_| View;
+        actions, "With an action", "Any element can go before and after the text." => |_| View;
+    }
+    kbd, "Kbd", "A keyboard key or a shortcut." => {
+        shortcuts, "Shortcuts", "Shows Command on a Mac and Ctrl on other systems." => |_| View;
+    }
     label, "Label", "Names a form control." => {
         field, "With a field", "Click the text to focus the field." => View::new;
+    }
+    link, "Link", "Text that opens an address or a screen." => {
+        address, "Address", "Opens in the browser of the system." => |_| View;
+    }
+    pagination, "Pagination", "Moves through the pages of a list." => {
+        pages, "Pages", "The buttons keep their place near the ends." => |_| View::default();
+    }
+    progress, "Progress", "Shows how much of a task is done." => {
+        values, "Values", "The bar fills the width of its container." => |_| View;
+    }
+    radio_group, "Radio Group", "Picks one option and shows all of them." => {
+        interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();
+        disabled, "Disabled", "The selected option stays visible." => |_| View;
     }
     select, "Select", "Picks one option from a list." => {
         basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();
@@ -165,9 +311,33 @@ components! {
         horizontal, "Horizontal", "Fills the width of its container." => |_| View;
         vertical, "Vertical", "Fills the height of its row." => |_| View;
     }
+    skeleton, "Skeleton", "Holds the place of content that is still loading." => {
+        card, "Profile", "Copy the shape of the content, so that nothing moves when it arrives." => |_| View;
+    }
+    slider, "Slider", "Picks a number by dragging." => {
+        interaction, "Dragging", "The arrows, Page Up, Page Down, Home and End also move it." => |_| View::default();
+        disabled, "Disabled", "It takes neither focus nor clicks." => |_| View;
+    }
+    spinner, "Spinner", "Shows that work is going on." => {
+        sizes, "Sizes and color", "The label is for screen readers." => |_| View;
+    }
     switch, "Switch", "Turns a setting on or off at once." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter flip it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
+    }
+    table, "Table", "Rows of data under named columns." => {
+        invoices, "Invoices", "Columns share the width or have their own." => |_| View;
+    }
+    tabs, "Tabs", "Panels that share the same place." => {
+        panels, "Panels", "The arrows move through the tabs and open them." => |_| View::default();
+    }
+    toggle, "Toggle", "A button that stays pressed." => {
+        interaction, "Pressed state", "Click, Enter or Space press it and release it." => |_| View::default();
+        variants, "Variants", "Default, pressed, outline and disabled." => |_| View;
+    }
+    toggle_group, "Toggle Group", "A row of related toggles." => {
+        multiple, "Many at a time", "Each toggle keeps its own value." => |_| View::default();
+        single, "One at a time", "The caller releases the others." => |_| View::default();
     }
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;

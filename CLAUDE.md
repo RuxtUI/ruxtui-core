@@ -42,6 +42,7 @@ Component library for GPUI (`crates/ruxtui`) and its demo app (`apps/showcase`).
 - Always write commit messages in English: subject and body. The same goes for branch names and pull requests.
 - Follow [Conventional Commits](https://www.conventionalcommits.org): `feat: add the Tabs component`, `fix: keep focus inside the dialog`. Other types: `docs`, `test`, `refactor`, `chore`.
 - Write the subject in the imperative, in lowercase, without a final period and up to 72 characters.
+- Work goes to `develop`, with one commit per feature. `main` only receives what is ready to publish.
 - One subject per commit. Say why in the body when the subject is not enough.
 
 ## Before finishing

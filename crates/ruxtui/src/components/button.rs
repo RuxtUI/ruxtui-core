@@ -1,10 +1,10 @@
 use gpui::{
-    AnyElement, App, ClickEvent, CursorStyle, ElementId, Hsla, IntoElement, ParentElement,
+    AnyElement, App, ClickEvent, CursorStyle, ElementId, Hsla, IntoElement, ParentElement, Pixels,
     RenderOnce, Role, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px, rems,
     transparent_black,
 };
 
-use super::{Icon, IconName, focus};
+use super::{Icon, IconName, focus, spinner};
 use crate::{
     ActiveTheme, Theme,
     tokens::{ControlSize, TextToken as _, weight},
@@ -26,6 +26,22 @@ pub enum ButtonVariant {
     Destructive,
     /// Action that reads as a text link.
     Link,
+}
+
+/// Position of a button in a [`ButtonGroup`](super::ButtonGroup), where only the
+/// outer corners are round.
+#[derive(Clone, Copy)]
+pub(super) struct Joined {
+    pub first: bool,
+    pub last: bool,
+}
+
+impl Joined {
+    fn corners<E: Styled>(self, element: E, radius: Pixels) -> E {
+        let left = if self.first { radius } else { px(0.) };
+        let right = if self.last { radius } else { px(0.) };
+        element.rounded_l(left).rounded_r(right)
+    }
 }
 
 struct Colors {
@@ -111,8 +127,10 @@ pub struct Button {
     variant: ButtonVariant,
     size: ControlSize,
     disabled: bool,
+    loading: bool,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
+    pub(super) joined: Option<Joined>,
 }
 
 impl Button {
@@ -128,8 +146,10 @@ impl Button {
             variant: ButtonVariant::default(),
             size: ControlSize::default(),
             disabled: false,
+            loading: false,
             on_click: None,
             style: StyleRefinement::default(),
+            joined: None,
         }
     }
 
@@ -173,6 +193,13 @@ impl Button {
     /// When disabled, it takes neither focus nor clicks.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// While loading, a spinner takes the place of the icon and clicks are ignored.
+    /// It keeps the focus, so keyboard users do not lose their place.
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
         self
     }
 
@@ -244,8 +271,11 @@ impl RenderOnce for Button {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
                 }
+                let this = this.track_focus(&focus);
+                if self.loading {
+                    return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
+                }
                 this.cursor_pointer()
-                    .track_focus(&focus)
                     .hover(|style| {
                         let style = style.bg(colors.hover);
                         if is_link { style.underline() } else { style }
@@ -253,14 +283,33 @@ impl RenderOnce for Button {
                     .active(|style| style.top(px(1.)))
                     .when_some(self.on_click, |this, handler| this.on_click(handler))
             });
+        if let Some(joined) = self.joined {
+            button = joined.corners(button, radius);
+            if !joined.first {
+                button = if self.variant == ButtonVariant::Outline {
+                    button.border_l_0()
+                } else {
+                    button.ml(px(1.))
+                };
+            }
+        }
         button.style().refine(&self.style);
 
         let icon = |name: IconName| Icon::new(name).size(icon_size);
         button
             .when(focus_visible, |this| {
-                this.child(focus::ring(ring.opacity(0.5), radius))
+                this.child(match self.joined {
+                    Some(joined) => joined.corners(focus::inner_ring(ring), radius),
+                    None => focus::ring(ring.opacity(0.5), radius),
+                })
             })
-            .children(self.icon.map(icon))
+            .map(|this| {
+                if self.loading {
+                    this.child(spinner::indicator(icon_size, colors.foreground))
+                } else {
+                    this.children(self.icon.map(icon))
+                }
+            })
             .map(|this| {
                 if !self.children.is_empty() {
                     this.children(self.children)

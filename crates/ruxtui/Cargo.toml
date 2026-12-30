@@ -12,7 +12,12 @@ categories = ["gui"]
 
 [dependencies]
 gpui.workspace = true
+jiff = "0.2"
 unicode-segmentation = "1"
+
+# Without it, asking for the current time panics in the browser.
+[target.'cfg(target_family = "wasm")'.dependencies]
+jiff = { version = "0.2", features = ["js"] }
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }

@@ -3,7 +3,7 @@ use gpui::{
     div, prelude::*, px, rems,
 };
 
-use super::{Icon, IconName, focus, toggle::Toggle};
+use super::{Icon, IconName, focus, on_off::OnOff};
 use crate::ActiveTheme;
 
 const BOX_RADIUS: f32 = 4.;
@@ -22,42 +22,42 @@ const BOX_RADIUS: f32 = 4.;
 /// ```
 #[derive(IntoElement)]
 pub struct Checkbox {
-    toggle: Toggle,
+    control: OnOff,
 }
 
 impl Checkbox {
     /// Creates an unchecked box. The `id` must be unique in the window.
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
         Self {
-            toggle: Toggle::new(id.into(), label.into()),
+            control: OnOff::new(id.into(), label.into()),
         }
     }
 
     /// Sets whether it is checked.
     pub fn checked(mut self, checked: bool) -> Self {
-        self.toggle.checked = checked;
+        self.control.checked = checked;
         self
     }
 
     /// When disabled, it takes neither focus nor clicks.
     pub fn disabled(mut self, disabled: bool) -> Self {
-        self.toggle.disabled = disabled;
+        self.control.disabled = disabled;
         self
     }
 
     /// Called with the new value when the user toggles the box.
     pub fn on_change(mut self, handler: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
-        self.toggle.on_change = Some(Box::new(handler));
+        self.control.on_change = Some(Box::new(handler));
         self
     }
 }
 
 impl RenderOnce for Checkbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let (focus, focus_visible) = self.toggle.focus(window, cx);
+        let (focus, focus_visible) = self.control.focus(window, cx);
         let theme = cx.theme();
         let colors = &theme.colors;
-        let (fill, border) = if self.toggle.checked {
+        let (fill, border) = if self.control.checked {
             (colors.primary, colors.primary)
         } else {
             (theme.control_fill(), colors.input)
@@ -76,7 +76,7 @@ impl RenderOnce for Checkbox {
             .when(focus_visible, |this| {
                 this.child(focus::ring(colors.ring.opacity(0.5), px(BOX_RADIUS)))
             })
-            .when(self.toggle.checked, |this| {
+            .when(self.control.checked, |this| {
                 this.child(
                     Icon::new(IconName::Check)
                         .size(rems(0.875))
@@ -84,6 +84,6 @@ impl RenderOnce for Checkbox {
                 )
             });
 
-        self.toggle.row(Role::CheckBox, &focus, indicator, cx)
+        self.control.row(Role::CheckBox, &focus, indicator, cx)
     }
 }
