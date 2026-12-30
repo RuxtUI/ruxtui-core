@@ -61,7 +61,7 @@ pub(super) fn bind_keys(cx: &mut App) {
         KeyBinding::new("shift-pageup", SelectPageUp, context),
         KeyBinding::new("shift-pagedown", SelectPageDown, context),
     ]);
-    if cfg!(target_os = "macos") {
+    if cx.platform_info().is_mac() {
         cx.bind_keys([
             KeyBinding::new("cmd-enter", Submit, context),
             KeyBinding::new("cmd-home", TextStart, context),
@@ -1186,9 +1186,22 @@ mod tests {
     }
 
     #[gpui::test]
+    fn takes_the_keys_of_a_mac_in_the_browser(cx: &mut TestAppContext) {
+        cx.set_platform_info(gpui::PlatformInfo {
+            os: gpui::OperatingSystem::Mac,
+            target: gpui::PlatformTarget::Web,
+        });
+        let (textarea, cx) = open_text(cx, "ab\ncd");
+        assert_eq!(
+            after_keys(&textarea, cx, "cmd-up cmd-shift-down"),
+            [0..0, 0..5]
+        );
+    }
+
+    #[gpui::test]
     fn words_continue_on_the_next_line(cx: &mut TestAppContext) {
         let (textarea, cx) = open_text(cx, "one\ntwo");
-        let word_left = if cfg!(target_os = "macos") {
+        let word_left = if cx.update(|_, cx| cx.platform_info().is_mac()) {
             "alt-left"
         } else {
             "ctrl-left"

@@ -52,6 +52,9 @@ actions!(
 );
 
 /// Registers the key bindings of the text fields, active only while one is focused.
+///
+/// The keys follow the system of the user, not the build target: in the browser on a
+/// Mac they are the Mac ones.
 pub(crate) fn bind_keys(cx: &mut App) {
     let context = Some(KEY_CONTEXT);
     cx.bind_keys([
@@ -69,7 +72,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("enter", Submit, context),
     ]);
 
-    if cfg!(target_os = "macos") {
+    if cx.platform_info().is_mac() {
         cx.bind_keys([
             KeyBinding::new("cmd-a", SelectAll, context),
             KeyBinding::new("cmd-c", Copy, context),

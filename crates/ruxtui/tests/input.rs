@@ -4,7 +4,8 @@ use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
     AppContext as _, Bounds, Entity, EntityInputHandler as _, Focusable as _, Modifiers,
-    MouseButton, MouseDownEvent, Pixels, TestAppContext, VisualTestContext, point, px, size,
+    MouseButton, MouseDownEvent, OperatingSystem, Pixels, PlatformInfo, PlatformTarget,
+    TestAppContext, VisualTestContext, point, px, size,
 };
 use ruxtui::{Input, InputChange};
 
@@ -56,6 +57,19 @@ fn moves_and_deletes_by_word(cx: &mut TestAppContext) {
     assert_eq!(value(&input, cx), "one  three");
     word_keys(cx, &["delete"]);
     assert_eq!(value(&input, cx), "one ");
+}
+
+#[gpui::test]
+fn takes_the_keys_of_a_mac_in_the_browser(cx: &mut TestAppContext) {
+    cx.set_platform_info(PlatformInfo {
+        os: OperatingSystem::Mac,
+        target: PlatformTarget::Web,
+    });
+    let (input, cx) = open(cx, "one two");
+    cx.simulate_keystrokes("alt-left");
+    assert_eq!(selection(&input, cx), 4..4);
+    cx.simulate_keystrokes("cmd-a");
+    assert_eq!(selection(&input, cx), 0..7);
 }
 
 #[gpui::test]
