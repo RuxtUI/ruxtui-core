@@ -101,6 +101,10 @@ mod radio_group {
     pub mod disabled;
     pub mod interaction;
 }
+mod scroll_area {
+    pub mod horizontal;
+    pub mod vertical;
+}
 mod select {
     pub mod basic;
     pub mod disabled;
@@ -301,6 +305,10 @@ components! {
     radio_group, "Radio Group", "Picks one option and shows all of them." => {
         interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();
         disabled, "Disabled", "The selected option stays visible." => |_| View;
+    }
+    scroll_area, "Scroll Area", "Scrolls content that does not fit." => {
+        vertical, "Vertical", "Drag the thumb, click the track, or focus the area and use the arrows." => |_| View;
+        horizontal, "Horizontal", "The content is as wide as it needs to be." => |_| View;
     }
     select, "Select", "Picks one option from a list." => {
         basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();

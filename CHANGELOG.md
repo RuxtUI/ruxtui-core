@@ -34,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Item, a row with a title, a description and actions.
 - CopyButton, which copies a text and confirms it.
 - Calendar, which picks a date or a range of dates, with `Date`, a day without time or time zone.
+- ScrollArea, a container with thin scrollbars, for one direction or both.
 
 ### Changed
 
