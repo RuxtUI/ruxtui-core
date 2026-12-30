@@ -24,6 +24,10 @@ mod button {
     pub mod sizes;
     pub mod variants;
 }
+mod button_group {
+    pub mod actions;
+    pub mod filled;
+}
 mod card {
     pub mod composition;
     pub mod content;
@@ -174,6 +178,10 @@ components! {
         interaction, "Interaction", "Click the button, or reach it with Tab and press Enter or Space." => |_| View::default();
         disabled, "Disabled", "Takes neither focus nor clicks." => |_| View;
         loading, "Loading", "Shows a spinner and ignores clicks until the work ends." => |_| View::default();
+    }
+    button_group, "Button Group", "Related buttons joined in one row." => {
+        actions, "Actions", "Outline buttons share their borders." => |_| View;
+        filled, "With a menu button", "Filled buttons keep a thin gap." => |_| View;
     }
     card, "Card", "Groups related content and its actions." => {
         composition, "Composition", "Header, content and footer are optional and accept any element." => View::new;

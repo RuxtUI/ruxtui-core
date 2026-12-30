@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - RadioGroup, which picks one option and shows all of them.
 - Toggle, a button that stays pressed.
 - ToggleGroup, a row of toggles with arrow key navigation.
+- ButtonGroup, related buttons joined in one row.
 
 ### Changed
 

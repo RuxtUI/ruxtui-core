@@ -93,6 +93,15 @@ pub(crate) fn rove(
     Some(next)
 }
 
+/// Thinner ring inside a control whose neighbors would cover [`ring`].
+pub(crate) fn inner_ring(color: Hsla) -> Div {
+    div()
+        .absolute()
+        .inset(px(-CONTROL_BORDER))
+        .border_2()
+        .border_color(color)
+}
+
 /// Ring around a control with a 1px border. Drawn as a border instead of a shadow
 /// because GPUI also paints shadows behind translucent fills.
 pub(crate) fn ring(color: Hsla, control_radius: Pixels) -> Div {
