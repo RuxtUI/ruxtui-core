@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Shimmer, a text with a light that passes over it while something goes on.
+- Marker, a quiet note between messages or between the entries of a history.
 - The theme colors `success` and `warning`, and the variants of the same name in Badge and Alert.
 - InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
 - TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.

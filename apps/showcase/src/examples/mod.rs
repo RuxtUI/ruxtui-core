@@ -169,6 +169,9 @@ mod list_box {
 mod live_region {
     pub mod results;
 }
+mod marker {
+    pub mod history;
+}
 mod menubar {
     pub mod window;
 }
@@ -224,6 +227,9 @@ mod separator {
 mod sheet {
     pub mod form;
     pub mod sides;
+}
+mod shimmer {
+    pub mod thinking;
 }
 mod shortcut_input {
     pub mod recording;
@@ -574,6 +580,9 @@ components! {
     live_region, "Live Region", "Text that screen readers announce when it changes." => {
         results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;
     }
+    marker, "Marker", "A quiet note between messages or entries." => {
+        history, "History", "A line above, a line at the sides, or the text alone." => |_| View;
+    }
     menubar, "Menubar", "The File, Edit and View menus of a desktop window." => {
         window, "Menus of a window", "With a menu open, Left, Right and the pointer go to the next one." => |_| View::default();
     }
@@ -623,6 +632,9 @@ components! {
     sheet, "Sheet", "A panel that slides in from an edge of the window." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
         sides, "Sides and long content", "Content that does not fit scrolls between the title and the footer." => |_| View::default();
+    }
+    shimmer, "Shimmer", "Text with a light that passes over it while something goes on." => {
+        thinking, "Thinking", "The light stands still when the user asks for less motion." => |_| View;
     }
     shortcut_input, "Shortcut Input", "Records a keyboard shortcut for the settings of an application." => {
         recording, "Recording", "Two commands that cannot share a shortcut." => |_| View::default();
