@@ -1,11 +1,11 @@
-use std::ops::Range;
+use std::{ops::Range, rc::Rc};
 
 use gpui::{
-    App, Bounds, ContentMask, Context, CursorStyle, Element, ElementId, ElementInputHandler,
-    Entity, EntityInputHandler, EventEmitter, FocusHandle, Focusable, GlobalElementId,
-    InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad, ParentElement, Pixels, Point,
-    Render, Role, ShapedLine, SharedString, Style, Styled, TextAlign, UTF16Selection, Window,
-    actions, div, fill, point, prelude::*, px, relative, size,
+    AccessibleAction, App, Bounds, ContentMask, Context, CursorStyle, Element, ElementId,
+    ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle, Focusable,
+    GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad,
+    ParentElement, Pixels, Point, Rems, Render, Role, ShapedLine, SharedString, Style, Styled,
+    TextAlign, UTF16Selection, Window, actions, div, fill, point, prelude::*, px, relative, size,
 };
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -133,11 +133,27 @@ pub struct Input {
     label: SharedString,
     text: TextBuffer,
     placeholder: SharedString,
-    size: ControlSize,
-    disabled: bool,
-    invalid: bool,
+    pub(super) size: ControlSize,
+    pub(super) disabled: bool,
+    pub(super) invalid: bool,
+    pub(super) spin: Option<Spin>,
     scroll: Pixels,
     layout: Option<InputLayout>,
+}
+
+type StepHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
+
+/// What a [`NumberInput`](super::NumberInput) adds to its field. The role and the
+/// numbers belong to the element with the focus, or screen readers miss them.
+pub(super) struct Spin {
+    pub value: f64,
+    pub min: f64,
+    pub max: f64,
+    pub step: f64,
+    /// Moves by a number of steps.
+    pub on_step: StepHandler,
+    /// Space for the buttons, which are painted over the field.
+    pub trailing: Rems,
 }
 
 /// Geometry of the last frame, to map pointer positions to text.
@@ -161,6 +177,7 @@ impl Input {
             size: ControlSize::default(),
             disabled: false,
             invalid: false,
+            spin: None,
             scroll: px(0.),
             layout: None,
         }
@@ -382,6 +399,28 @@ impl Render for Input {
             .text_color(colors.foreground)
             .text_token(self.size.text())
             .when_some(ring, |this, color| this.child(focus::ring(color, radius)))
+            .when_some(self.spin.as_ref(), |this, spin| {
+                let step = |steps| {
+                    let on_step = spin.on_step.clone();
+                    move |_: Option<&_>, window: &mut Window, cx: &mut App| {
+                        on_step(steps, window, cx);
+                    }
+                };
+                this.role(Role::SpinButton)
+                    .aria_numeric_value(spin.value)
+                    .aria_numeric_value_step(spin.step)
+                    .when(spin.min.is_finite(), |this| {
+                        this.aria_min_numeric_value(spin.min)
+                    })
+                    .when(spin.max.is_finite(), |this| {
+                        this.aria_max_numeric_value(spin.max)
+                    })
+                    .pr(spin.trailing)
+                    .when(!self.disabled, |this| {
+                        this.on_a11y_action(AccessibleAction::Increment, step(1.))
+                            .on_a11y_action(AccessibleAction::Decrement, step(-1.))
+                    })
+            })
             .map(|this| {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
