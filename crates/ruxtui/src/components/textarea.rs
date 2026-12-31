@@ -6,7 +6,7 @@ use gpui::{
     GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad,
     ParentElement, Pixels, Point, Rems, Render, Role, ScrollEvent, SharedString, Size, Style,
     Styled, TextAlign, TextRun, UTF16Selection, Window, WrappedLine, actions, div, fill, point,
-    prelude::*, px, relative, size,
+    prelude::*, px, relative, size, transparent_black,
 };
 
 use super::{
@@ -29,6 +29,7 @@ const LINE_BREAK_WIDTH: Pixels = px(4.);
 actions!(
     ruxtui_textarea,
     [
+        Enter,
         NewLine,
         Up,
         Down,
@@ -50,7 +51,7 @@ actions!(
 pub(super) fn bind_keys(cx: &mut App) {
     let context = Some("RuxtuiTextarea");
     cx.bind_keys([
-        KeyBinding::new("enter", NewLine, context),
+        KeyBinding::new("enter", Enter, context),
         KeyBinding::new("shift-enter", NewLine, context),
         KeyBinding::new("up", Up, context),
         KeyBinding::new("down", Down, context),
@@ -99,13 +100,13 @@ pub(super) fn bind_keys(cx: &mut App) {
 /// ```
 pub struct Textarea {
     focus: FocusHandle,
-    label: SharedString,
+    pub(super) label: SharedString,
     text: TextBuffer,
     placeholder: SharedString,
     min_rows: Option<usize>,
     max_rows: Option<usize>,
-    disabled: bool,
-    invalid: bool,
+    pub(super) disabled: bool,
+    pub(super) invalid: bool,
     scroll: Pixels,
     /// Whether the next frame scrolls to the caret.
     reveal_caret: bool,
@@ -115,6 +116,11 @@ pub struct Textarea {
     /// of the first, false at the start of the second.
     at_row_end: bool,
     geometry: Option<Geometry>,
+    /// Set in every frame by the [`PromptInput`](super::PromptInput) around the field:
+    /// whether there is something to send.
+    pub(super) prompt: Option<bool>,
+    /// What `prompt` was in the last frame, for the keys.
+    sends: Option<bool>,
 }
 
 /// Geometry of the last frame, to map pointer positions to text.
@@ -146,6 +152,8 @@ impl Textarea {
             goal_x: None,
             at_row_end: false,
             geometry: None,
+            prompt: None,
+            sends: None,
         }
     }
 
@@ -275,8 +283,18 @@ impl Textarea {
         self.insert(None, "\n", window, cx);
     }
 
+    fn enter(&mut self, _: &Enter, window: &mut Window, cx: &mut Context<Self>) {
+        if self.sends.is_some() {
+            self.submit(&Submit, window, cx);
+        } else {
+            self.new_line(&NewLine, window, cx);
+        }
+    }
+
     fn submit(&mut self, _: &Submit, _: &mut Window, cx: &mut Context<Self>) {
-        cx.emit(InputChange::Submit);
+        if self.sends != Some(false) {
+            cx.emit(InputChange::Submit);
+        }
     }
 
     fn up(&mut self, _: &Up, window: &mut Window, cx: &mut Context<Self>) {
@@ -512,6 +530,8 @@ impl Focusable for Textarea {
 
 impl Render for Textarea {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sends = self.prompt.take();
+        let in_prompt = self.sends.is_some();
         let theme = cx.theme();
         let colors = &theme.colors;
         let focused = !self.disabled && self.focus.is_focused(window);
@@ -547,7 +567,9 @@ impl Render for Textarea {
             .text_color(colors.foreground)
             .text_token(text::BASE)
             .on_scroll(cx.listener(Self::on_scroll))
-            .when_some(ring, |this, color| this.child(focus::ring(color, radius)))
+            .when_some(ring.filter(|_| !in_prompt), |this, color| {
+                this.child(focus::ring(color, radius))
+            })
             .map(|this| {
                 if self.disabled {
                     return this.opacity(0.5).cursor(CursorStyle::OperationNotAllowed);
@@ -555,6 +577,7 @@ impl Render for Textarea {
                 focus::track(text_editor::with_editing(this, cx), &self.focus, cx)
                     .key_context(KEY_CONTEXT)
                     .cursor(CursorStyle::IBeam)
+                    .on_action(cx.listener(Self::enter))
                     .on_action(cx.listener(Self::new_line))
                     .on_action(cx.listener(Self::submit))
                     .on_action(cx.listener(Self::up))
@@ -569,6 +592,9 @@ impl Render for Textarea {
                     .on_action(cx.listener(Self::select_page_down))
                     .on_action(cx.listener(Self::select_text_start))
                     .on_action(cx.listener(Self::select_text_end))
+            })
+            .when(in_prompt, |this| {
+                this.border_0().bg(transparent_black()).opacity(1.)
             })
             .child(TextareaText {
                 textarea: cx.entity(),

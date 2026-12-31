@@ -21,7 +21,7 @@ impl From<WindowAppearance> for ThemeMode {
     }
 }
 
-/// Semantic palette, named after the shadcn/ui theme variables.
+/// Colors of the theme, named after what they are for.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ThemeColors {
     /// Window background.
@@ -50,12 +50,21 @@ pub struct ThemeColors {
     pub muted_foreground: Hsla,
     /// Destructive action and error.
     pub destructive: Hsla,
+    /// Something worth knowing.
+    pub info: Hsla,
+    /// Something that worked or is available.
+    pub success: Hsla,
+    /// Something that may need care.
+    pub warning: Hsla,
     /// Dividers and surface outlines.
     pub border: Hsla,
     /// Control outlines.
     pub input: Hsla,
     /// Focus ring.
     pub ring: Hsla,
+    /// Series of a chart, in order. Neighbors stay apart for people who see fewer colors,
+    /// so keep that in mind when you change them.
+    pub charts: [Hsla; 5],
 }
 
 /// Application theme. The fields are public: start from [`Theme::light`] or
@@ -66,6 +75,8 @@ pub struct Theme {
     pub mode: ThemeMode,
     /// Interface font family.
     pub font_family: SharedString,
+    /// Font family of code, with characters of the same width.
+    pub mono_font_family: SharedString,
     /// Corner radius of controls. Every other radius derives from it.
     pub radius: Pixels,
     /// Palette.
@@ -92,11 +103,15 @@ impl Theme {
                 secondary_foreground: hex(0x171717),
                 muted: hex(0xF5F5F5),
                 muted_foreground: hex(0x737373),
-                // Darker than shadcn's #E7000B, which misses AA on its own tint.
+                // The lighter #E7000B misses AA on its own tint.
                 destructive: hex(0xD4000A),
+                info: hex(0x1447E6),
+                success: hex(0x007A33),
+                warning: hex(0x9A5800),
                 border: hex(0xE5E5E5),
                 input: hex(0xE5E5E5),
                 ring: hex(0xA1A1A1),
+                charts: [0x257DE0, 0xF47230, 0x00B894, 0xF2A600, 0xEE7FAC].map(hex),
             },
         )
     }
@@ -119,9 +134,13 @@ impl Theme {
                 muted: hex(0x262626),
                 muted_foreground: hex(0xA1A1A1),
                 destructive: hex(0xFF6467),
+                info: hex(0x51A2FF),
+                success: hex(0x05DF72),
+                warning: hex(0xFFB900),
                 border: white().opacity(0.10),
                 input: white().opacity(0.15),
                 ring: hex(0x737373),
+                charts: [0x338CED, 0xE76624, 0x00A888, 0xD28E05, 0xE24D8B].map(hex),
             },
         )
     }
@@ -154,6 +173,7 @@ impl Theme {
         Self {
             mode,
             font_family: "Geist".into(),
+            mono_font_family: "Geist Mono".into(),
             radius: px(10.),
             colors,
         }
@@ -186,10 +206,20 @@ impl Theme {
         self.colors.foreground.opacity(0.7)
     }
 
+    /// Color of a series by its place. Past the last one it is gray, not a color again.
+    pub(crate) fn chart_color(&self, index: usize) -> Hsla {
+        let colors = self.colors.charts;
+        colors.get(index).copied().unwrap_or(self.colors.ring)
+    }
+
     /// Soft fill behind destructive text.
     pub(crate) fn destructive_tint(&self) -> Hsla {
-        let alpha = if self.is_dark() { 0.2 } else { 0.1 };
-        self.colors.destructive.opacity(alpha)
+        self.tint(self.colors.destructive)
+    }
+
+    /// Soft fill behind text of the same `color`.
+    pub(crate) fn tint(&self, color: Hsla) -> Hsla {
+        color.opacity(if self.is_dark() { 0.2 } else { 0.1 })
     }
 }
 
@@ -259,6 +289,23 @@ mod tests {
                     "destructive tint",
                     c.destructive,
                     c.background.blend(theme.destructive_tint()),
+                ),
+                ("info", c.info, c.background),
+                ("info on card", c.info, c.card),
+                ("info tint", c.info, c.background.blend(theme.tint(c.info))),
+                ("success", c.success, c.background),
+                ("success on card", c.success, c.card),
+                (
+                    "success tint",
+                    c.success,
+                    c.background.blend(theme.tint(c.success)),
+                ),
+                ("warning", c.warning, c.background),
+                ("warning on card", c.warning, c.card),
+                (
+                    "warning tint",
+                    c.warning,
+                    c.background.blend(theme.tint(c.warning)),
                 ),
             ];
             for (name, text, fill) in pairs {

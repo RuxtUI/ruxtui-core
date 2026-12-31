@@ -232,6 +232,11 @@ pub(crate) fn popup(
 
 /// Floating surface without padding or size.
 pub(crate) fn surface(cx: &App) -> Div {
+    panel(cx).key_context(KEY_CONTEXT).occlude()
+}
+
+/// The look of a [`surface`] that lets the pointer through.
+pub(crate) fn panel(cx: &App) -> Div {
     let theme = cx.theme();
     let shadow = |y: f32, blur: f32, spread: f32| BoxShadow {
         color: black().opacity(0.1),
@@ -241,8 +246,6 @@ pub(crate) fn surface(cx: &App) -> Div {
         inset: false,
     };
     div()
-        .key_context(KEY_CONTEXT)
-        .occlude()
         .flex()
         .flex_col()
         .rounded(theme.radius)

@@ -7,6 +7,7 @@ use gpui::{
 
 use super::{
     ScrollArea, Side,
+    drawer::Pull,
     modal::{self, Modal},
     window_frame,
 };
@@ -16,6 +17,7 @@ use crate::{
 };
 
 const MAX_WIDTH: f32 = 384.;
+const DRAWER_WIDTH: f32 = 640.;
 /// Part of the window that it covers at most, so that there is a backdrop to click.
 const COVER: f32 = 0.75;
 /// Distance that it slides while it fades.
@@ -54,6 +56,8 @@ const RING_ROOM: f32 = 4.;
 pub struct Sheet {
     modal: Modal,
     side: Side,
+    /// Whether it is a [`Drawer`](super::Drawer), which the user drags down.
+    pub(super) drags: bool,
     children: Vec<AnyElement>,
     actions: Vec<AnyElement>,
     style: StyleRefinement,
@@ -67,6 +71,7 @@ impl Sheet {
         Self {
             modal,
             side: Side::Right,
+            drags: false,
             children: Vec::new(),
             actions: Vec::new(),
             style: StyleRefinement::default(),
@@ -121,9 +126,16 @@ impl RenderOnce for Sheet {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let title = self.modal.title.clone();
         let description = self.modal.description.clone();
+        let (id, open) = (self.modal.id.clone(), self.modal.open);
         let Some(shown) = self.modal.follow(window, cx) else {
             return Empty.into_any_element();
         };
+        let entering = shown.progress() == 0.;
+        let pull = self
+            .drags
+            .then(|| Pull::follow(&id, open, entering, window, cx));
+        let pulled = pull.as_ref().map_or(px(0.), |pull| pull.distance);
+        let grip = pull.map(|pull| pull.grip(shown.on_close(), cx));
         let colors = &cx.theme().colors;
 
         let header = div()
@@ -142,6 +154,11 @@ impl RenderOnce for Sheet {
             .children(
                 description.map(|text| div().text_color(colors.muted_foreground).child(text)),
             );
+
+        let header = match grip {
+            Some(grip) => grip.child(header),
+            None => header,
+        };
 
         let body = (!self.children.is_empty()).then(|| {
             ScrollArea::new("body", title)
@@ -179,7 +196,7 @@ impl RenderOnce for Sheet {
             .map(|this| match self.side {
                 Side::Top => this.top(-slide).border_b_1(),
                 Side::Right => this.left(slide).border_l_1(),
-                Side::Bottom => this.top(slide).border_t_1(),
+                Side::Bottom => this.top(slide + pulled).border_t_1(),
                 Side::Left => this.left(-slide).border_r_1(),
             })
             .map(|this| match self.side {
@@ -188,6 +205,12 @@ impl RenderOnce for Sheet {
                     .max_h(window_frame::content_bounds(window).size.height * COVER),
                 Side::Left | Side::Right => this.h_full().w(relative(COVER)).max_w(px(MAX_WIDTH)),
             });
+        if self.drags {
+            panel = panel
+                .max_w(px(DRAWER_WIDTH))
+                .border_x_1()
+                .rounded_t(cx.theme().radius_xl());
+        }
         panel.style().refine(&self.style);
 
         let backdrop = modal::backdrop(window, cx)
@@ -196,7 +219,7 @@ impl RenderOnce for Sheet {
                 Side::Bottom | Side::Right => this.justify_end(),
             })
             .when(matches!(self.side, Side::Top | Side::Bottom), |this| {
-                this.flex_col()
+                this.flex_col().items_center()
             })
             .child(
                 panel

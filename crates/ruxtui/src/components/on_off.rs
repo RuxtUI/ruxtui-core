@@ -17,6 +17,7 @@ type ChangeHandler = Box<dyn Fn(&bool, &mut Window, &mut App)>;
 pub(crate) struct OnOff {
     pub id: ElementId,
     pub label: SharedString,
+    pub hides_label: bool,
     pub checked: bool,
     pub disabled: bool,
     pub on_change: Option<ChangeHandler>,
@@ -27,6 +28,7 @@ impl OnOff {
         Self {
             id,
             label,
+            hides_label: false,
             checked: false,
             disabled: false,
             on_change: None,
@@ -74,6 +76,6 @@ impl OnOff {
                     })
             })
             .child(indicator)
-            .child(self.label)
+            .when(!self.hides_label, |this| this.child(self.label))
     }
 }

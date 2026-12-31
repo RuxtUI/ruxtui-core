@@ -14,7 +14,7 @@ use crate::{
 
 const WIDTH: f32 = 384.;
 const WINDOW_MARGIN: f32 = 16.;
-/// Takes the place of the 95% zoom of shadcn. GPUI cannot scale an element.
+/// Takes the place of a zoom, because GPUI cannot scale an element.
 pub(super) const RISE: f32 = 8.;
 
 /// Window over the content that asks for attention or input.

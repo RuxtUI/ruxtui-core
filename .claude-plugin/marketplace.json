@@ -1,0 +1,17 @@
+{
+  "name": "ruxtui",
+  "owner": {
+    "name": "Nathan Nogueira",
+    "url": "https://github.com/nathannogueira"
+  },
+  "metadata": {
+    "description": "RuxtUI for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "ruxtui",
+      "source": "./",
+      "description": "Teaches Claude to build native interfaces in Rust with RuxtUI."
+    }
+  ]
+}

@@ -2,25 +2,24 @@ use std::{collections::HashMap, rc::Rc, time::Duration};
 
 use gpui::{
     AnimationExt as _, App, BoxShadow, ClickEvent, Context, Div, Empty, Entity, FocusHandle,
-    Global, HoverListenerMode, IntoElement, ParentElement, Render, RenderOnce, Role, SharedString,
-    Styled, Task, Window, WindowId, accesskit::Live, anchored, black, deferred, div, point,
-    prelude::*, px, rems,
+    Global, HoverListenerMode, Hsla, IntoElement, ParentElement, Render, RenderOnce, Role,
+    SharedString, Styled, Task, Window, WindowId, accesskit::Live, anchored, black, deferred, div,
+    point, prelude::*, px, rems,
 };
 
 use super::{Button, ButtonVariant, Icon, IconName, LiveRegion, overlay, window_frame};
 use crate::{
-    ActiveTheme,
+    ActiveTheme, ThemeColors,
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
-// Measurements of Sonner, which shadcn uses for its toasts.
 const WIDTH: f32 = 356.;
 const GAP: f32 = 14.;
 const TIMEOUT: Duration = Duration::from_secs(4);
 const VISIBLE: usize = 3;
 
 const SLIDE: f32 = 16.;
-/// `rounded-2xl` in shadcn.
+/// Rounder than a card, because it floats.
 const RADIUS_RATIO: f32 = 1.8;
 /// Lets the 28px buttons fit the 18px line without making the toast taller.
 const BUTTON_OVERHANG: f32 = 5.;
@@ -42,13 +41,23 @@ pub enum ToastVariant {
 }
 
 impl ToastVariant {
-    fn icon(self) -> Option<IconName> {
+    pub(super) fn icon(self) -> Option<IconName> {
         match self {
             Self::Default => None,
             Self::Success => Some(IconName::CircleCheck),
             Self::Info => Some(IconName::Info),
             Self::Warning => Some(IconName::TriangleExclamationPoint),
             Self::Destructive => Some(IconName::OctagonX),
+        }
+    }
+
+    pub(super) fn color(self, colors: &ThemeColors) -> Option<Hsla> {
+        match self {
+            Self::Default => None,
+            Self::Info => Some(colors.info),
+            Self::Success => Some(colors.success),
+            Self::Warning => Some(colors.warning),
+            Self::Destructive => Some(colors.destructive),
         }
     }
 }
@@ -339,8 +348,8 @@ impl Entry {
         let icon = toast.variant.icon().map(|icon| {
             div()
                 .flex_none()
-                .when(toast.variant == ToastVariant::Destructive, |this| {
-                    this.text_color(colors.destructive)
+                .when_some(toast.variant.color(colors), |this, color| {
+                    this.text_color(color)
                 })
                 .child(Icon::new(icon))
         });

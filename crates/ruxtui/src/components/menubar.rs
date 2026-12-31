@@ -842,7 +842,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn matches_the_measurements_of_shadcn(cx: &mut TestAppContext) {
+    fn keeps_its_measurements(cx: &mut TestAppContext) {
         for theme in [Theme::light(), Theme::dark()] {
             let cx = draw(cx, || menubar(&Log::default()));
             cx.update(|_, cx| theme.apply(cx));

@@ -21,10 +21,10 @@ use crate::{
     tokens::{ControlSize, TextToken as _, text},
 };
 
-/// Stronger than the 10% of shadcn, which also blurs the page. GPUI cannot blur.
+/// Strong enough to do without a blur, which GPUI does not have.
 const BACKDROP: f32 = 0.4;
 
-type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
+pub(super) type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
 struct State {
     focus: FocusHandle,
@@ -134,6 +134,11 @@ impl Shown {
                 None => window.blur(cx),
             }
         }
+    }
+
+    /// What closes the panel.
+    pub fn on_close(&self) -> CloseHandler {
+        self.modal.on_close.clone()
     }
 
     /// Panel without size, padding or edges.

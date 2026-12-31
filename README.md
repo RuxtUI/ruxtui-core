@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RuxtUI/ruxtui-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RuxtUI/ruxtui-core/actions/workflows/ci.yml)
 
-Native interface components for GPUI, written in Rust, with a Showcase application.
+UI component library for GPUI, to build native desktop applications in Rust. Documentation: [ruxtui.com](https://ruxtui.com).
 
 ## Requirements
 
@@ -13,7 +13,7 @@ Native interface components for GPUI, written in Rust, with a Showcase applicati
 ## Technologies
 
 - Rust 2024 + GPUI 0.3
-- Geist + Geist Mono (embedded fonts, OFL license)
+- Geist + Geist Mono (fonts that come with the library, OFL license)
 - Lucide (embedded icons, ISC license)
 
 ## Configuration

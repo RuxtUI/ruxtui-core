@@ -108,7 +108,7 @@ fn section(example: &Example, demo: AnyView, cx: &App) -> impl IntoElement {
                         .border_color(colors.border)
                         .rounded_b(radius - px(1.))
                         .bg(colors.muted.opacity(0.5))
-                        .font_family("Geist Mono")
+                        .font_family(theme.mono_font_family.clone())
                         .font_features(no_ligatures())
                         .text_token(text::SM)
                         .whitespace_nowrap()

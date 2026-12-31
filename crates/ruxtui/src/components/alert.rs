@@ -15,6 +15,12 @@ pub enum AlertVariant {
     /// Neutral information.
     #[default]
     Default,
+    /// Something worth knowing.
+    Info,
+    /// Something worked.
+    Success,
+    /// Something that may need care.
+    Warning,
     /// Something went wrong.
     Destructive,
 }
@@ -85,6 +91,9 @@ impl RenderOnce for Alert {
         let colors = &theme.colors;
         let (title, description) = match self.variant {
             AlertVariant::Default => (colors.card_foreground, colors.muted_foreground),
+            AlertVariant::Info => (colors.info, colors.info),
+            AlertVariant::Success => (colors.success, colors.success),
+            AlertVariant::Warning => (colors.warning, colors.warning),
             AlertVariant::Destructive => (colors.destructive, colors.destructive),
         };
 

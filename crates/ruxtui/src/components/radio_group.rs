@@ -76,7 +76,7 @@ impl RadioGroup {
     }
 }
 
-fn indicator(checked: bool, focus_visible: bool, cx: &App) -> impl IntoElement {
+pub(super) fn indicator(checked: bool, focus_visible: bool, cx: &App) -> impl IntoElement {
     let theme = cx.theme();
     let colors = &theme.colors;
     let (fill, border) = if checked {

@@ -804,7 +804,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn matches_the_measurements_of_shadcn(cx: &mut TestAppContext) {
+    fn keeps_its_measurements(cx: &mut TestAppContext) {
         let (state, cx) = show(cx, State::default());
         state.open.set(true);
         state.set_collapsed(false, cx);

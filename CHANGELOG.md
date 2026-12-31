@@ -2,6 +2,56 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org). While the version starts with 0, a new minor version can break the API.
 
+## Unreleased
+
+### Added
+
+- Form, a whole form from a list of fields, which checks the values and shows the errors.
+- Data Table: cells that the user edits, in columns marked as `editable`, with `on_edit` and `edit_text`.
+- Diff, the lines that changed between two versions of a text.
+- Code Block, code to read and copy, with line numbers and the colors of any highlighter.
+- Property Grid, the properties of what is selected, in groups that open and close.
+- Grid Layout, panels that the user moves and resizes, as in a dashboard.
+- Nav Stack, pages that open one over the other, with a button that goes back.
+- A skill that teaches AI assistants to build interfaces with RuxtUI, in `skills/ruxtui`.
+- Markdown, which shows CommonMark text with tables and task lists.
+- Notification Center, a list of what happened, where the user opens, dismisses and marks as read.
+- Settings, a screen with the settings of an application, in pages that the user can search.
+- `hide_label` in Switch and Checkbox, for when a text next to them already says what they are.
+- Sortable, a list that the user puts in order by dragging or with the keyboard.
+- Trace, what a longer work did, step by step.
+- Questionnaire, short questions that show one at a time.
+- Prompt Input, a field for a message with its files and a button that sends or stops.
+- Attachment, a file that goes with a message, and Dropzone, an area that takes files.
+- Chart, with bars, lines and areas, and Pie Chart.
+- The theme colors `charts`, for the series of a chart.
+- Desktop Notification, a notice from the system with its answers.
+- Tool Window, a small window with tools that belongs to another one.
+- Find Bar, which searches the content of the window, and `find_matches` to search a text.
+- Message and Bubble, for conversations.
+- Message Scroller, a conversation that stays at its end while messages arrive.
+- File Field, for the path of a file or of a folder, from the dialog of the system or dropped on the field.
+- Shimmer, a text with a light that passes over it while something goes on.
+- Marker, a quiet note between messages or between the entries of a history.
+- The theme colors `info`, `success` and `warning`, and the variants of the same name in Badge and Alert.
+- InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
+- TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.
+- ChipGroup, short entries that the user can remove, with one Tab stop.
+- NavigationMenu, a row with the main places of an application, which open panels with links.
+- Drawer, a panel that comes from the bottom of the window and that the user can drag down to close.
+- Carousel, a row of slides that shows one or a few at a time.
+- Heading, Paragraph, TextList and Code, the typography of a page.
+- `Theme::mono_font_family`, the font of code. Geist Mono now comes with the library.
+- ColorPicker, a field that picks a color with the pointer, the keyboard, its hex code or a ready color, with an optional opacity.
+- Autocomplete, a list of suggestions for an Input that opens while the user types and still accepts any text.
+- Status, a colored dot with the name of the state of a person, a device or a service.
+- Image, a picture that keeps its proportion while it loads and shows its description when it fails.
+
+### Changed
+
+- Toast shows the icon of a success in green, of a warning in amber and of an information in blue.
+- `ThemeColors` has more fields, `info`, `success`, `warning` and `charts`, and `Theme` has `mono_font_family`. Code that writes every field has to set them. Code that starts from `Theme::light` or `Theme::dark` does not change.
+
 ## 0.3.0 - 2026-12-30
 
 ### Added

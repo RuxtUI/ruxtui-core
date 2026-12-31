@@ -9,7 +9,7 @@ use ruxtui::{
 };
 
 use crate::theme_options::{
-    BASES, COLORS, Choices, MAX_RADIUS, Primary, STYLES, SYSTEM_FONT, contrast, parse_hex,
+    BASES, COLORS, Choices, MAX_RADIUS, Primary, STYLES, SYSTEM_FONT, parse_hex,
 };
 
 /// Changes the theme of the whole application while it runs, and writes the code for it.
@@ -208,47 +208,16 @@ impl ThemePanel {
                         }
                     })),
             )
-            .child(hint(self.font_hint(), cx))
+            .children(self.font_hint().map(|text| hint(text, cx)))
     }
 
-    fn font_hint(&self) -> &'static str {
+    /// Nothing to say about the font that comes with RuxtUI.
+    fn font_hint(&self) -> Option<&'static str> {
         match self.choices.font.as_str() {
-            "Geist" => "Comes with RuxtUI.",
-            SYSTEM_FONT => "The interface font of each system.",
-            _ => "Other computers may not have it. Add its files to your program.",
+            "Geist" => None,
+            SYSTEM_FONT => Some("The interface font of each system."),
+            _ => Some("Other computers may not have it. Add its files to your program."),
         }
-    }
-
-    fn contrast(&self, cx: &Context<Self>) -> Div {
-        let palette = self.choices.palette(cx.theme().mode);
-        let row = |name: &'static str, ratio: f32, minimum: f32| {
-            let enough = ratio >= minimum;
-            // Rounded down, so that a ratio below the minimum never looks like it.
-            let ratio = (ratio * 10.).floor() / 10.;
-            let verdict = if enough { "good" } else { "too low" };
-            div().flex().justify_between().child(name).child(
-                div()
-                    .font_weight(weight::MEDIUM)
-                    .when(!enough, |this| {
-                        this.text_color(cx.theme().colors.destructive)
-                    })
-                    .child(format!("{ratio:.1}:1, {verdict}")),
-            )
-        };
-        part("Contrast", None, cx).child(
-            div()
-                .text_token(text::SM)
-                .child(row(
-                    "Text on primary",
-                    contrast(palette.primary, palette.on_primary),
-                    4.5,
-                ))
-                .child(row(
-                    "Primary on window",
-                    contrast(palette.primary, palette.window),
-                    3.,
-                )),
-        )
     }
 
     fn actions(&self, cx: &mut Context<Self>) -> Div {
@@ -314,7 +283,7 @@ impl ThemePanel {
                     .border_1()
                     .border_color(theme.colors.border)
                     .bg(theme.colors.muted.opacity(0.5))
-                    .font_family("Geist Mono")
+                    .font_family(theme.mono_font_family.clone())
                     .font_features(FontFeatures::disable_ligatures())
                     .text_token(text::SM)
                     .whitespace_nowrap()
@@ -381,8 +350,7 @@ impl Render for ThemePanel {
                     .child(self.bases(cx))
                     .child(self.colors(cx))
                     .child(self.radius(cx))
-                    .child(self.font(cx))
-                    .child(self.contrast(cx)),
+                    .child(self.font(cx)),
             )
             .child(self.actions(cx))
             .child(self.code(cx))
@@ -458,11 +426,14 @@ mod tests {
         cx.update(|_, cx| {
             panel.update(cx, |panel, cx| {
                 panel.pick(|choices| choices.font = SYSTEM_FONT.into(), cx);
-                assert_eq!(panel.font_hint(), "The interface font of each system.");
+                assert_eq!(
+                    panel.font_hint(),
+                    Some("The interface font of each system.")
+                );
                 panel.pick(|choices| choices.font = "Arial".into(), cx);
-                assert!(panel.font_hint().contains("Add its files"));
+                assert!(panel.font_hint().unwrap().contains("Add its files"));
                 panel.pick(|choices| *choices = Choices::default(), cx);
-                assert_eq!(panel.font_hint(), "Comes with RuxtUI.");
+                assert_eq!(panel.font_hint(), None);
             });
         });
         let mode = theme(cx).mode;

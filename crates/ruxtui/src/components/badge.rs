@@ -19,7 +19,13 @@ pub enum BadgeVariant {
     Secondary,
     /// Outline only, for secondary data.
     Outline,
-    /// Error or warning.
+    /// Something worth knowing.
+    Info,
+    /// Something that worked or is available.
+    Success,
+    /// Something that may need care.
+    Warning,
+    /// Error.
     Destructive,
 }
 
@@ -68,6 +74,9 @@ impl RenderOnce for Badge {
             BadgeVariant::Primary => (colors.primary, colors.primary_foreground, none),
             BadgeVariant::Secondary => (colors.secondary, colors.secondary_foreground, none),
             BadgeVariant::Outline => (none, colors.foreground, colors.border),
+            BadgeVariant::Info => (theme.tint(colors.info), colors.info, none),
+            BadgeVariant::Success => (theme.tint(colors.success), colors.success, none),
+            BadgeVariant::Warning => (theme.tint(colors.warning), colors.warning, none),
             BadgeVariant::Destructive => (theme.destructive_tint(), colors.destructive, none),
         };
 

@@ -1,6 +1,7 @@
 [package]
 name = "ruxtui"
-description = "Native interface components for GPUI"
+description = "UI component library for GPUI: native desktop interfaces in Rust, with light and dark themes"
+documentation = "https://ruxtui.com/docs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,12 +10,13 @@ homepage.workspace = true
 license.workspace = true
 authors.workspace = true
 readme = "../../README.md"
-keywords = ["gpui", "gui", "ui", "components", "shadcn"]
+keywords = ["gpui", "gui", "ui", "components", "desktop"]
 categories = ["gui"]
 
 [dependencies]
 gpui.workspace = true
 jiff = "0.2"
+pulldown-cmark = { version = "0.13", default-features = false }
 unicode-segmentation = "1"
 
 # Without it, asking for the current time panics in the browser.
