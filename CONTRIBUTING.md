@@ -22,7 +22,7 @@ cargo run -p ruxtui-showcase
 
 ## Add a component
 
-1. Look at the same component in [shadcn/ui](https://ui.shadcn.com/docs/components). Its measurements, colors and keyboard behavior are the reference.
+1. Read the [design direction](docs/design-direction.md) and look at a component like yours in the Showcase. Use the same measurements, colors and keys.
 2. Create `crates/ruxtui/src/components/<name>.rs` and export it in `components/mod.rs`. `badge.rs` is a small example, `select.rs` a complete one.
 3. Take colors from `cx.theme()` and sizes from `tokens`. Document every public item.
 4. Make it work with the keyboard and give it a role and a name for screen readers.

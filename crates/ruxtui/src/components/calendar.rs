@@ -795,7 +795,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn matches_the_measurements_of_shadcn(cx: &mut TestAppContext) {
+    fn keeps_its_measurements(cx: &mut TestAppContext) {
         let cx = draw(cx, calendar);
         // Five weeks: padding, header, gap, weekdays, then 28px days 8px apart.
         assert_eq!(measure(cx), (212., 16. + 28. + 16. + 18. + 5. * 36.));

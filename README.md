@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RuxtUI/ruxtui-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RuxtUI/ruxtui-core/actions/workflows/ci.yml)
 
-UI component library for GPUI, to build native desktop applications in Rust in the style of shadcn/ui. Documentation: [ruxtui.com](https://ruxtui.com).
+UI component library for GPUI, to build native desktop applications in Rust. Documentation: [ruxtui.com](https://ruxtui.com).
 
 ## Requirements
 

@@ -289,7 +289,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn measures_like_shadcn_in_both_themes(cx: &mut TestAppContext) {
+    fn keeps_its_measurements_in_both_themes(cx: &mut TestAppContext) {
         let (answers, cx) = page(cx, true);
         for theme in [Theme::light(), Theme::dark()] {
             cx.update(|_, cx| theme.apply(cx));

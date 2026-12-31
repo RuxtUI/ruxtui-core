@@ -21,7 +21,7 @@ use crate::{
     tokens::{ControlSize, TextToken as _, text},
 };
 
-/// Stronger than the 10% of shadcn, which also blurs the page. GPUI cannot blur.
+/// Strong enough to do without a blur, which GPUI does not have.
 const BACKDROP: f32 = 0.4;
 
 pub(super) type CloseHandler = Rc<dyn Fn(&mut Window, &mut App)>;

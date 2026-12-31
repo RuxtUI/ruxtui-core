@@ -21,7 +21,7 @@ impl From<WindowAppearance> for ThemeMode {
     }
 }
 
-/// Semantic palette, named after the shadcn/ui theme variables.
+/// Colors of the theme, named after what they are for.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ThemeColors {
     /// Window background.
@@ -103,7 +103,7 @@ impl Theme {
                 secondary_foreground: hex(0x171717),
                 muted: hex(0xF5F5F5),
                 muted_foreground: hex(0x737373),
-                // Darker than shadcn's #E7000B, which misses AA on its own tint.
+                // The lighter #E7000B misses AA on its own tint.
                 destructive: hex(0xD4000A),
                 info: hex(0x1447E6),
                 success: hex(0x007A33),

@@ -1,6 +1,6 @@
 [package]
 name = "ruxtui"
-description = "UI component library for GPUI: native desktop interfaces in Rust, in the style of shadcn/ui"
+description = "UI component library for GPUI: native desktop interfaces in Rust, with light and dark themes"
 documentation = "https://ruxtui.com/docs"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ homepage.workspace = true
 license.workspace = true
 authors.workspace = true
 readme = "../../README.md"
-keywords = ["gpui", "gui", "ui", "components", "shadcn"]
+keywords = ["gpui", "gui", "ui", "components", "desktop"]
 categories = ["gui"]
 
 [dependencies]

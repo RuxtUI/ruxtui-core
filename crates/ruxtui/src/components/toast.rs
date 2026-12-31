@@ -13,14 +13,13 @@ use crate::{
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
-// Measurements of Sonner, which shadcn uses for its toasts.
 const WIDTH: f32 = 356.;
 const GAP: f32 = 14.;
 const TIMEOUT: Duration = Duration::from_secs(4);
 const VISIBLE: usize = 3;
 
 const SLIDE: f32 = 16.;
-/// `rounded-2xl` in shadcn.
+/// Rounder than a card, because it floats.
 const RADIUS_RATIO: f32 = 1.8;
 /// Lets the 28px buttons fit the 18px line without making the toast taller.
 const BUTTON_OVERHANG: f32 = 5.;

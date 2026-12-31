@@ -1,6 +1,6 @@
 # RuxtUI Core
 
-Component library for GPUI (`crates/ruxtui`) and its demo app (`apps/showcase`). The visual reference is shadcn/ui. Read `docs/design-direction.md` before adding or restyling a component.
+Component library for GPUI (`crates/ruxtui`) and its demo app (`apps/showcase`). Read `docs/design-direction.md` before adding or restyling a component.
 
 ## Language and writing
 
@@ -16,9 +16,10 @@ Component library for GPUI (`crates/ruxtui`) and its demo app (`apps/showcase`).
 
 ## Design
 
-- Take measurements and colors from the shadcn/ui source, style "nova": https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/styles/style-nova.css. Do not guess them.
+- Take measurements and colors from `docs/design-direction.md`, the theme and the components that exist. Do not guess them.
 - Colors come from `cx.theme()`, sizes from `tokens`. No hard-coded colors in components.
-- Text at rest meets WCAG AA (4.5:1) in both themes. If shadcn fails it, deviate and note why.
+- Do not name other component libraries in code, comments, docs, commits or pull requests. RuxtUI stands on its own.
+- Text at rest meets WCAG AA (4.5:1) in both themes. If a color fails it, change the color and note why.
 - Every interactive component supports hover, pressed, keyboard focus, disabled, and has an accessible role and label.
 - Look at the Showcase in light and dark before calling visual work done.
 

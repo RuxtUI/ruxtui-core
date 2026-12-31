@@ -1,12 +1,12 @@
 ---
 name: ruxtui
-description: Builds the interface of native desktop applications in Rust with RuxtUI, the component library for GPUI (crate `ruxtui`). Use it to set up an application, choose and compose components (buttons, forms, dialogs, menus, tables, sidebars, settings, chat, charts), keep state, change the theme, or fix an interface written with RuxtUI or GPUI. Use it when `ruxtui` or `gpui` is in Cargo.toml, or when someone asks for a desktop interface in Rust that looks like shadcn/ui.
+description: Builds the interface of native desktop applications in Rust with RuxtUI, the component library for GPUI (crate `ruxtui`). Use it to set up an application, choose and compose components (buttons, forms, dialogs, menus, tables, sidebars, settings, chat, charts), keep state, change the theme, or fix an interface written with RuxtUI or GPUI. Use it when `ruxtui` or `gpui` is in Cargo.toml, or when someone asks for a desktop interface in Rust.
 license: Apache-2.0
 ---
 
 # RuxtUI
 
-RuxtUI is a library of native components for GPUI, the Rust framework of the Zed editor. There is no HTML, CSS, JSX or webview. The look follows shadcn/ui, but the API does not: do not translate React code by analogy.
+RuxtUI is a library of native components for GPUI, the Rust framework of the Zed editor. There is no HTML, CSS, JSX or webview. The API is its own: do not translate React code by analogy.
 
 ## Look up the API first
 

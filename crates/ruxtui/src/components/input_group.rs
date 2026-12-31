@@ -331,7 +331,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn addons_have_the_measurements_of_shadcn(cx: &mut TestAppContext) {
+    fn addons_keep_their_measurements(cx: &mut TestAppContext) {
         let edge_and_width = |cx: &mut TestAppContext, addon: fn() -> InputGroupAddon| {
             let (_, cx) = open(cx, |input| input, move |group| group.trailing(addon()));
             size_of(cx, TRAILING)
