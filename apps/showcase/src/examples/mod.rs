@@ -309,6 +309,9 @@ mod toggle_group {
     pub mod multiple;
     pub mod single;
 }
+mod tool_window {
+    pub mod palette;
+}
 mod toolbar {
     pub mod editor;
     pub mod overflow;
@@ -731,6 +734,9 @@ components! {
     toggle_group, "Toggle Group", "A row of related toggles." => {
         multiple, "Many at a time", "Each toggle keeps its own value." => |_| View::default();
         single, "One at a time", "The caller releases the others." => |_| View::default();
+    }
+    tool_window, "Tool Window", "Small window with tools for another one." => {
+        palette, "Palette", "It closes together with the window that opened it. In the browser there is a single window." => |_| View;
     }
     toolbar, "Toolbar", "The main actions of a window, in a row or a column." => {
         editor, "Text editor", "Tab stops once. The arrows move through the actions." => View::new;
