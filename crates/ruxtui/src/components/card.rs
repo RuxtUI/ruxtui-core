@@ -3,6 +3,7 @@ use gpui::{
     Window, div, prelude::*, px, rems,
 };
 
+use super::selection;
 use crate::{
     ActiveTheme,
     tokens::{TextToken as _, space, text, weight},
@@ -128,7 +129,7 @@ impl RenderOnce for CardTitle {
         div()
             .text_token(text::LG)
             .font_weight(weight::MEDIUM)
-            .child(self.text)
+            .child(selection::text(self.text))
     }
 }
 
@@ -150,7 +151,7 @@ impl RenderOnce for CardDescription {
         div()
             .text_token(text::BASE)
             .text_color(cx.theme().colors.muted_foreground)
-            .child(self.text)
+            .child(selection::text(self.text))
     }
 }
 

@@ -5,7 +5,7 @@ use gpui::{
     StyleRefinement, Styled, Window, canvas, div, fill, prelude::*, px,
 };
 
-use super::focus;
+use super::{focus, selection};
 use crate::ActiveTheme;
 
 const BAR: f32 = 10.;
@@ -251,8 +251,9 @@ impl Scrolling {
     /// Shows the bounds that something inside asked for, moving as little as possible.
     /// The areas around this one then do the same.
     fn reveal(&self, focus: &FocusHandle, window: &mut Window, cx: &mut App) {
+        let has_focus = focus.contains_focused(window, cx);
         // A request from outside belongs to an area around this one.
-        if !focus.contains_focused(window, cx) {
+        if !has_focus && !selection::is_inside() {
             return;
         }
         let Some(mut target) = window.take_autoscroll() else {
@@ -260,6 +261,16 @@ impl Scrolling {
         };
         let scroll = self.state.read(cx).scroll.clone();
         let (view, current) = (scroll.bounds(), scroll.offset());
+        if !has_focus {
+            // The focus is on what selects the text, so the position tells where it is.
+            let start = view.left() + current.x;
+            let content = start..=start + view.size.width + self.limit(Axis::Horizontal, cx);
+            let is_here = (view.top()..view.bottom()).contains(&target.center().y)
+                && content.contains(&target.left());
+            if !is_here {
+                return window.request_autoscroll(target);
+            }
+        }
         let wanted =
             [Axis::Horizontal, Axis::Vertical]
                 .into_iter()
@@ -515,6 +526,7 @@ impl RenderOnce for ScrollArea {
         area.on_key_down(move |event, _, cx| keys.on_key_down(event, cx))
             // Runs after the viewport has moved, because it is behind it.
             .on_scroll(move |_, _, cx| wheel.after_wheel(cx))
+            .map(selection::start_from)
             .child(viewport(self.axes, &scroll, self.children))
             .child(scrolling.bars(&focus))
             // After the canvas, which would take its own request.

@@ -74,6 +74,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | `code-block` | Code to read and copy |
 | `diff` | What changed between two versions of a text |
 | `markdown` | Text written in Markdown, such as an answer of an assistant |
+| `selectable-text` | Text that the user selects and copies. `SelectionArea` around a page, `SelectableText` for one value |
 | `kbd` | A key or a shortcut |
 
 ## Layers

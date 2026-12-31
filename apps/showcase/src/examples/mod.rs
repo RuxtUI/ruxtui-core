@@ -294,6 +294,10 @@ mod screens {
     pub mod sign_in;
     pub mod source_control;
 }
+mod selectable_text {
+    pub mod article;
+    pub mod value;
+}
 mod select {
     pub mod basic;
     pub mod disabled;
@@ -794,6 +798,10 @@ components! {
     scroll_area, "Scroll Area", "Scrolls content that does not fit." => {
         vertical, "Vertical", "Drag the thumb, click the track, or focus the area and use the arrows." => |_| View;
         horizontal, "Horizontal", "The content is as wide as it needs to be." => |_| View;
+    }
+    selectable_text, "Selectable Text", "Text that the user selects and copies, alone or across a whole area." => {
+        article, "Area", "Drag across the texts, or press Tab and use Shift with the arrows. Links still open with a click." => |_| View;
+        value, "One text", "Each one has its own selection. A double click selects a word and a triple click the line." => |_| View;
     }
     select, "Select", "Picks one option from a list." => {
         basic, "Basic", "Works with the arrows, Home, End, Enter, Escape and the first letter of an option." => |_| View::default();

@@ -3,6 +3,7 @@ use gpui::{
     SharedString, Styled, Window, div, prelude::*, rems,
 };
 
+use super::selection;
 use crate::{
     ActiveTheme,
     tokens::{TextToken as _, space, text, weight},
@@ -84,7 +85,10 @@ impl<T: Into<SharedString>> From<T> for TableCell {
         let text = text.into();
         Self {
             text: Some(text.clone()),
-            content: div().truncate().child(text).into_any_element(),
+            content: div()
+                .truncate()
+                .child(selection::text(text))
+                .into_any_element(),
         }
     }
 }
