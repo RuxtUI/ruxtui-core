@@ -267,6 +267,9 @@ mod separator {
     pub mod horizontal;
     pub mod vertical;
 }
+mod settings {
+    pub mod pages;
+}
 mod sheet {
     pub mod form;
     pub mod sides;
@@ -723,6 +726,9 @@ components! {
     separator, "Separator", "Divides groups of content." => {
         horizontal, "Horizontal", "Fills the width of its container." => |_| View;
         vertical, "Vertical", "Fills the height of its row." => |_| View;
+    }
+    settings, "Settings", "The settings of an application, in pages that the user can search." => {
+        pages, "Pages", "Type in the field to search every page." => View::new;
     }
     sheet, "Sheet", "A panel that slides in from an edge of the window." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;

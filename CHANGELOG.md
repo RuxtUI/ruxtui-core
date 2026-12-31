@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Settings, a screen with the settings of an application, in pages that the user can search.
+- `hide_label` in Switch and Checkbox, for when a text next to them already says what they are.
 - Sortable, a list that the user puts in order by dragging or with the keyboard.
 - Trace, what a longer work did, step by step.
 - Questionnaire, short questions that show one at a time.

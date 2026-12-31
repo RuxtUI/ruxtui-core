@@ -39,6 +39,13 @@ impl Checkbox {
         self
     }
 
+    /// Leaves the label to screen readers, for when a text next to the control already
+    /// says the same.
+    pub fn hide_label(mut self, hide_label: bool) -> Self {
+        self.control.hides_label = hide_label;
+        self
+    }
+
     /// When disabled, it takes neither focus nor clicks.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.control.disabled = disabled;
