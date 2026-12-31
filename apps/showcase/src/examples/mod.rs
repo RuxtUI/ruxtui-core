@@ -245,6 +245,9 @@ mod progress {
 mod prompt_input {
     pub mod assistant;
 }
+mod property_grid {
+    pub mod shape;
+}
 mod questionnaire {
     pub mod setup;
 }
@@ -723,6 +726,9 @@ components! {
     }
     prompt_input, "Prompt Input", "Field for a message to a person or to an assistant." => {
         assistant, "With a file", "Enter sends and Shift+Enter starts a new line. The answer takes four seconds here." => View::new;
+    }
+    property_grid, "Property Grid", "Shows the properties of what is selected, to change them in place." => {
+        shape, "Shape", "Click a title to open or close its group. Each property has the control that fits it." => View::new;
     }
     questionnaire, "Questionnaire", "Short questions, one at a time." => {
         setup, "Set up", "The keys 1 to 9 pick a choice." => View::new;

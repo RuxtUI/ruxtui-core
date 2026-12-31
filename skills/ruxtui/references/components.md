@@ -127,6 +127,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | `status-bar` | The state of the application, at the bottom |
 | `find-bar` | Ctrl+F |
 | `settings` | The settings, in pages with a search |
+| `property-grid` | The properties of what is selected, as in a visual editor |
 | `tool-window` | A small window that belongs to another |
 | `window-frame` | Border and shadow on Linux |
 

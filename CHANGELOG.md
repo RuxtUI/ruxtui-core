@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Property Grid, the properties of what is selected, in groups that open and close.
 - Grid Layout, panels that the user moves and resizes, as in a dashboard.
 - Nav Stack, pages that open one over the other, with a button that goes back.
 - A skill that teaches AI assistants to build interfaces with RuxtUI, in `skills/ruxtui`.
