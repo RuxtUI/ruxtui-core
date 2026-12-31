@@ -129,6 +129,9 @@ mod file_field {
     pub mod files;
     pub mod folder;
 }
+mod find_bar {
+    pub mod text;
+}
 mod group_box {
     pub mod settings;
 }
@@ -554,6 +557,9 @@ components! {
     file_field, "File Field", "Field that keeps the path of a file or of a folder." => {
         folder, "Folder", "A long path loses its start, so the name stays visible." => |_| View::default();
         files, "More than one file", "The dialog lets the user choose many. Files can also be dropped on it." => |_| View::default();
+    }
+    find_bar, "Find Bar", "Searches the content of the window, like Ctrl+F in a browser." => {
+        text, "In a text", "Enter goes to the next result and Shift+Enter to the previous one." => View::new;
     }
     group_box, "Group Box", "An outlined box with a title." => {
         settings, "Settings", "Groups controls about the same subject." => |_| View::default();

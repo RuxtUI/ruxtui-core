@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Find Bar, which searches the content of the window, and `find_matches` to search a text.
 - Message and Bubble, for conversations.
 - Message Scroller, a conversation that stays at its end while messages arrive.
 - File Field, for the path of a file or of a folder, from the dialog of the system or dropped on the field.
