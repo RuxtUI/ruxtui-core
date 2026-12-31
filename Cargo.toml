@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/ruxtui", "apps/showcase", "tools/lucide-import"]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 rust-version = "1.100"
 repository = "https://github.com/RuxtUI/ruxtui-core"
