@@ -1,6 +1,7 @@
 [package]
 name = "ruxtui"
-description = "Native interface components for GPUI"
+description = "UI component library for GPUI: native desktop interfaces in Rust, in the style of shadcn/ui"
+documentation = "https://ruxtui.com/docs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
