@@ -1,0 +1,19 @@
+{
+  "name": "ruxtui",
+  "description": "Teaches Claude to build native interfaces in Rust with RuxtUI: components, state, theme and complete recipes.",
+  "author": {
+    "name": "Nathan Nogueira",
+    "url": "https://github.com/nathannogueira"
+  },
+  "homepage": "https://ruxtui.com",
+  "repository": "https://github.com/RuxtUI/ruxtui-core",
+  "license": "Apache-2.0",
+  "keywords": [
+    "gpui",
+    "ruxtui",
+    "rust",
+    "ui",
+    "desktop"
+  ],
+  "skills": "./skills/"
+}

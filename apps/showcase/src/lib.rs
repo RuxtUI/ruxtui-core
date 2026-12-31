@@ -3,6 +3,7 @@
 mod examples;
 mod page;
 mod showcase;
+mod skill;
 #[cfg(test)]
 mod testing;
 mod theme_options;

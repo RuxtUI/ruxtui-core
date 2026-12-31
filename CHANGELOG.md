@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- A skill that teaches AI assistants to build interfaces with RuxtUI, in `skills/ruxtui`.
 - Markdown, which shows CommonMark text with tables and task lists.
 - Notification Center, a list of what happened, where the user opens, dismisses and marks as read.
 - Settings, a screen with the settings of an application, in pages that the user can search.
