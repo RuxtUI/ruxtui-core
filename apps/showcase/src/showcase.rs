@@ -11,7 +11,7 @@ use ruxtui::{
 
 use crate::{
     examples::{COMPONENTS, SCREENS, overview::Overview},
-    page::Page,
+    page::{Page, ScreenPage},
     theme_panel::ThemePanel,
 };
 
@@ -48,11 +48,10 @@ pub struct Showcase {
 impl Showcase {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let mut pages = vec![("Overview", cx.new(Overview::new).into())];
-        pages.extend(
-            SCREENS
-                .iter()
-                .map(|screen| (screen.title, (screen.build)(cx))),
-        );
+        pages.extend(SCREENS.iter().map(|screen| {
+            let view = (screen.build)(cx);
+            (screen.title, cx.new(|_| ScreenPage(view)).into())
+        }));
         pages.extend(COMPONENTS.iter().map(|component| {
             (
                 component.title,

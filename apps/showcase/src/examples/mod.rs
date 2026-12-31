@@ -287,10 +287,10 @@ mod scroll_area {
     pub mod vertical;
 }
 mod screens {
-    pub mod files;
-    pub mod monitor;
-    pub mod preferences;
-    pub mod sign_in;
+    pub mod assistant;
+    pub mod editor;
+    pub mod mail;
+    pub mod sales;
 }
 mod select {
     pub mod basic;
@@ -454,7 +454,7 @@ impl Example {
     }
 }
 
-/// A complete part of an application, built only with components of the library.
+/// A complete application, built only with components of the library.
 pub struct Screen {
     pub id: &'static str,
     pub title: &'static str,
@@ -463,31 +463,28 @@ pub struct Screen {
 
 pub const SCREENS: &[Screen] = &[
     Screen {
-        id: "screens/files",
-        title: "Files",
-        build: |cx| cx.new(screens::files::Files::new).into(),
+        id: "screens/editor",
+        title: "Code editor",
+        build: |cx| cx.new(screens::editor::Editor::new).into(),
     },
     Screen {
-        id: "screens/preferences",
-        title: "Preferences",
-        build: |cx| {
-            cx.new(|_| screens::preferences::Preferences::default())
-                .into()
-        },
+        id: "screens/mail",
+        title: "Mail",
+        build: |cx| cx.new(screens::mail::MailApp::new).into(),
     },
     Screen {
-        id: "screens/sign_in",
-        title: "Sign in",
-        build: |cx| cx.new(screens::sign_in::SignIn::new).into(),
+        id: "screens/sales",
+        title: "Sales dashboard",
+        build: |cx| cx.new(screens::sales::Sales::new).into(),
     },
     Screen {
-        id: "screens/monitor",
-        title: "System monitor",
-        build: |cx| cx.new(|_| screens::monitor::Monitor).into(),
+        id: "screens/assistant",
+        title: "AI assistant",
+        build: |cx| cx.new(screens::assistant::Assistant::new).into(),
     },
 ];
 
-/// Builds the example with this id, such as `button/sizes` or `screens/files`, or the
+/// Builds the example with this id, such as `button/sizes` or `screens/mail`, or the
 /// `overview`.
 #[cfg_attr(not(any(test, target_family = "wasm")), expect(dead_code))]
 pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {

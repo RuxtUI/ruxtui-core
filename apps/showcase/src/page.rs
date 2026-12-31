@@ -60,6 +60,22 @@ impl Render for Page {
     }
 }
 
+/// A complete application, in a frame with the size of a window.
+pub struct ScreenPage(pub AnyView);
+
+impl Render for ScreenPage {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let theme = cx.theme();
+        div()
+            .h(px(760.))
+            .rounded(theme.radius_xl())
+            .border_1()
+            .border_color(theme.colors.border)
+            .overflow_hidden()
+            .child(self.0.clone())
+    }
+}
+
 /// Geist Mono keeps its ligatures under `liga`, which GPUI's
 /// `FontFeatures::disable_ligatures` leaves on.
 fn no_ligatures() -> FontFeatures {
