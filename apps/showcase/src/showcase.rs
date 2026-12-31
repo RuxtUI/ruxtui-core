@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn components_come_after_the_screens() {
-        assert_eq!(FIRST_COMPONENT, 5);
+        assert_eq!(FIRST_COMPONENT, 7);
     }
 
     #[gpui::test]

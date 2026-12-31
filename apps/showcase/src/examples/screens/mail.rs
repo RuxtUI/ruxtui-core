@@ -1,159 +1,159 @@
-use gpui::{Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*, px};
+use gpui::{
+    App, ClickEvent, Context, Div, Entity, Focusable, FontWeight, IntoElement, Render, Role,
+    Window, div, prelude::*, px, transparent_black,
+};
 use ruxtui::{
     ActiveTheme, Attachment, Avatar, Badge, BadgeVariant, Button, ButtonVariant, EmptyState,
-    Heading, HeadingLevel, IconName, Input, InputChange, InputGroup, ListBox, ListBoxItem,
-    Paragraph, PromptInput, ScrollArea, Sidebar, SidebarGroup, SidebarItem, SidebarTrigger,
-    Textarea, Toast, ToastVariant, Toggle,
-    tokens::{ControlSize, TextToken as _, space, text, weight},
+    IconName, Input, InputChange, InputGroup, ScrollArea, Sidebar, SidebarGroup, SidebarItem,
+    Textarea, Toast, ToastVariant, Toolbar, ToolbarItem, tokens::space,
 };
 
-/// Under this width, the names of the folders leave the screen.
-const NARROW: f32 = 1100.;
-
-const FOLDERS: [(&str, IconName); 4] = [
-    ("Inbox", IconName::Inbox),
-    ("Sent", IconName::Send),
-    ("Archive", IconName::Archive),
-    ("Trash", IconName::Trash),
-];
-const INBOX: usize = 0;
-const SENT: usize = 1;
-const ARCHIVE: usize = 2;
-const TRASH: usize = 3;
-
-const LABELS: [(&str, BadgeVariant); 3] = [
-    ("Work", BadgeVariant::Info),
-    ("Travel", BadgeVariant::Success),
-    ("Bills", BadgeVariant::Warning),
-];
-
-struct Mail {
+struct Email {
+    folder: &'static str,
+    starred: bool,
     from: &'static str,
     address: &'static str,
     subject: &'static str,
     time: &'static str,
-    label: usize,
-    body: &'static [&'static str],
-    file: Option<(&'static str, &'static str)>,
-    replies: Vec<SharedString>,
-    folder: usize,
+    tag: Option<(&'static str, BadgeVariant)>,
     unread: bool,
-    starred: bool,
+    paragraphs: &'static [&'static str],
+    files: &'static [(&'static str, &'static str)],
 }
 
-fn mails() -> Vec<Mail> {
-    let mail = |from, address, subject, time, label, body| Mail {
-        from,
-        address,
-        subject,
-        time,
-        label,
-        body,
-        file: None,
-        replies: Vec::new(),
-        folder: INBOX,
-        unread: false,
+const EMAILS: [Email; 7] = [
+    Email {
+        folder: "Inbox",
         starred: false,
-    };
-    vec![
-        Mail {
-            starred: true,
-            file: Some(("release-plan.pdf", "PDF, 240 KB")),
-            ..mail(
-                "Ana Souza",
-                "ana@example.com",
-                "Plan for the next release",
-                "09:42",
-                0,
-                &[
-                    "Hi! I wrote down what we agreed on yesterday. The file has the dates and who takes care of each part.",
-                    "The settings screen is the only one without an owner. Could you take it? Two days should be enough, and Leo can review it on Thursday.",
-                    "If the dates work for you, I will send the plan to everyone this afternoon.",
-                ],
-            )
-        },
-        Mail {
-            unread: true,
-            ..mail(
-                "Leo Martins",
-                "leo@example.com",
-                "Review of the new sidebar",
-                "08:15",
-                0,
-                &[
-                    "I went through the sidebar with the keyboard and with a screen reader. Everything can be reached, and the order makes sense.",
-                    "Two small things: the badge is hard to read when the item is selected, and Escape should close the menu of the account.",
-                ],
-            )
-        },
-        mail(
-            "Blue Train",
-            "tickets@example.com",
-            "Your trip to Porto",
-            "Yesterday",
-            1,
-            &[
-                "Your seats are confirmed. The train leaves on Friday at 07:30 from platform 4.",
-                "Coach 6, seats 21 and 22, by the window. You can change the trip for free until the day before.",
-            ],
-        ),
-        Mail {
-            unread: true,
-            ..mail(
-                "Mia Chen",
-                "mia@example.com",
-                "Photos of the workshop",
-                "Yesterday",
-                0,
-                &[
-                    "Thank you for coming! The photos are in the shared folder, by day.",
-                    "We are thinking of another one in March, about drawing interfaces. Would you like to open it?",
-                ],
-            )
-        },
-        Mail {
-            file: Some(("invoice-2041.pdf", "PDF, 86 KB")),
-            ..mail(
-                "Green Power",
-                "bills@example.com",
-                "Invoice of December",
-                "Mon",
-                2,
-                &[
-                    "Your invoice is ready. The total is $64.20, 8% less than in the month before.",
-                    "It will be charged on January 10. There is nothing for you to do.",
-                ],
-            )
-        },
-        Mail {
-            folder: SENT,
-            ..mail(
-                "You",
-                "you@example.com",
-                "Notes of the meeting",
-                "Mon",
-                0,
-                &["The notes are in the usual place. Tell me if something is missing."],
-            )
-        },
-    ]
-}
+        from: "Marina Costa",
+        address: "marina@studio.dev",
+        subject: "New screens for the store",
+        time: "09:24",
+        tag: Some(("Design", BadgeVariant::Info)),
+        unread: true,
+        paragraphs: &[
+            "Hi Ana,",
+            "The screens of the new store are ready. I changed the product page the most: the price \
+             and the button to buy now stay in sight while you read the description.",
+            "I also made the cart shorter. People can use a coupon without leaving the page, which \
+             was the first request of the interviews.",
+            "Could you look at them before Thursday? If you agree, Leo can start with the cart.",
+            "Thank you,\nMarina",
+        ],
+        files: &[("store-screens.pdf", "4.2 MB"), ("interviews.md", "18 KB")],
+    },
+    Email {
+        folder: "Inbox",
+        starred: false,
+        from: "Leo Martins",
+        address: "leo@northwind.dev",
+        subject: "Release 1.5 is out",
+        time: "08:51",
+        tag: Some(("Release", BadgeVariant::Success)),
+        unread: true,
+        paragraphs: &[
+            "Good morning!",
+            "Version 1.5 went to everyone at 8 a.m. There were no errors in the first hour.",
+            "Leo",
+        ],
+        files: &[],
+    },
+    Email {
+        folder: "Inbox",
+        starred: false,
+        from: "Bruno Lima",
+        address: "bruno@northwind.dev",
+        subject: "Slow images in Frankfurt",
+        time: "Yesterday",
+        tag: Some(("Urgent", BadgeVariant::Warning)),
+        unread: false,
+        paragraphs: &[
+            "Ana,",
+            "The service that resizes images uses 91% of its processor in Frankfurt. I added one \
+             more server and will look at the cause today.",
+            "Bruno",
+        ],
+        files: &[("processor.csv", "96 KB")],
+    },
+    Email {
+        folder: "Inbox",
+        starred: false,
+        from: "Julia Alves",
+        address: "julia@partners.com",
+        subject: "Dates for the workshop",
+        time: "Yesterday",
+        tag: None,
+        unread: false,
+        paragraphs: &[
+            "Hello Ana,",
+            "January 14 and 21 work for us. Which one do you prefer?",
+            "Julia",
+        ],
+        files: &[],
+    },
+    Email {
+        folder: "Inbox",
+        starred: true,
+        from: "Rust in São Paulo",
+        address: "hello@rust-sp.org",
+        subject: "Your talk was accepted",
+        time: "Monday",
+        tag: Some(("Event", BadgeVariant::Outline)),
+        unread: false,
+        paragraphs: &[
+            "Congratulations!",
+            "Your talk about native interfaces is on the program. Send us the slides until \
+             February 2.",
+        ],
+        files: &[],
+    },
+    Email {
+        folder: "Inbox",
+        starred: false,
+        from: "Pedro Rocha",
+        address: "pedro@northwind.dev",
+        subject: "Lunch on Friday?",
+        time: "Monday",
+        tag: None,
+        unread: false,
+        paragraphs: &[
+            "There is a new place next to the office. Shall we go?",
+            "Pedro",
+        ],
+        files: &[],
+    },
+    Email {
+        folder: "Drafts",
+        starred: false,
+        from: "Ana Souza",
+        address: "ana@northwind.dev",
+        subject: "Slides of the talk",
+        time: "Sunday",
+        tag: Some(("Event", BadgeVariant::Outline)),
+        unread: false,
+        paragraphs: &[
+            "Hello,",
+            "Here are the slides of the talk. They still need a cover.",
+        ],
+        files: &[],
+    },
+];
 
-/// A mail application: folders, a list with search and the open message with its answers.
-pub struct MailApp {
-    mails: Vec<Mail>,
-    folder: usize,
+/// Folders, a list to search and the open email with a field to reply.
+pub struct Mail {
+    folder: &'static str,
+    /// Where each email is now.
+    folders: [&'static str; EMAILS.len()],
+    unread: [bool; EMAILS.len()],
     open: Option<usize>,
     search: Entity<Input>,
     query: String,
-    answer: Entity<Textarea>,
-    /// What the user chose, instead of what the width of the window asks for.
-    collapsed: Option<bool>,
+    reply: Entity<Textarea>,
 }
 
-impl MailApp {
+impl Mail {
     pub fn new(cx: &mut Context<Self>) -> Self {
-        let search = cx.new(|cx| Input::new("Search mail", cx).placeholder("Search mail"));
+        let search = cx.new(|cx| Input::new("Search email", cx).placeholder("Search"));
         cx.subscribe(&search, |this, _, event, cx| {
             if let InputChange::Change(value) = event {
                 this.query = value.to_lowercase();
@@ -161,322 +161,399 @@ impl MailApp {
             }
         })
         .detach();
-        let answer = cx.new(|cx| {
-            Textarea::new("Answer", cx)
-                .placeholder("Write an answer")
-                .max_rows(5)
+        let reply = cx.new(|cx| {
+            Textarea::new("Reply", cx)
+                .placeholder("Reply to this email")
+                .min_rows(2)
+                .max_rows(6)
         });
-        cx.subscribe(&answer, |this, _, event, cx| {
-            if *event == InputChange::Submit {
-                this.send(cx);
-            }
-        })
-        .detach();
+        cx.observe(&reply, |_, _, cx| cx.notify()).detach();
         Self {
-            mails: mails(),
-            folder: INBOX,
+            folder: "Inbox",
+            folders: EMAILS.map(|email| email.folder),
+            unread: EMAILS.map(|email| email.unread),
             open: Some(0),
             search,
             query: String::new(),
-            answer,
-            collapsed: None,
+            reply,
         }
     }
 
+    /// The emails of the open folder or label that match the search.
     fn found(&self) -> Vec<usize> {
-        let matches = |mail: &Mail| {
-            [mail.from, mail.subject]
-                .iter()
-                .any(|text| text.to_lowercase().contains(&self.query))
+        let here = |index: usize| {
+            let email = &EMAILS[index];
+            let folder = self.folders[index];
+            folder == self.folder
+                || folder != "Trash"
+                    && (email.starred && self.folder == "Starred"
+                        || email.tag.is_some_and(|(tag, _)| tag == self.folder))
         };
-        (0..self.mails.len())
-            .filter(|index| self.mails[*index].folder == self.folder)
-            .filter(|index| matches(&self.mails[*index]))
+        (0..EMAILS.len())
+            .filter(|index| here(*index))
+            .filter(|index| {
+                format!("{} {}", EMAILS[*index].from, EMAILS[*index].subject)
+                    .to_lowercase()
+                    .contains(&self.query)
+            })
             .collect()
     }
 
-    fn open(&mut self, index: usize, cx: &mut Context<Self>) {
-        self.open = Some(index);
-        self.mails[index].unread = false;
-        self.answer
-            .update(cx, |answer, cx| answer.set_value("", cx));
-        cx.notify();
-    }
-
-    fn open_folder(&mut self, folder: usize, cx: &mut Context<Self>) {
+    fn show_folder(&mut self, folder: &'static str, cx: &mut Context<Self>) {
         self.folder = folder;
-        self.open = None;
+        self.open = self.found().first().copied();
         cx.notify();
     }
 
-    /// Takes the open message to another folder and opens the next one.
-    fn move_to(&mut self, folder: usize, window: &mut Window, cx: &mut Context<Self>) {
+    fn show(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.open = Some(index);
+        self.unread[index] = false;
+        cx.notify();
+    }
+
+    /// Moves the open email and opens the one that takes its place.
+    fn move_to(&mut self, folder: &'static str, cx: &mut Context<Self>) {
         let Some(index) = self.open else { return };
-        let before = self.found();
-        let from = std::mem::replace(&mut self.mails[index].folder, folder);
-        let place = before.iter().position(|mail| *mail == index).unwrap_or(0);
+        let place = self.found().iter().position(|found| *found == index);
+        self.folders[index] = folder;
+        self.unread[index] = false;
         let left = self.found();
-        self.open = left.get(place).or(left.last()).copied();
-        let this = cx.weak_entity();
-        Toast::new(format!("Moved to {}", FOLDERS[folder].0))
-            .description(self.mails[index].subject)
-            .action("Undo", move |_, _, cx| {
-                this.update(cx, |this, cx| {
-                    this.mails[index].folder = from;
-                    this.open = Some(index);
-                    cx.notify();
-                })
-                .ok();
-            })
+        let next = place.unwrap_or(0).min(left.len().saturating_sub(1));
+        self.open = left.get(next).copied();
+        cx.notify();
+    }
+
+    fn send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.reply.update(cx, |reply, cx| reply.set_value("", cx));
+        Toast::new("Reply sent")
+            .variant(ToastVariant::Success)
             .show(window, cx);
         cx.notify();
     }
 
-    fn send(&mut self, cx: &mut Context<Self>) {
-        let text = self.answer.read(cx).value().trim().to_owned();
-        let Some(index) = self.open.filter(|_| !text.is_empty()) else {
-            return;
-        };
-        self.mails[index].replies.push(text.into());
-        self.answer
-            .update(cx, |answer, cx| answer.set_value("", cx));
-        cx.notify();
-    }
-
-    fn folders(&self, collapsed: bool, cx: &mut Context<Self>) -> impl IntoElement {
-        let unread = self
-            .mails
-            .iter()
-            .filter(|mail| mail.unread && mail.folder == INBOX)
-            .count();
-        let items = FOLDERS
-            .into_iter()
-            .enumerate()
-            .map(|(index, (name, icon))| {
-                let item = SidebarItem::new(name, name)
-                    .icon(icon)
-                    .active(self.folder == index)
-                    .on_click(cx.listener(move |this, _, _, cx| this.open_folder(index, cx)));
-                if index == INBOX && unread > 0 {
-                    item.badge(Badge::new(unread.to_string()))
-                } else {
-                    item
-                }
-            });
-        let compose = if collapsed {
-            Button::icon_only("compose", "New message", IconName::PenLine).size(ControlSize::Sm)
-        } else {
-            Button::new("compose", "New message")
-                .icon(IconName::PenLine)
-                .w_full()
-        };
-        let compose = compose.on_click(|_, window, cx| {
-            Toast::new("This example only answers messages")
-                .variant(ToastVariant::Info)
-                .show(window, cx);
-        });
-        Sidebar::new("folders", "Folders")
-            .collapsed(collapsed)
-            .header(compose)
-            .groups([SidebarGroup::new("Mail").items(items)])
-    }
-
-    fn list(&self, collapsed: bool, cx: &mut Context<Self>) -> impl IntoElement {
-        let colors = &cx.theme().colors;
-        let (muted, border, dot) = (colors.muted_foreground, colors.border, colors.info);
-        let rows = self.found().into_iter().map(|index| {
-            let mail = &self.mails[index];
-            let unread = div()
-                .size(px(7.))
-                .rounded_full()
-                .when(mail.unread, |this| this.bg(dot));
-            ListBoxItem::new(index.to_string(), mail.from)
-                .description(mail.subject)
-                .media(Avatar::new(("avatar", index), mail.from))
-                .trailing(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .items_end()
-                        .gap(space::SM)
-                        .text_token(text::XS)
-                        .text_color(muted)
-                        .child(mail.time)
-                        .child(unread),
-                )
-        });
-        div()
-            .flex()
-            .flex_col()
-            .flex_none()
-            .w(px(312.))
-            .h_full()
-            .border_r_1()
-            .border_color(border)
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap(space::SM)
-                    .p(space::MD)
-                    .child(
-                        SidebarTrigger::new("toggle", "Folders")
-                            .collapsed(collapsed)
-                            .on_change(cx.listener(|this, collapsed: &bool, _, cx| {
-                                this.collapsed = Some(*collapsed);
-                                cx.notify();
-                            })),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .child(InputGroup::new(self.search.clone()).leading(IconName::Search)),
-                    ),
-            )
-            .child(
-                ListBox::new("mails", FOLDERS[self.folder].0)
-                    .items(rows)
-                    .selected(self.open.map(|index| index.to_string()))
-                    .on_change(cx.listener(|this, value: &SharedString, _, cx| {
-                        if let Ok(index) = value.parse() {
-                            this.open(index, cx);
-                        }
-                    }))
-                    .empty("Nothing here")
-                    .flex_1()
-                    .min_h_0()
-                    .border_0(),
-            )
-    }
-
-    fn actions(&self, index: usize, cx: &mut Context<Self>) -> impl IntoElement {
-        let move_to = |id: &'static str, label: &'static str, icon, folder| {
-            Button::icon_only(id, label, icon)
-                .variant(ButtonVariant::Ghost)
-                .disabled(self.mails[index].folder == folder)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.move_to(folder, window, cx);
+    fn sidebar(&self, cx: &mut Context<Self>) -> Sidebar {
+        let item = |name: &'static str, icon| {
+            SidebarItem::new(name, name)
+                .icon(icon)
+                .active(self.folder == name)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.show_folder(name, cx);
                 }))
         };
-        let (label, color) = LABELS[self.mails[index].label];
-        div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(space::XS)
-            .px(space::LG)
-            .py(space::MD)
-            .border_b_1()
-            .border_color(cx.theme().colors.border)
-            .child(move_to("archive", "Archive", IconName::Archive, ARCHIVE))
-            .child(move_to("delete", "Delete", IconName::Trash, TRASH))
-            .child(
-                Toggle::icon_only("star", "Star", IconName::Star)
-                    .pressed(self.mails[index].starred)
-                    .on_change(cx.listener(move |this, starred: &bool, _, cx| {
-                        this.mails[index].starred = *starred;
-                        cx.notify();
-                    })),
+        let count = |folder: &str, variant| {
+            let emails = (0..EMAILS.len()).filter(|index| self.folders[*index] == folder);
+            let count = emails
+                .filter(|index| self.unread[*index] || folder == "Drafts")
+                .count();
+            (count > 0).then(|| Badge::new(count.to_string()).variant(variant))
+        };
+        let inbox = item("Inbox", IconName::Inbox);
+        let drafts = item("Drafts", IconName::FileText);
+        let groups = [
+            SidebarGroup::new("Folders").items([
+                match count("Inbox", BadgeVariant::default()) {
+                    Some(badge) => inbox.badge(badge),
+                    None => inbox,
+                },
+                item("Starred", IconName::Star),
+                item("Sent", IconName::Send),
+                match count("Drafts", BadgeVariant::Outline) {
+                    Some(badge) => drafts.badge(badge),
+                    None => drafts,
+                },
+                item("Archive", IconName::Archive),
+                item("Trash", IconName::Trash),
+            ]),
+            SidebarGroup::new("Labels").items([
+                item("Design", IconName::Tag),
+                item("Release", IconName::Tag),
+                item("Travel", IconName::Tag),
+            ]),
+        ];
+        Sidebar::new("folders", "Mail")
+            .header(
+                Button::new("write", "New email")
+                    .icon(IconName::SquarePen)
+                    .w_full()
+                    .on_click(only_replies),
             )
-            .child(div().flex_1())
-            .child(Badge::new(label).variant(color))
+            .groups(groups)
     }
 
-    fn message(&self, index: usize, cx: &mut Context<Self>) -> impl IntoElement {
-        let mail = &self.mails[index];
-        let muted = cx.theme().colors.muted_foreground;
-        let writer = |id: usize, name: &'static str, address: &'static str, time: &'static str| {
-            div()
-                .flex()
-                .items_center()
-                .gap(space::MD)
-                .child(Avatar::new(("writer", id), name))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .child(div().font_weight(weight::MEDIUM).child(name))
-                        .child(div().text_token(text::SM).text_color(muted).child(address)),
-                )
-                .child(div().text_token(text::SM).text_color(muted).child(time))
+    fn row(&self, index: usize, cx: &mut Context<Self>) -> impl IntoElement {
+        let email = &EMAILS[index];
+        let theme = cx.theme();
+        let colors = &theme.colors;
+        let unread = self.unread[index];
+        let weight = if unread {
+            FontWeight::SEMIBOLD
+        } else {
+            FontWeight::MEDIUM
         };
-        let replies = mail.replies.iter().enumerate().map(|(index, reply)| {
-            div()
-                .flex()
-                .flex_col()
-                .gap(space::MD)
-                .pt(space::XL)
-                .border_t_1()
-                .border_color(cx.theme().colors.border)
-                .child(writer(index + 1, "You", "you@example.com", "Now"))
-                .child(Paragraph::new(reply.clone()))
-        });
-        let text = div()
+        let open = self.open == Some(index);
+        div()
+            .id(("email", index))
+            .role(Role::Button)
+            .aria_label(format!("{}, {}", email.from, email.subject))
+            .tab_index(0)
             .flex()
-            .flex_col()
-            .gap(space::XL)
-            .p(space::XL)
-            .max_w(px(720.))
-            .child(Heading::new("subject", mail.subject).level(HeadingLevel::Two))
-            .child(writer(0, mail.from, mail.address, mail.time))
+            .gap(space::MD)
+            .p(space::MD)
+            .rounded(theme.radius)
+            .border_1()
+            .border_color(if open {
+                colors.border
+            } else {
+                transparent_black()
+            })
+            .when(open, |this| this.bg(colors.muted))
+            .hover(|this| this.bg(colors.muted))
+            .focus_visible(|this| this.border_color(colors.ring))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.show(index, cx);
+            }))
+            .child(Avatar::new(("sender", index), email.from))
             .child(
                 div()
-                    .flex()
-                    .flex_col()
-                    .gap(space::MD)
-                    .children(mail.body.iter().map(|text| Paragraph::new(*text))),
+                    .flex_1()
+                    .min_w_0()
+                    .line_height(px(20.))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(space::SM)
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .font_weight(weight)
+                                    .child(email.from),
+                            )
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(colors.muted_foreground)
+                                    .child(email.time),
+                            )
+                            .when(unread, |this| {
+                                this.child(div().size(px(8.)).rounded_full().bg(colors.info))
+                            }),
+                    )
+                    .child(div().truncate().child(email.subject))
+                    .child(
+                        div()
+                            .truncate()
+                            .text_color(colors.muted_foreground)
+                            .child(email.paragraphs[1]),
+                    )
+                    .children(email.tag.map(|(name, variant)| {
+                        div()
+                            .flex()
+                            .pt(space::SM)
+                            .child(Badge::new(name).variant(variant))
+                    })),
             )
-            .children(mail.file.map(|(name, size)| {
-                div().w(px(260.)).child(
-                    Attachment::new("file", name)
-                        .description(size)
-                        .icon(IconName::FileText),
-                )
-            }))
-            .children(replies);
+    }
+
+    fn reader(&self, email: &'static Email, cx: &mut Context<Self>) -> Div {
+        let ready = !self.reply.read(cx).value().trim().is_empty();
+        let colors = &cx.theme().colors;
+        let files = email.files.iter().map(|(name, size)| {
+            Attachment::new(*name, *name)
+                .icon(IconName::FileText)
+                .description(*size)
+        });
         div()
             .flex()
             .flex_col()
             .flex_1()
             .min_w_0()
-            .h_full()
-            .child(self.actions(index, cx))
             .child(
-                ScrollArea::new(("message", index), mail.subject)
-                    .flex_1()
-                    .min_h_0()
-                    .child(text),
+                div()
+                    .p(space::SM)
+                    .border_b_1()
+                    .border_color(colors.border)
+                    .child(
+                        Toolbar::new("email", "Email")
+                            .item(
+                                ToolbarItem::new("archive", "Archive")
+                                    .icon(IconName::Archive)
+                                    .on_click(
+                                        cx.listener(|this, _, _, cx| this.move_to("Archive", cx)),
+                                    ),
+                            )
+                            .item(
+                                ToolbarItem::new("delete", "Delete")
+                                    .icon(IconName::Trash)
+                                    .on_click(
+                                        cx.listener(|this, _, _, cx| this.move_to("Trash", cx)),
+                                    ),
+                            )
+                            .item(
+                                ToolbarItem::new("later", "Remind me later")
+                                    .icon(IconName::Clock)
+                                    .on_click(only_replies),
+                            )
+                            .separator()
+                            .item(
+                                ToolbarItem::new("label", "Add a label")
+                                    .icon(IconName::Tag)
+                                    .on_click(only_replies),
+                            )
+                            .end()
+                            .item(
+                                ToolbarItem::new("reply", "Reply")
+                                    .icon(IconName::Reply)
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        window.focus(&this.reply.focus_handle(cx), cx)
+                                    })),
+                            )
+                            .item(
+                                ToolbarItem::new("forward", "Forward")
+                                    .icon(IconName::Forward)
+                                    .on_click(only_replies),
+                            ),
+                    ),
+            )
+            .child(
+                ScrollArea::new("body", "Email").flex_1().min_h_0().child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(space::LG)
+                        .p(space::XL)
+                        .child(
+                            div()
+                                .text_xl()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(email.subject),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(space::MD)
+                                .child(Avatar::new("author", email.from))
+                                .child(
+                                    div()
+                                        .flex_1()
+                                        .line_height(px(19.))
+                                        .child(
+                                            div().font_weight(FontWeight::MEDIUM).child(email.from),
+                                        )
+                                        .child(
+                                            div()
+                                                .text_color(colors.muted_foreground)
+                                                .child(email.address),
+                                        ),
+                                )
+                                .child(div().text_color(colors.muted_foreground).child(email.time)),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .gap(space::MD)
+                                .max_w(px(620.))
+                                .line_height(px(23.))
+                                .children(email.paragraphs.iter().copied()),
+                        )
+                        .child(div().flex().flex_wrap().gap(space::SM).children(files)),
+                ),
             )
             .child(
                 div()
-                    .flex_none()
-                    .px(space::XL)
-                    .pb(space::LG)
-                    .max_w(px(720.))
-                    .child(PromptInput::new(self.answer.clone()).labels("Send the answer", "Stop")),
+                    .flex()
+                    .flex_col()
+                    .gap(space::SM)
+                    .p(space::LG)
+                    .border_t_1()
+                    .border_color(colors.border)
+                    .child(self.reply.clone())
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(space::SM)
+                            .child(
+                                Button::icon_only("attach", "Add a file", IconName::Paperclip)
+                                    .variant(ButtonVariant::Ghost)
+                                    .on_click(only_replies),
+                            )
+                            .child(div().flex_1())
+                            .child(
+                                Button::new("send", "Send")
+                                    .icon(IconName::Send)
+                                    .disabled(!ready)
+                                    .on_click(
+                                        cx.listener(|this, _, window, cx| this.send(window, cx)),
+                                    ),
+                            ),
+                    ),
             )
     }
 }
 
-impl Render for MailApp {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let narrow = window.viewport_size().width < px(NARROW);
-        let collapsed = self.collapsed.unwrap_or(narrow);
-        let message = match self.open {
-            Some(index) => self.message(index, cx).into_any_element(),
-            None => EmptyState::new("No message open")
-                .description("Choose one from the list to read it.")
-                .icon(IconName::MailOpen)
-                .flex_1()
+fn only_replies(_: &ClickEvent, window: &mut Window, cx: &mut App) {
+    Toast::new("This example only replies, archives and deletes").show(window, cx);
+}
+
+impl Render for Mail {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let rows: Vec<_> = self
+            .found()
+            .into_iter()
+            .map(|index| self.row(index, cx).into_any_element())
+            .collect();
+        let list = if rows.is_empty() {
+            let (title, icon) = if self.query.is_empty() {
+                ("Nothing here", IconName::Inbox)
+            } else {
+                ("Nothing found", IconName::Search)
+            };
+            EmptyState::new(title).icon(icon).into_any_element()
+        } else {
+            div()
+                .flex()
+                .flex_col()
+                .gap(space::XS)
+                .children(rows)
+                .into_any_element()
+        };
+        let reader = match self.open {
+            Some(index) => self.reader(&EMAILS[index], cx).into_any_element(),
+            None => EmptyState::new("No email open")
+                .icon(IconName::Mail)
                 .into_any_element(),
         };
+        let border = cx.theme().colors.border;
+
         div()
             .flex()
             .size_full()
-            .child(self.folders(collapsed, cx))
-            .child(self.list(collapsed, cx))
-            .child(message)
+            .child(self.sidebar(cx))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .w(px(340.))
+                    .border_r_1()
+                    .border_color(border)
+                    .child(
+                        div()
+                            .p(space::MD)
+                            .child(InputGroup::new(self.search.clone()).leading(IconName::Search)),
+                    )
+                    .child(
+                        ScrollArea::new("list", self.folder)
+                            .flex_1()
+                            .min_h_0()
+                            .child(div().px(space::SM).pb(space::SM).child(list)),
+                    ),
+            )
+            .child(reader)
     }
 }
 
@@ -488,43 +565,50 @@ mod tests {
     use crate::testing::open;
 
     #[gpui::test]
-    fn search_narrows_the_folder(cx: &mut TestAppContext) {
-        let (mail, cx) = open(cx, MailApp::new);
-        assert_eq!(mail.read_with(cx, |mail, _| mail.found().len()), 5);
-        mail.update(cx, |mail, _| mail.query = "trip".into());
-        assert_eq!(mail.read_with(cx, |mail, _| mail.found()), [2]);
-        mail.update(cx, |mail, cx| mail.open_folder(SENT, cx));
-        assert!(mail.read_with(cx, |mail, _| mail.found().is_empty()));
-    }
-
-    #[gpui::test]
-    fn moving_a_message_opens_the_next(cx: &mut TestAppContext) {
-        let (mail, cx) = open(cx, MailApp::new);
-        let archive = |cx: &mut gpui::VisualTestContext| {
-            cx.update(|window, cx| {
-                mail.update(cx, |mail, cx| {
-                    mail.move_to(ARCHIVE, window, cx);
-                    mail.open
-                })
-            })
-        };
-        assert_eq!(archive(cx), Some(1));
-        mail.update(cx, |mail, cx| mail.open(4, cx));
-        assert_eq!(archive(cx), Some(3), "after the last, the one before");
+    fn an_archived_email_leaves_the_inbox(cx: &mut TestAppContext) {
+        let (mail, cx) = open(cx, Mail::new);
+        mail.update(cx, |mail, cx| {
+            assert_eq!(mail.found(), [0, 1, 2, 3, 4, 5]);
+            mail.move_to("Archive", cx);
+            assert_eq!((mail.open, mail.found().len()), (Some(1), 5));
+            mail.show(5, cx);
+            mail.move_to("Trash", cx);
+            assert_eq!(mail.open, Some(4), "after the last, the one before");
+            mail.show_folder("Archive", cx);
+            assert_eq!(mail.found(), [0]);
+        });
         cx.run_until_parked();
     }
 
     #[gpui::test]
-    fn an_answer_goes_under_the_message(cx: &mut TestAppContext) {
-        let (mail, cx) = open(cx, MailApp::new);
+    fn folders_and_labels_narrow_the_list(cx: &mut TestAppContext) {
+        let (mail, cx) = open(cx, Mail::new);
+        for (folder, found) in [
+            ("Starred", vec![4]),
+            ("Drafts", vec![6]),
+            ("Release", vec![1]),
+            ("Travel", vec![]),
+        ] {
+            mail.update(cx, |mail, cx| {
+                mail.show_folder(folder, cx);
+                assert_eq!(mail.found(), found, "{folder}");
+            });
+            cx.run_until_parked();
+        }
         mail.update(cx, |mail, cx| {
-            mail.send(cx);
-            assert!(mail.mails[0].replies.is_empty());
-            mail.answer
-                .update(cx, |answer, cx| answer.set_value(" Yes ", cx));
-            mail.send(cx);
-            assert_eq!(mail.mails[0].replies, ["Yes"]);
-            assert!(mail.answer.read(cx).value().is_empty());
+            mail.show_folder("Inbox", cx);
+            mail.query = "frankfurt".into();
+            assert_eq!(mail.found(), [2]);
         });
+    }
+
+    #[gpui::test]
+    fn sending_empties_the_reply(cx: &mut TestAppContext) {
+        let (mail, cx) = open(cx, Mail::new);
+        let reply = mail.read_with(cx, |mail, _| mail.reply.clone());
+        reply.update(cx, |reply, cx| reply.set_value("Yes", cx));
+        cx.update(|window, cx| mail.update(cx, |mail, cx| mail.send(window, cx)));
+        cx.run_until_parked();
+        assert!(reply.read_with(cx, |reply, _| reply.value().is_empty()));
     }
 }

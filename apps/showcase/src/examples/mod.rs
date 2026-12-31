@@ -288,9 +288,11 @@ mod scroll_area {
 }
 mod screens {
     pub mod assistant;
-    pub mod editor;
     pub mod mail;
-    pub mod sales;
+    pub mod monitor;
+    pub mod preferences;
+    pub mod sign_in;
+    pub mod source_control;
 }
 mod select {
     pub mod basic;
@@ -463,24 +465,34 @@ pub struct Screen {
 
 pub const SCREENS: &[Screen] = &[
     Screen {
-        id: "screens/editor",
-        title: "Code editor",
-        build: |cx| cx.new(screens::editor::Editor::new).into(),
+        id: "screens/monitor",
+        title: "Server monitor",
+        build: |cx| cx.new(|_| screens::monitor::Monitor::default()).into(),
+    },
+    Screen {
+        id: "screens/source_control",
+        title: "Source control",
+        build: |cx| cx.new(screens::source_control::SourceControl::new).into(),
+    },
+    Screen {
+        id: "screens/assistant",
+        title: "Assistant",
+        build: |cx| cx.new(screens::assistant::Assistant::new).into(),
     },
     Screen {
         id: "screens/mail",
         title: "Mail",
-        build: |cx| cx.new(screens::mail::MailApp::new).into(),
+        build: |cx| cx.new(screens::mail::Mail::new).into(),
     },
     Screen {
-        id: "screens/sales",
-        title: "Sales dashboard",
-        build: |cx| cx.new(screens::sales::Sales::new).into(),
+        id: "screens/preferences",
+        title: "Preferences",
+        build: |cx| cx.new(screens::preferences::Preferences::new).into(),
     },
     Screen {
-        id: "screens/assistant",
-        title: "AI assistant",
-        build: |cx| cx.new(screens::assistant::Assistant::new).into(),
+        id: "screens/sign_in",
+        title: "Sign in",
+        build: |cx| cx.new(screens::sign_in::SignIn::new).into(),
     },
 ];
 
