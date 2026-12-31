@@ -4,6 +4,10 @@
 
 UI component library for GPUI, to build native desktop applications in Rust. Documentation: [ruxtui.com](https://ruxtui.com).
 
+[![A server monitor and an AI assistant, two of the example applications](https://raw.githubusercontent.com/RuxtUI/ruxtui-core/main/docs/images/example-applications.png)](https://ruxtui.com/examples)
+
+Try the [example applications](https://ruxtui.com/examples) in your browser, or [make your own theme](https://ruxtui.com/customize).
+
 ## Requirements
 
 - Rust 1.100 (`rustup` installs it from `rust-toolchain.toml`)
