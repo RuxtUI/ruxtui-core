@@ -195,6 +195,9 @@ mod list_box {
 mod live_region {
     pub mod results;
 }
+mod markdown {
+    pub mod document;
+}
 mod marker {
     pub mod history;
 }
@@ -664,6 +667,9 @@ components! {
     }
     live_region, "Live Region", "Text that screen readers announce when it changes." => {
         results, "Search results", "Type to change the count. A screen reader says it while the focus stays in the field." => View::new;
+    }
+    markdown, "Markdown", "Text written in Markdown, with the look of the other components." => {
+        document, "Document", "Titles, lists, quotes, code, tables and links." => |_| View;
     }
     marker, "Marker", "A quiet note between messages or entries." => {
         history, "History", "A line above, a line at the sides, or the text alone." => |_| View;

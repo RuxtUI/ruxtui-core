@@ -15,6 +15,7 @@ categories = ["gui"]
 [dependencies]
 gpui.workspace = true
 jiff = "0.2"
+pulldown-cmark = { version = "0.13", default-features = false }
 unicode-segmentation = "1"
 
 # Without it, asking for the current time panics in the browser.
