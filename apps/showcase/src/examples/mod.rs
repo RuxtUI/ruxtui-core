@@ -232,6 +232,9 @@ mod progress {
 mod prompt_input {
     pub mod assistant;
 }
+mod questionnaire {
+    pub mod setup;
+}
 mod radio_group {
     pub mod disabled;
     pub mod interaction;
@@ -342,6 +345,9 @@ mod toolbar {
 mod tooltip {
     pub mod button;
     pub mod icon;
+}
+mod trace {
+    pub mod assistant;
 }
 mod tree {
     pub mod files;
@@ -686,6 +692,9 @@ components! {
     prompt_input, "Prompt Input", "Field for a message to a person or to an assistant." => {
         assistant, "With a file", "Enter sends and Shift+Enter starts a new line. The answer takes four seconds here." => View::new;
     }
+    questionnaire, "Questionnaire", "Short questions, one at a time." => {
+        setup, "Set up", "The keys 1 to 9 pick a choice." => View::new;
+    }
     radio_group, "Radio Group", "Picks one option and shows all of them." => {
         interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();
         disabled, "Disabled", "The selected option stays visible." => |_| View;
@@ -790,6 +799,9 @@ components! {
     tooltip, "Tooltip", "Explains a control on hover or keyboard focus." => {
         button, "On a button", "Hover the button, or reach it with Tab. Escape hides the hint." => |_| View;
         icon, "On icons", "Useful where the control has no visible text." => |_| View;
+    }
+    trace, "Trace", "What a longer work did, step by step." => {
+        assistant, "Answer of an assistant", "Click the first step to see what it found." => |_| View::default();
     }
     tree, "Tree", "A hierarchy that opens and closes, such as files in folders." => {
         files, "Files", "Folders and files with their icons. Enter or a double click activates a node." => |_| View::default();

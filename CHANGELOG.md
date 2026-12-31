@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Trace, what a longer work did, step by step.
+- Questionnaire, short questions that show one at a time.
 - Prompt Input, a field for a message with its files and a button that sends or stops.
 - Attachment, a file that goes with a message, and Dropzone, an area that takes files.
 - Chart, with bars, lines and areas, and Pie Chart.
