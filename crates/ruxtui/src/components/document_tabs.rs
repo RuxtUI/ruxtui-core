@@ -6,7 +6,9 @@ use gpui::{
     StyleRefinement, Styled, Window, canvas, div, prelude::*, px, rems,
 };
 
-use super::{Icon, IconName, drag::DragPreview, focus, scroll_area::shift_into_view, tabs};
+use super::{
+    DockSide, Icon, IconName, drag::DragPreview, focus, scroll_area::shift_into_view, tabs,
+};
 use crate::{
     ActiveTheme,
     tokens::{ControlSize, TextToken as _, space, text, weight},
@@ -25,6 +27,19 @@ const GROUP: &str = "ruxtui-document-tab";
 
 type IndexHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 type ReorderHandler = Rc<dyn Fn(&DocumentTabMove, &mut Window, &mut App)>;
+type AdoptHandler = Rc<dyn Fn(&ElementId, &mut Window, &mut App)>;
+type PushHandler = Rc<dyn Fn(usize, DockSide, &mut Window, &mut App)>;
+
+/// What a [`Dock`](super::Dock) adds to the row of each group.
+#[derive(Clone)]
+pub(super) struct Docked {
+    /// Takes a tab dropped from another row.
+    pub adopt: AdoptHandler,
+    /// Moves a tab out of the row with the keyboard, by its index in the list of the caller.
+    pub push: PushHandler,
+    /// Whether the selected tab takes the focus, because it has just moved here.
+    pub take_focus: bool,
+}
 
 /// One open document of a [`DocumentTabs`].
 ///
@@ -40,6 +55,8 @@ pub struct DocumentTab {
     icon: Option<IconName>,
     unsaved: bool,
     pinned: bool,
+    /// Whether a [`Dock`](super::Dock) keeps it open.
+    pub(super) permanent: bool,
 }
 
 impl DocumentTab {
@@ -52,6 +69,7 @@ impl DocumentTab {
             icon: None,
             unsaved: false,
             pinned: false,
+            permanent: false,
         }
     }
 
@@ -143,6 +161,7 @@ pub struct DocumentTabs {
     on_close: Option<IndexHandler>,
     on_reorder: Option<ReorderHandler>,
     trailing: Option<AnyElement>,
+    pub(super) docked: Option<Docked>,
     children: Vec<AnyElement>,
     style: StyleRefinement,
 }
@@ -160,6 +179,7 @@ impl DocumentTabs {
             on_close: None,
             on_reorder: None,
             trailing: None,
+            docked: None,
             children: Vec::new(),
             style: StyleRefinement::default(),
         }
@@ -253,9 +273,9 @@ struct LastFocus {
 }
 
 /// Value of a drag. GPUI offers it to every row, so it names its own.
-struct DraggedTab {
+pub(super) struct DraggedTab {
     row: EntityId,
-    tab: ElementId,
+    pub tab: ElementId,
     title: SharedString,
     icon: Option<IconName>,
 }
@@ -267,6 +287,7 @@ struct Place {
     /// Index in the list of the caller.
     index: usize,
     pinned: bool,
+    closable: bool,
 }
 
 /// What the event handlers need. Positions count the tabs as they are on screen.
@@ -279,6 +300,7 @@ struct Behavior {
     on_change: Option<IndexHandler>,
     on_close: Option<IndexHandler>,
     on_reorder: Option<ReorderHandler>,
+    docked: Option<Docked>,
 }
 
 impl Behavior {
@@ -293,7 +315,7 @@ impl Behavior {
     fn close(&self, position: usize, window: &mut Window, cx: &mut App) {
         let tab = &self.tabs[position];
         if let Some(on_close) = &self.on_close
-            && !tab.pinned
+            && tab.closable
         {
             on_close(&tab.index, window, cx);
         }
@@ -311,6 +333,12 @@ impl Behavior {
             };
             on_reorder(&change, window, cx);
         }
+    }
+
+    fn focused(&self, window: &Window) -> Option<usize> {
+        self.handles
+            .iter()
+            .position(|handle| handle.is_focused(window))
     }
 
     fn position(&self, tab: &ElementId) -> Option<usize> {
@@ -360,14 +388,20 @@ impl Behavior {
             cx.stop_active_drag(window);
             return cx.stop_propagation();
         }
+        let push = self.docked.as_ref().zip(side(&keystroke.key));
+        if modifiers.alt
+            && modifiers.shift
+            && modifiers.number_of_modifiers() == 2
+            && let Some((docked, side)) = push
+            && let Some(position) = self.focused(window)
+        {
+            (docked.push)(self.tabs[position].index, side, window, cx);
+            return cx.stop_propagation();
+        }
         if let Some(position) = focus::rove(&self.handles, event, window, cx) {
             return self.open(position, window, cx);
         }
-        let Some(position) = self
-            .handles
-            .iter()
-            .position(|handle| handle.is_focused(window))
-        else {
+        let Some(position) = self.focused(window) else {
             return;
         };
         let only_secondary = modifiers.secondary(cx) && modifiers.number_of_modifiers() == 1;
@@ -406,11 +440,7 @@ impl Behavior {
 
     /// Moves focus to another tab when the one that had it is no longer in the list.
     fn keep_focus(&self, window: &mut Window, cx: &mut App) {
-        let focused = self
-            .handles
-            .iter()
-            .position(|handle| handle.is_focused(window));
-        if let Some(position) = focused {
+        if let Some(position) = self.focused(window) {
             let last = LastFocus {
                 tab: self.tabs[position].id.clone(),
                 position,
@@ -490,6 +520,16 @@ impl Behavior {
     }
 }
 
+fn side(key: &str) -> Option<DockSide> {
+    Some(match key {
+        "left" => DockSide::Left,
+        "right" => DockSide::Right,
+        "up" => DockSide::Top,
+        "down" => DockSide::Bottom,
+        _ => return None,
+    })
+}
+
 fn clamp(offset: Pixels, scroll: &ScrollHandle) -> Pixels {
     offset.clamp(-scroll.max_offset().x, Pixels::ZERO)
 }
@@ -514,7 +554,7 @@ fn status(
     behavior: &Behavior,
     cx: &App,
 ) -> impl IntoElement {
-    let closable = behavior.on_close.is_some() && !tab.pinned;
+    let closable = behavior.on_close.is_some() && behavior.tabs[position].closable;
     let foreground = cx.theme().colors.foreground;
     let close = behavior.clone();
     div()
@@ -568,13 +608,17 @@ fn status(
         })
 }
 
-fn shortcuts(behavior: &Behavior, pinned: bool) -> Option<String> {
-    let close = (behavior.on_close.is_some() && !pinned).then_some("Delete");
+fn shortcuts(behavior: &Behavior, closable: bool) -> Option<String> {
+    let close = (behavior.on_close.is_some() && closable).then_some("Delete");
     let reorder = behavior
         .on_reorder
         .is_some()
         .then_some("Control+Shift+PageUp Control+Shift+PageDown");
-    let keys: Vec<_> = close.into_iter().chain(reorder).collect();
+    let push = behavior
+        .docked
+        .as_ref()
+        .map(|_| "Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Alt+Shift+ArrowUp Alt+Shift+ArrowDown");
+    let keys: Vec<_> = close.into_iter().chain(reorder).chain(push).collect();
     (!keys.is_empty()).then(|| keys.join(" "))
 }
 
@@ -602,9 +646,10 @@ fn tab_element(
         .aria_selected(is_open)
         .aria_position_in_set(position + 1)
         .aria_size_of_set(behavior.tabs.len())
-        .when_some(shortcuts(behavior, tab.pinned), |this, keys| {
-            this.aria_keyshortcuts(keys)
-        })
+        .when_some(
+            shortcuts(behavior, behavior.tabs[position].closable),
+            |this, keys| this.aria_keyshortcuts(keys),
+        )
         .debug_selector(move || format!("ruxtui-document-tab-{position}"))
         .group(GROUP)
         .map(|this| focus::track(this, handle, cx))
@@ -641,7 +686,14 @@ fn tab_element(
         })
         .children(tab.icon.map(Icon::new))
         .child(div().min_w_0().truncate().child(tab.title.clone()))
-        .child(status(&tab, position, is_open, behavior, cx))
+        .map(|this| {
+            // Nothing goes at the end of a tab that a dock keeps open.
+            if tab.permanent && !tab.pinned && !tab.unsaved {
+                this.pr(space::SM)
+            } else {
+                this.child(status(&tab, position, is_open, behavior, cx))
+            }
+        })
         .when_some(lands_here, |this, (from, to)| {
             let line = drop_line(cx);
             // Over the border, so that it touches the end of the row.
@@ -680,6 +732,7 @@ impl RenderOnce for DocumentTabs {
                     id: tab.id.clone(),
                     index: *index,
                     pinned: tab.pinned,
+                    closable: !tab.pinned && !tab.permanent,
                 })
                 .collect(),
             selected,
@@ -688,8 +741,21 @@ impl RenderOnce for DocumentTabs {
             on_change: self.on_change,
             on_close: self.on_close,
             on_reorder: self.on_reorder,
+            docked: self.docked,
         };
         behavior.keep_focus(window, cx);
+        if behavior
+            .docked
+            .as_ref()
+            .is_some_and(|docked| docked.take_focus)
+            && let Some(handle) = selected.and_then(|position| behavior.handles.get(position))
+        {
+            let handle = handle.clone();
+            window.defer(cx, move |window, cx| {
+                window.focus(&handle, cx);
+                focus::reveal(window, cx);
+            });
+        }
         if !cx.has_active_drag() {
             state.update(cx, |state, _| state.drag = None);
         }
@@ -746,9 +812,11 @@ impl RenderOnce for DocumentTabs {
                 state.update(cx, |state, _| state.drag = Some(drag));
             })
             .on_drop::<DraggedTab>(move |dragged, window, cx| {
-                if dragged.row == row_id
-                    && let Some(from) = behavior.position(&dragged.tab)
-                {
+                if dragged.row != row_id {
+                    if let Some(docked) = &behavior.docked {
+                        (docked.adopt)(&dragged.tab, window, cx);
+                    }
+                } else if let Some(from) = behavior.position(&dragged.tab) {
                     let to = behavior.landing(from, window.mouse_position().x, cx);
                     behavior.reorder(from, to, window, cx);
                 }

@@ -123,6 +123,9 @@ mod diff {
     pub mod file;
     pub mod live;
 }
+mod dock {
+    pub mod workspace;
+}
 mod document_tabs {
     pub mod editor;
     pub mod overflow;
@@ -615,6 +618,9 @@ components! {
     diff, "Diff", "Shows what changed between two versions of a text." => {
         file, "File", "With the name of the file and how many lines changed. Lines far from a change are left out." => |_| View;
         live, "While typing", "It compares again when one of the texts changes." => View::new;
+    }
+    dock, "Dock", "Panels that the user arranges, as in a code editor." => {
+        workspace, "Workspace", "Drag a tab to another row, or to an edge of a group to split it. Alt+Shift and an arrow do it with the keyboard." => |_| View::default();
     }
     document_tabs, "Document Tabs", "The open documents of an editor or a browser." => {
         editor, "Editor", "Tabs close, move and show changes that are not saved." => |_| View::default();

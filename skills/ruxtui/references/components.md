@@ -138,6 +138,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 
 | Name | Use it for |
 | --- | --- |
+| `dock` | Panels that the user drags, splits and resizes, as in a code editor |
 | `resizable` | Panels with a handle between them |
 | `grid-layout` | Panels that the user moves and resizes, as in a dashboard |
 | `scroll-area` | Content that does not fit |
