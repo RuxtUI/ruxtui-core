@@ -109,15 +109,18 @@ pub(crate) fn bind_keys(cx: &mut App) {
         ]);
     }
     super::textarea::bind_keys(cx);
+    super::code_editor::bind_keys(cx);
     super::command::bind_keys(cx);
 }
 
-/// Events emitted by an [`Input`] or a [`Textarea`](super::Textarea). Listen with `cx.subscribe`.
+/// Events emitted by an [`Input`], a [`Textarea`](super::Textarea) or a
+/// [`CodeEditor`](super::CodeEditor). Listen with `cx.subscribe`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InputChange {
     /// The user changed the text. Carries the new value.
     Change(SharedString),
-    /// Enter was pressed. In a [`Textarea`](super::Textarea), Ctrl+Enter or Cmd+Enter.
+    /// Enter was pressed. In a [`Textarea`](super::Textarea) or a
+    /// [`CodeEditor`](super::CodeEditor), Ctrl+Enter or Cmd+Enter.
     Submit,
 }
 

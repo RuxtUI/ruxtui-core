@@ -24,6 +24,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | `input` | One line of text |
 | `input-group` | A text field with icons, text or buttons inside |
 | `textarea` | Several lines of text |
+| `code-editor` | Writing code, with line numbers and colors |
 | `number-input` | A number, with buttons to step |
 | `input-otp` | A code sent by email or by an application |
 | `select` | One of a few options |

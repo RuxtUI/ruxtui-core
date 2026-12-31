@@ -78,6 +78,10 @@ mod chip_group {
 mod code_block {
     pub mod file;
 }
+mod code_editor {
+    pub mod file;
+    pub mod problems;
+}
 mod collapsible {
     pub mod interaction;
 }
@@ -573,6 +577,10 @@ components! {
     }
     code_block, "Code Block", "Shows code to read and copy." => {
         file, "File", "With the name of the file, line numbers and colors. A long line scrolls to the side." => |_| View;
+    }
+    code_editor, "Code Editor", "Edits code, with line numbers and the colors of any highlighter." => {
+        file, "File", "Tab indents. Press Escape and then Tab to leave." => View::new;
+        problems, "Problems", "Marks go over the colors of the code." => View::new;
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();

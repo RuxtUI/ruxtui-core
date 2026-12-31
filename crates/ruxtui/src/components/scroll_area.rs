@@ -457,7 +457,7 @@ impl Bar {
     }
 }
 
-fn viewport(
+pub(super) fn viewport(
     axes: ScrollAxes,
     scroll: &ScrollHandle,
     children: Vec<AnyElement>,
