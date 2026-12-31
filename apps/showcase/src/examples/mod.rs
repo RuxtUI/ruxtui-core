@@ -75,6 +75,9 @@ mod chip_group {
     pub mod filters;
     pub mod fixed;
 }
+mod code_block {
+    pub mod file;
+}
 mod collapsible {
     pub mod interaction;
 }
@@ -556,6 +559,9 @@ components! {
     chip_group, "Chip Group", "Short entries that the user can remove." => {
         filters, "Filters", "Remove one with a click, or with Delete when it has the focus." => |_| View::default();
         fixed, "Fixed and disabled", "Chips that cannot be removed have no button." => |_| View;
+    }
+    code_block, "Code Block", "Shows code to read and copy." => {
+        file, "File", "With the name of the file, line numbers and colors. A long line scrolls to the side." => |_| View;
     }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();

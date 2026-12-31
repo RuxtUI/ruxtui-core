@@ -69,6 +69,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | Name | Use it for |
 | --- | --- |
 | `typography` | Titles, paragraphs, lists and code |
+| `code-block` | Code to read and copy |
 | `markdown` | Text written in Markdown, such as an answer of an assistant |
 | `kbd` | A key or a shortcut |
 

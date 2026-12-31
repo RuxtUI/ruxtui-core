@@ -6,13 +6,10 @@ use gpui::{
     UnderlineStyle, Window, div, prelude::*, px, rems,
 };
 
-use super::{
-    CopyButton, ScrollArea, ScrollAxes, Separator, Table, TableCell, TableColumn, checkbox, focus,
-    typography::monospace,
-};
+use super::{CodeBlock, Separator, Table, TableCell, TableColumn, checkbox, focus};
 use crate::{
     ActiveTheme,
-    tokens::{ControlSize, TextSize, TextToken as _, space, text, weight},
+    tokens::{TextSize, TextToken as _, space, text, weight},
 };
 
 mod parse;
@@ -133,7 +130,9 @@ impl Painter<'_> {
                 quote.children(self.blocks(&id, blocks)).into_any_element()
             }
             Block::Rule => Separator::horizontal().into_any_element(),
-            Block::Code { language, text } => self.code(id, language, text),
+            Block::Code { language, text } => CodeBlock::new(id, text.clone())
+                .title(language.clone())
+                .into_any_element(),
             Block::List { start, items } => self.list(id, *start, items),
             Block::Table { columns, rows } => {
                 let titles: Vec<_> = columns.iter().map(|column| column.title.as_ref()).collect();
@@ -160,50 +159,6 @@ impl Painter<'_> {
                 table.into_any_element()
             }
         }
-    }
-
-    fn code(&mut self, id: ElementId, language: &SharedString, code: &SharedString) -> AnyElement {
-        let theme = self.cx.theme();
-        let colors = &theme.colors;
-        let name = if language.is_empty() {
-            "Code".into()
-        } else {
-            language.clone()
-        };
-        let text = div()
-            .px(space::LG)
-            .pb(space::MD)
-            .text_token(text::SM)
-            .whitespace_nowrap()
-            .child(code.clone());
-        div()
-            .id(id)
-            .debug_selector(|| "ruxtui-markdown-code".into())
-            .flex()
-            .flex_col()
-            .rounded(theme.radius)
-            .bg(colors.muted.opacity(0.5))
-            .border_1()
-            .border_color(colors.border)
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .pl(space::LG)
-                    .pr(space::XS)
-                    .py(space::XS)
-                    .text_token(text::XS)
-                    .text_color(colors.muted_foreground)
-                    .child(language.clone())
-                    .child(CopyButton::new("copy", code.clone()).size(ControlSize::Sm)),
-            )
-            .child(
-                ScrollArea::new("code", name)
-                    .axes(ScrollAxes::Horizontal)
-                    .child(monospace(text, self.cx)),
-            )
-            .into_any_element()
     }
 
     fn list(&mut self, id: ElementId, start: Option<u64>, items: &[Item]) -> AnyElement {
@@ -405,7 +360,7 @@ mod tests {
             div().w(px(400.)).child(Markdown::new("text", EVERYTHING))
         });
         assert!(measure(cx).1 > 400.);
-        assert!(cx.debug_bounds("ruxtui-markdown-code").is_some());
+        assert!(cx.debug_bounds("ruxtui-code-block").is_some());
     }
 
     #[gpui::test]
