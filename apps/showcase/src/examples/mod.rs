@@ -211,6 +211,10 @@ mod message_scroller {
 mod navigation_menu {
     pub mod places;
 }
+mod notification_center {
+    pub mod list;
+    pub mod popover;
+}
 mod number_input {
     pub mod interaction;
     pub mod states;
@@ -676,6 +680,10 @@ components! {
     }
     navigation_menu, "Navigation Menu", "The main places of an application, with panels of links." => {
         places, "Music", "Click an item, or use the arrow keys, Enter and Escape." => |_| View::default();
+    }
+    notification_center, "Notification Center", "What happened while the user was not looking, with what is new marked." => {
+        list, "List", "The arrows move, Enter opens and Delete dismisses." => |_| View::default();
+        popover, "In a popover", "A bell opens it. What is new shows on the button." => |_| View::default();
     }
     number_input, "Number Input", "A field for a number, with buttons to lower and raise it." => {
         interaction, "Quantity", "The arrows move one step and Page Up and Page Down move ten. Typed numbers are checked when you leave the field." => View::new;

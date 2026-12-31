@@ -42,7 +42,7 @@ pub enum ToastVariant {
 }
 
 impl ToastVariant {
-    fn icon(self) -> Option<IconName> {
+    pub(super) fn icon(self) -> Option<IconName> {
         match self {
             Self::Default => None,
             Self::Success => Some(IconName::CircleCheck),
@@ -52,7 +52,7 @@ impl ToastVariant {
         }
     }
 
-    fn color(self, colors: &ThemeColors) -> Option<Hsla> {
+    pub(super) fn color(self, colors: &ThemeColors) -> Option<Hsla> {
         match self {
             Self::Default => None,
             Self::Info => Some(colors.info),
