@@ -11,26 +11,25 @@ mod theme_panel;
 #[cfg(target_family = "wasm")]
 mod web;
 
-use gpui::{
-    App, Bounds, Result, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{App, Bounds, Result, WindowBounds, WindowOptions, prelude::*, px, size};
+use ruxtui::TitleBar;
 
 use showcase::Showcase;
+
+const APP_ID: &str = "com.ruxtui.Showcase";
+const NAME: &str = "RuxtUI Showcase";
 
 /// Sets up the library and opens the Showcase window.
 pub fn open(cx: &mut App) -> Result<()> {
     ruxtui::init(cx)?;
-    cx.set_app_identity("com.ruxtui.Showcase", "RuxtUI Showcase");
+    cx.set_app_identity(APP_ID, NAME);
     let bounds = Bounds::centered(None, size(px(1480.), px(920.)), cx);
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             window_min_size: Some(size(px(760.), px(520.))),
-            titlebar: Some(TitlebarOptions {
-                title: Some("RuxtUI Showcase".into()),
-                ..Default::default()
-            }),
-            ..Default::default()
+            app_id: Some(APP_ID.into()),
+            ..TitleBar::window_options(NAME)
         },
         |_, cx| cx.new(Showcase::new),
     )

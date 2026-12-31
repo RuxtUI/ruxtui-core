@@ -518,7 +518,10 @@ pub(super) fn track_selection<T: TextEditor>(editor: &Entity<T>, window: &mut Wi
     let dragged = editor.clone();
     window.on_mouse_event(move |event: &MouseMoveEvent, _, window, cx| {
         dragged.update(cx, |editor, cx| {
-            if editor.buffer().selecting {
+            // A quick click is over before the listener of the release exists.
+            if !event.dragging() {
+                editor.buffer_mut().selecting = false;
+            } else if editor.buffer().selecting {
                 editor.go_to_point(event.position, true, window, cx);
             }
         });

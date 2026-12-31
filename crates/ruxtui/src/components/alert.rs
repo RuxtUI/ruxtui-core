@@ -3,7 +3,7 @@ use gpui::{
     Window, div, prelude::*, rems,
 };
 
-use super::{Icon, IconName};
+use super::{Icon, IconName, selection};
 use crate::{
     ActiveTheme,
     tokens::{ControlSize, TextToken as _, space, text, weight},
@@ -127,10 +127,14 @@ impl RenderOnce for Alert {
                     .flex_1()
                     .min_w_0()
                     .gap(rems(0.125))
-                    .child(div().font_weight(weight::MEDIUM).child(self.title))
+                    .child(
+                        div()
+                            .font_weight(weight::MEDIUM)
+                            .child(selection::text(self.title)),
+                    )
                     .children(
                         self.description
-                            .map(|text| div().text_color(description).child(text)),
+                            .map(|text| div().text_color(description).child(selection::text(text))),
                     )
                     .when(!self.children.is_empty(), |this| {
                         this.child(

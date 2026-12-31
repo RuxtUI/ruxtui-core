@@ -5,7 +5,8 @@ use gpui::{
     Styled, Window, div, img, point, prelude::*, px,
 };
 use ruxtui::{
-    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, IconName, ThemeMode, Toggle, app_root,
+    ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, IconName, ThemeMode, TitleBar, Toggle,
+    WindowFrame, app_root,
     tokens::{ControlSize, TextToken as _, space, text, weight},
 };
 
@@ -74,7 +75,7 @@ impl Showcase {
         cx.notify();
     }
 
-    fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn title_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let mode = cx.theme().mode;
         let (next_mode, icon, label) = match mode {
             ThemeMode::Light => (ThemeMode::Dark, IconName::Moon, "Switch to dark theme"),
@@ -85,29 +86,18 @@ impl Showcase {
             ThemeMode::Dark => &self.logo.white,
         };
 
-        div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(space::SM)
-            .h(px(56.))
-            .px(space::XL)
-            .child(img(logo.clone()).flex_none().size(px(28.)))
-            .child(
-                div()
-                    .text_token(text::LG)
-                    .font_weight(weight::SEMIBOLD)
-                    .child("RuxtUI"),
-            )
+        TitleBar::new("title-bar")
+            .icon(img(logo.clone()).size(px(20.)))
+            .title("RuxtUI")
             .child(
                 Badge::new(concat!("v", env!("CARGO_PKG_VERSION")))
                     .variant(BadgeVariant::Secondary),
             )
-            .child(div().flex_1())
-            .child(
+            .trailing(
                 div().debug_selector(|| "customize".into()).child(
                     Toggle::new("customize", "Theme")
                         .icon(IconName::Palette)
+                        .size(ControlSize::Sm)
                         .pressed(self.customizing)
                         .on_change(cx.listener(|this, pressed: &bool, _, cx| {
                             this.customizing = *pressed;
@@ -115,10 +105,11 @@ impl Showcase {
                         })),
                 ),
             )
-            .child(
+            .trailing(
                 div().debug_selector(|| "theme".into()).child(
                     Button::icon_only("theme", label, icon)
                         .variant(ButtonVariant::Ghost)
+                        .size(ControlSize::Sm)
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.theme_panel
                                 .update(cx, |panel, cx| panel.set_mode(next_mode, cx));
@@ -180,27 +171,32 @@ impl Showcase {
 impl Render for Showcase {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (_, page) = &self.pages[self.selected];
-        app_root(cx).flex().flex_col().child(self.header(cx)).child(
-            div()
-                .flex()
-                .flex_1()
-                .min_h_0()
-                .child(self.sidebar(cx))
-                .child(
-                    div()
-                        .id("content")
-                        .flex_1()
-                        .min_w_0()
-                        .h_full()
-                        .overflow_y_scroll()
-                        .track_scroll(&self.scroll)
-                        .px(space::XL)
-                        .pt(space::XL)
-                        .pb(space::XXL)
-                        .child(page.clone()),
-                )
-                .children(self.customizing.then(|| self.theme_panel.clone())),
-        )
+        let root = app_root(cx)
+            .flex()
+            .flex_col()
+            .child(self.title_bar(cx))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_h_0()
+                    .child(self.sidebar(cx))
+                    .child(
+                        div()
+                            .id("content")
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.scroll)
+                            .px(space::XL)
+                            .pt(space::XL)
+                            .pb(space::XXL)
+                            .child(page.clone()),
+                    )
+                    .children(self.customizing.then(|| self.theme_panel.clone())),
+            );
+        WindowFrame::new(root)
     }
 }
 
@@ -252,7 +248,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn header_toggles_the_theme(cx: &mut TestAppContext) {
+    fn title_bar_toggles_the_theme(cx: &mut TestAppContext) {
         let (_, cx) = open(cx);
         cx.update(|_, cx| Theme::light().apply(cx));
         cx.run_until_parked();
@@ -263,7 +259,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn header_hides_the_theme_panel(cx: &mut TestAppContext) {
+    fn title_bar_hides_the_theme_panel(cx: &mut TestAppContext) {
         let (showcase, cx) = open(cx);
         for expected in [false, true] {
             click(cx, "customize");

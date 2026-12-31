@@ -6,7 +6,7 @@ use gpui::{
     UnderlineStyle, Window, div, prelude::*, px, rems,
 };
 
-use super::{CodeBlock, Separator, Table, TableCell, TableColumn, checkbox, focus};
+use super::{CodeBlock, Separator, Table, TableCell, TableColumn, checkbox, focus, selection};
 use crate::{
     ActiveTheme,
     tokens::{TextSize, TextToken as _, space, text, weight},
@@ -261,21 +261,30 @@ impl Painter<'_> {
             .iter()
             .filter(|(_, look)| look.code)
             .map(|(range, _)| (range.clone(), mono.clone()));
-        let styled = StyledText::new(inline.text.clone())
+        let shown = SharedString::from(inline.text.clone());
+        let styled = StyledText::new(shown.clone())
             .with_highlights(highlights)
             .with_font_family_overrides(families);
         if inline.links.is_empty() {
-            return styled.into_any_element();
+            return selection::styled(shown, styled).into_any_element();
         }
 
         let urls: Rc<[SharedString]> = inline.links.iter().map(|link| link.url.clone()).collect();
-        let ranges = inline.links.iter().map(|link| link.range.clone()).collect();
+        let ranges: Vec<_> = inline.links.iter().map(|link| link.range.clone()).collect();
         let on_link = self.on_link.clone();
-        let text = InteractiveText::new("text", styled).on_click(ranges, {
-            let urls = urls.clone();
+        let open = {
             let on_link = on_link.clone();
-            move |link, window, cx| on_link(&urls[link], window, cx)
-        });
+            move |link: usize, window: &mut Window, cx: &mut App| on_link(&urls[link], window, cx)
+        };
+        let text = if selection::is_inside() {
+            selection::styled(shown, styled)
+                .links(ranges, open)
+                .into_any_element()
+        } else {
+            InteractiveText::new("text", styled)
+                .on_click(ranges, open)
+                .into_any_element()
+        };
         // The text is a single element, so what the keyboard reaches is beside it.
         let stops = inline
             .links

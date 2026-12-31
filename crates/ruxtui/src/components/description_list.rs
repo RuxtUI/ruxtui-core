@@ -3,6 +3,7 @@ use gpui::{
     div, prelude::*, relative,
 };
 
+use super::selection;
 use crate::{
     ActiveTheme,
     tokens::{TextToken as _, space, text},
@@ -81,7 +82,7 @@ impl RenderOnce for DescriptionList {
                                     .flex_none()
                                     .w(relative(NAME_WIDTH))
                                     .text_color(colors.muted_foreground)
-                                    .child(name),
+                                    .child(selection::text(name)),
                             )
                             .child(
                                 div()
@@ -90,7 +91,7 @@ impl RenderOnce for DescriptionList {
                                     .aria_label(value.clone())
                                     .flex_1()
                                     .min_w_0()
-                                    .child(value),
+                                    .child(selection::text(value)),
                             )
                     }),
             )

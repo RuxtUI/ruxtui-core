@@ -85,6 +85,7 @@ mod resizable;
 mod scroll_area;
 mod search;
 mod select;
+mod selection;
 mod separator;
 mod settings;
 mod sheet;
@@ -118,6 +119,15 @@ mod tree;
 mod typography;
 mod virtual_list;
 mod window_frame;
+
+/// Actions that the text fields handle, for the menus and the buttons of the application.
+/// [`init`](crate::init) already binds their keys.
+///
+/// [`Copy`](actions::Copy) and [`SelectAll`](actions::SelectAll) also work in a
+/// [`SelectionArea`](crate::SelectionArea).
+pub mod actions {
+    pub use super::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
+}
 
 pub use accordion::Accordion;
 pub use alert::{Alert, AlertVariant};
@@ -180,7 +190,7 @@ pub use live_region::LiveRegion;
 pub use markdown::Markdown;
 pub use marker::{Marker, MarkerVariant};
 pub use menu::{MenuEntry, MenuList};
-pub use menubar::Menubar;
+pub use menubar::{AppMenubar, Menubar};
 pub use message::Message;
 pub use message_scroller::MessageScroller;
 pub use nav_stack::NavStack;
@@ -200,6 +210,7 @@ pub use rating::Rating;
 pub use resizable::{Resizable, ResizablePanel};
 pub use scroll_area::{ScrollArea, ScrollAxes};
 pub use select::Select;
+pub use selection::{SelectableText, SelectionArea};
 pub use separator::Separator;
 pub use settings::{Settings, SettingsGroup, SettingsPage, SettingsRow};
 pub use sheet::Sheet;

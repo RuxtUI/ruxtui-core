@@ -41,11 +41,17 @@ actions!(
         SelectWordRight,
         SelectHome,
         SelectEnd,
+        /// Selects everything.
         SelectAll,
+        /// Copies the selection.
         Copy,
+        /// Copies the selection and deletes it.
         Cut,
+        /// Inserts the text of the clipboard.
         Paste,
+        /// Takes back the last change.
         Undo,
+        /// Makes again the last change that was taken back.
         Redo,
         Submit,
     ]
@@ -111,6 +117,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     super::textarea::bind_keys(cx);
     super::code_editor::bind_keys(cx);
     super::command::bind_keys(cx);
+    super::selection::bind_keys(cx);
 }
 
 /// Events emitted by an [`Input`], a [`Textarea`](super::Textarea) or a

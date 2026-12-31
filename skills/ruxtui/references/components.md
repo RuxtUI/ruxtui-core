@@ -74,6 +74,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | `code-block` | Code to read and copy |
 | `diff` | What changed between two versions of a text |
 | `markdown` | Text written in Markdown, such as an answer of an assistant |
+| `selectable-text` | Text that the user selects and copies. `SelectionArea` around a page, `SelectableText` for one value |
 | `kbd` | A key or a shortcut |
 
 ## Layers
@@ -125,7 +126,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | Name | Use it for |
 | --- | --- |
 | `title-bar` | The top of the window, with its buttons |
-| `menubar` | File, Edit and View |
+| `menubar` | File, Edit and View. `AppMenubar` for the menus of the application, native on macOS |
 | `toolbar` | The main actions of the window |
 | `document-tabs` | Open documents, as in an editor |
 | `status-bar` | The state of the application, at the bottom |

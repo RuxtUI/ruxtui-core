@@ -3,6 +3,7 @@ use gpui::{
     div, prelude::*, px, relative, rems, transparent_black,
 };
 
+use super::selection;
 use crate::{
     ActiveTheme, Theme,
     tokens::{TextToken as _, space, text},
@@ -145,7 +146,7 @@ impl RenderOnce for Bubble {
                     .text_token(text::BASE)
                     .line_height(rems(1.4375))
                     .when(!self.text.is_empty(), |this| {
-                        this.child(div().min_w_0().child(self.text))
+                        this.child(div().min_w_0().child(selection::text(self.text)))
                     })
                     .children(self.children),
             )

@@ -5,6 +5,7 @@ use gpui::{
     StyleRefinement, Styled, Window, div, prelude::*, px, rems,
 };
 
+use super::selection;
 use crate::{
     ActiveTheme,
     tokens::{TextSize, TextToken as _, space, text, weight},
@@ -98,7 +99,7 @@ impl RenderOnce for Heading {
             .aria_label(self.text.clone())
             .text_token(self.level.text())
             .font_weight(weight::SEMIBOLD)
-            .child(self.text);
+            .child(selection::text(self.text));
         heading.style().refine(&self.style);
         heading
     }
@@ -180,7 +181,7 @@ impl RenderOnce for Paragraph {
                 .border_l_2()
                 .border_color(colors.border),
         }
-        .child(self.text);
+        .child(selection::text(self.text));
         paragraph.style().refine(&self.style);
         paragraph
     }
@@ -225,7 +226,7 @@ impl RenderOnce for Code {
             .bg(theme.colors.muted)
             .text_token(text::SM)
             .whitespace_nowrap()
-            .child(self.text);
+            .child(selection::text(self.text));
         monospace(code, cx)
     }
 }
@@ -308,7 +309,7 @@ impl RenderOnce for TextList {
                     .flex()
                     .gap(space::SM)
                     .child(marker(index))
-                    .child(div().flex_1().min_w_0().child(item))
+                    .child(div().flex_1().min_w_0().child(selection::text(item)))
             }))
     }
 }

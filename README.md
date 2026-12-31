@@ -28,7 +28,7 @@ There are no environment variables. To use the library in another GPUI project, 
 [dependencies]
 gpui = "0.3.0"
 gpui_platform = "0.3.0"
-ruxtui = "0.4.0"
+ruxtui = "0.4.1"
 ```
 
 Call `ruxtui::init(cx)` when the application starts and build each window from `ruxtui::app_root(cx)`.

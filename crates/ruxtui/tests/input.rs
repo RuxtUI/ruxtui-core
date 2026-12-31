@@ -113,6 +113,15 @@ fn copying_without_a_selection_keeps_the_clipboard(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn moving_after_a_release_that_was_missed_does_not_select(cx: &mut TestAppContext) {
+    let (input, cx) = open(cx, "tap");
+    let none = Modifiers::default();
+    cx.simulate_mouse_down(point(px(1.), px(10.)), MouseButton::Left, none);
+    cx.simulate_mouse_move(point(px(900.), px(10.)), None, none);
+    assert!(selection(&input, cx).is_empty());
+}
+
+#[gpui::test]
 fn dragging_selects_even_outside_the_field(cx: &mut TestAppContext) {
     let (input, cx) = open(cx, "drag across");
     let none = Modifiers::default();

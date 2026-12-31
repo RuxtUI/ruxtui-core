@@ -5,7 +5,7 @@ use gpui::{
     Styled, StyledText, Window, div, prelude::*,
 };
 
-use super::{CopyButton, ScrollArea, ScrollAxes, typography::monospace};
+use super::{CopyButton, ScrollArea, ScrollAxes, selection, typography::monospace};
 use crate::{
     ActiveTheme,
     tokens::{ControlSize, TextToken as _, space, text},
@@ -135,7 +135,10 @@ impl RenderOnce for CodeBlock {
             // Inside, so that the scrollbar does not cover the last line.
             .pb(space::MD)
             .whitespace_nowrap()
-            .child(StyledText::new(code).with_highlights(highlights));
+            .child(selection::styled(
+                code.clone(),
+                StyledText::new(code).with_highlights(highlights),
+            ));
 
         let mut root = div()
             .id(self.id)
