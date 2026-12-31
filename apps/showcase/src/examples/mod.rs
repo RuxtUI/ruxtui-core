@@ -16,6 +16,9 @@ mod alert_dialog {
     pub mod confirmation;
     pub mod destructive;
 }
+mod attachment {
+    pub mod states;
+}
 mod autocomplete {
     pub mod cities;
     pub mod email;
@@ -126,6 +129,9 @@ mod dropdown_button {
 mod dropdown_menu {
     pub mod actions;
     pub mod checkable;
+}
+mod dropzone {
+    pub mod photos;
 }
 mod empty_state {
     pub mod action;
@@ -461,6 +467,9 @@ components! {
         destructive, "Destructive", "Focus starts on the button that changes nothing." => |_| View::default();
         confirmation, "Confirmation", "For an action that is not destructive, the main button is primary." => |_| View::default();
     }
+    attachment, "Attachment", "File that goes with a message or with a form." => {
+        states, "States", "Ready, on its way and failed." => |_| View;
+    }
     autocomplete, "Autocomplete", "A text field that suggests how to go on while you type." => {
         cities, "Free text", "The user can pick a suggestion or write something else." => View::new;
         email, "Suggestions from the text", "The list is built from what the user types, so it is not filtered again." => View::new;
@@ -571,6 +580,9 @@ components! {
     dropdown_menu, "Dropdown Menu", "Menu of actions that opens from a button." => {
         actions, "Actions and submenu", "Move with the arrows or type the first letters. Right opens a submenu." => |_| View::default();
         checkable, "Checkboxes and radio items", "Space changes a value and leaves the menu open." => |_| View::default();
+    }
+    dropzone, "Dropzone", "Area that takes files dropped on it." => {
+        photos, "Files", "Drop some files, or click to open the dialog of the system." => |_| View::default();
     }
     empty_state, "Empty State", "What a page shows when it has no content yet." => {
         action, "With actions", "Say why it is empty and what to do next." => |_| View;

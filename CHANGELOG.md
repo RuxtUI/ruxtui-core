@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Attachment, a file that goes with a message, and Dropzone, an area that takes files.
 - Chart, with bars, lines and areas, and Pie Chart.
 - The theme colors `charts`, for the series of a chart.
 - Desktop Notification, a notice from the system with its answers.
