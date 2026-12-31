@@ -288,6 +288,9 @@ mod slider {
     pub mod disabled;
     pub mod interaction;
 }
+mod sortable {
+    pub mod tasks;
+}
 mod spinner {
     pub mod sizes;
 }
@@ -741,6 +744,9 @@ components! {
     slider, "Slider", "Picks a number by dragging." => {
         interaction, "Dragging", "The arrows, Page Up, Page Down, Home and End also move it." => |_| View::default();
         disabled, "Disabled", "It takes neither focus nor clicks." => |_| View;
+    }
+    sortable, "Sortable", "List that the user puts in order." => {
+        tasks, "Tasks", "Drag a handle, or focus it and press Up or Down." => |_| View::default();
     }
     spinner, "Spinner", "Shows that work is going on." => {
         sizes, "Sizes and color", "The label is for screen readers." => |_| View;

@@ -1,12 +1,12 @@
 use std::{ops::Range, rc::Rc};
 
 use gpui::{
-    AnyElement, App, Axis, Context, Div, ElementId, Entity, EntityId, FocusHandle, IntoElement,
-    KeyDownEvent, MouseButton, ParentElement, Pixels, Render, RenderOnce, Role, ScrollHandle,
-    SharedString, StyleRefinement, Styled, Window, canvas, div, prelude::*, px, rems,
+    AnyElement, App, Axis, Div, ElementId, Entity, EntityId, FocusHandle, IntoElement,
+    KeyDownEvent, MouseButton, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
+    StyleRefinement, Styled, Window, canvas, div, prelude::*, px, rems,
 };
 
-use super::{Icon, IconName, focus, scroll_area::shift_into_view, tabs};
+use super::{Icon, IconName, drag::DragPreview, focus, scroll_area::shift_into_view, tabs};
 use crate::{
     ActiveTheme,
     tokens::{ControlSize, TextToken as _, space, text, weight},
@@ -258,38 +258,6 @@ struct DraggedTab {
     tab: ElementId,
     title: SharedString,
     icon: Option<IconName>,
-}
-
-/// What follows the pointer. It is drawn outside the root of the window, so it sets
-/// its own text style.
-struct DragPreview {
-    title: SharedString,
-    icon: Option<IconName>,
-}
-
-impl Render for DragPreview {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = cx.theme();
-        div()
-            .debug_selector(|| "ruxtui-document-tab-preview".into())
-            .flex()
-            .items_center()
-            .gap(rems(0.375))
-            .h(ControlSize::Sm.height())
-            .max_w(rems(MAX_WIDTH))
-            .px(space::SM)
-            .rounded(tabs::tab_radius(theme))
-            .border_1()
-            .border_color(theme.colors.border)
-            .bg(theme.colors.popover)
-            .text_color(theme.colors.popover_foreground)
-            .font_family(theme.font_family.clone())
-            .text_token(text::BASE)
-            .font_weight(weight::MEDIUM)
-            .shadow_md()
-            .children(self.icon.map(Icon::new))
-            .child(div().min_w_0().truncate().child(self.title.clone()))
-    }
 }
 
 /// A tab as the event handlers see it. Its place in [`Behavior::tabs`] is its position
@@ -1127,7 +1095,7 @@ mod tests {
         let last = bounds(cx, "ruxtui-document-tab-2");
         let to = point(last.right() - px(4.), last.center().y);
         drag(cx, "ruxtui-document-tab-0", to);
-        assert!(cx.debug_bounds("ruxtui-document-tab-preview").is_some());
+        assert!(cx.debug_bounds("ruxtui-drag-preview").is_some());
         let line = bounds(cx, "ruxtui-document-tab-drop");
         assert!((line.right() - last.right()).abs() < px(1.5));
         release(cx, to);
@@ -1167,7 +1135,7 @@ mod tests {
         drag(cx, "ruxtui-document-tab-0", to);
         assert!(cx.debug_bounds("ruxtui-document-tab-drop").is_some());
         press(cx, "escape");
-        assert!(cx.debug_bounds("ruxtui-document-tab-preview").is_none());
+        assert!(cx.debug_bounds("ruxtui-drag-preview").is_none());
         release(cx, to);
 
         let below = to + point(px(0.), px(200.));
@@ -1293,7 +1261,7 @@ mod tests {
         press(cx, "tab right delete ctrl-w ctrl-shift-pageup");
         let to = bounds(cx, "ruxtui-document-tab-1").center();
         drag(cx, "ruxtui-document-tab-0", to);
-        assert!(cx.debug_bounds("ruxtui-document-tab-preview").is_none());
+        assert!(cx.debug_bounds("ruxtui-drag-preview").is_none());
         release(cx, to);
     }
 
