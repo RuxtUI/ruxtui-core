@@ -120,6 +120,15 @@ mod typography;
 mod virtual_list;
 mod window_frame;
 
+/// Actions that the text fields handle, for the menus and the buttons of the application.
+/// [`init`](crate::init) already binds their keys.
+///
+/// [`Copy`](actions::Copy) and [`SelectAll`](actions::SelectAll) also work in a
+/// [`SelectionArea`](crate::SelectionArea).
+pub mod actions {
+    pub use super::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
+}
+
 pub use accordion::Accordion;
 pub use alert::{Alert, AlertVariant};
 pub use alert_dialog::AlertDialog;
@@ -181,7 +190,7 @@ pub use live_region::LiveRegion;
 pub use markdown::Markdown;
 pub use marker::{Marker, MarkerVariant};
 pub use menu::{MenuEntry, MenuList};
-pub use menubar::Menubar;
+pub use menubar::{AppMenubar, Menubar};
 pub use message::Message;
 pub use message_scroller::MessageScroller;
 pub use nav_stack::NavStack;

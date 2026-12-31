@@ -41,11 +41,17 @@ actions!(
         SelectWordRight,
         SelectHome,
         SelectEnd,
+        /// Selects everything.
         SelectAll,
+        /// Copies the selection.
         Copy,
+        /// Copies the selection and deletes it.
         Cut,
+        /// Inserts the text of the clipboard.
         Paste,
+        /// Takes back the last change.
         Undo,
+        /// Makes again the last change that was taken back.
         Redo,
         Submit,
     ]

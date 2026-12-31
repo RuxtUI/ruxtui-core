@@ -126,7 +126,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | Name | Use it for |
 | --- | --- |
 | `title-bar` | The top of the window, with its buttons |
-| `menubar` | File, Edit and View |
+| `menubar` | File, Edit and View. `AppMenubar` for the menus of the application, native on macOS |
 | `toolbar` | The main actions of the window |
 | `document-tabs` | Open documents, as in an editor |
 | `status-bar` | The state of the application, at the bottom |

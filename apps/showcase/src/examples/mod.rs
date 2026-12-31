@@ -223,6 +223,7 @@ mod marker {
     pub mod history;
 }
 mod menubar {
+    pub mod application;
     pub mod window;
 }
 mod message {
@@ -737,6 +738,7 @@ components! {
     }
     menubar, "Menubar", "The File, Edit and View menus of a desktop window." => {
         window, "Menus of a window", "With a menu open, Left, Right and the pointer go to the next one." => |_| View::default();
+        application, "Menus of the application", "Described once. On macOS they are at the top of the screen, not here. Copy and the others work on the field that has the focus." => View::new;
     }
     message, "Message", "One message of a conversation." => {
         conversation, "Conversation", "Who wrote it decides the side. Bubbles of the same author go together." => |_| View;

@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - SelectionArea, texts that the user selects and copies as one, with the pointer or the keyboard. It reaches the text of Heading, Paragraph, TextList, Code, Markdown, CodeBlock, Table, Card, Alert, Bubble and DescriptionList.
 - SelectableText, a single text that the user selects and copies.
+- AppMenubar, the menus of the application described once: the ones of the system on macOS, and a Menubar elsewhere.
+- The module `actions`, with the actions of the text fields, such as Copy and Undo, for the menus and the buttons of an application.
 
 ## 0.4.0 - 2026-12-31
 

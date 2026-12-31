@@ -16,6 +16,9 @@ use crate::{
     tokens::{ControlSize, TextToken as _, text, weight},
 };
 
+mod app;
+pub use app::AppMenubar;
+
 const PADDING: f32 = 3.;
 const TITLE_GAP: f32 = 2.;
 /// How far a menu starts to the left of its title, so that their texts almost line up. It
@@ -36,6 +39,9 @@ const MENU_OUTSET: f32 = 4.;
 /// binds the key or a dialog has the focus. Escape, Alt or F10 on a title gives the focus
 /// back. A chosen item does so too, before its `on_click`, so an action that it dispatches
 /// reaches the control that the user was on.
+///
+/// For the menus of the whole application, which macOS shows at the top of the screen, use
+/// [`AppMenubar`].
 ///
 /// ```
 /// # use ruxtui::{MenuEntry, MenuList, Menubar};
