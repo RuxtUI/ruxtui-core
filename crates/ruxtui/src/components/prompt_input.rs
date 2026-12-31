@@ -66,6 +66,12 @@ impl PromptInput {
         self
     }
 
+    /// Adds several files above the text.
+    pub fn attachments(mut self, attachments: impl IntoIterator<Item = Attachment>) -> Self {
+        self.attachments.extend(attachments);
+        self
+    }
+
     /// Adds a control under the text, at the start.
     pub fn leading(mut self, addon: impl Into<InputGroupAddon>) -> Self {
         self.leading.push(addon.into());
@@ -282,7 +288,7 @@ mod tests {
     #[gpui::test]
     fn waits_for_the_files(cx: &mut TestAppContext) {
         let (_, sent, cx) = open(cx, |prompt| {
-            prompt.attachment(Attachment::new("file", "report.pdf"))
+            prompt.attachments([Attachment::new("file", "report.pdf")])
         });
         press(cx, "enter");
         assert_eq!(sent.get(), 1, "a file is enough");

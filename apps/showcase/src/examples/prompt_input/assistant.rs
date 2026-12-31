@@ -49,30 +49,18 @@ impl Example {
 
 impl Render for Example {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let files = self.files.iter().enumerate().map(|(index, path)| {
+            Attachment::new(("file", index), path.display().to_string()).on_remove(cx.listener(
+                move |this, _, _, cx| {
+                    this.files.remove(index);
+                    cx.notify();
+                },
+            ))
+        });
         let stop = cx.listener(|this, _: &(), _, cx| {
             this.answer = None;
             cx.notify();
         });
-        let mut prompt = PromptInput::new(self.message.clone())
-            .leading(
-                Button::icon_only("attach", "Add a file", IconName::Paperclip)
-                    .variant(ButtonVariant::Ghost)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.files.push("notes.txt".into());
-                        cx.notify();
-                    })),
-            )
-            .running(self.answer.is_some())
-            .on_stop(move |window, cx| stop(&(), window, cx));
-        for (index, path) in self.files.iter().enumerate() {
-            let file = Attachment::new(("file", index), path.display().to_string()).on_remove(
-                cx.listener(move |this, _, _, cx| {
-                    this.files.remove(index);
-                    cx.notify();
-                }),
-            );
-            prompt = prompt.attachment(file);
-        }
         div()
             .flex()
             .flex_col()
@@ -84,7 +72,20 @@ impl Render for Example {
                     .is_some()
                     .then(|| Shimmer::new("thinking", "Thinking...").text_sm()),
             )
-            .child(prompt)
+            .child(
+                PromptInput::new(self.message.clone())
+                    .attachments(files)
+                    .leading(
+                        Button::icon_only("attach", "Add a file", IconName::Paperclip)
+                            .variant(ButtonVariant::Ghost)
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.files.push("notes.txt".into());
+                                cx.notify();
+                            })),
+                    )
+                    .running(self.answer.is_some())
+                    .on_stop(move |window, cx| stop(&(), window, cx)),
+            )
     }
 }
 
