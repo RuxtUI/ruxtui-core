@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Nav Stack, pages that open one over the other, with a button that goes back.
 - A skill that teaches AI assistants to build interfaces with RuxtUI, in `skills/ruxtui`.
 - Markdown, which shows CommonMark text with tables and task lists.
 - Notification Center, a list of what happened, where the user opens, dismisses and marks as read.

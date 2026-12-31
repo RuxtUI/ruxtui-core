@@ -113,6 +113,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | `tabs` | Panels that share a place |
 | `breadcrumb` | The path to the page |
 | `pagination` | The pages of a list |
+| `nav-stack` | Pages that open one over the other, with a way back |
 | `stepper` | The steps of a process |
 
 ## Window

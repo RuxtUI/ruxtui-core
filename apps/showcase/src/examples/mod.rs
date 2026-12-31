@@ -211,6 +211,9 @@ mod message {
 mod message_scroller {
     pub mod chat;
 }
+mod nav_stack {
+    pub mod account;
+}
 mod navigation_menu {
     pub mod places;
 }
@@ -683,6 +686,9 @@ components! {
     }
     message_scroller, "Message Scroller", "Conversation that stays at its end while messages arrive." => {
         chat, "Chat", "Scroll up and it stops following. The button goes back to the end." => View::new;
+    }
+    nav_stack, "Nav Stack", "Opens pages one over the other, with a way back." => {
+        account, "Account", "Open Security and then Devices. The button goes back one page at a time." => |_| View::default();
     }
     navigation_menu, "Navigation Menu", "The main places of an application, with panels of links." => {
         places, "Music", "Click an item, or use the arrow keys, Enter and Escape." => |_| View::default();
