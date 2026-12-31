@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - AppMenubar, the menus of the application described once: the ones of the system on macOS, and a Menubar elsewhere.
 - The module `actions`, with the actions of the text fields, such as Copy and Undo, for the menus and the buttons of an application.
 
+### Fixed
+
+- Input, Textarea and Code Editor no longer keep selecting with the pointer after a quick click, such as a tap on a touchpad.
+
 ## 0.4.0 - 2026-12-31
 
 ### Added
