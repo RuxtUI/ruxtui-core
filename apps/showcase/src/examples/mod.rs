@@ -229,6 +229,9 @@ mod popover {
 mod progress {
     pub mod values;
 }
+mod prompt_input {
+    pub mod assistant;
+}
 mod radio_group {
     pub mod disabled;
     pub mod interaction;
@@ -679,6 +682,9 @@ components! {
     }
     progress, "Progress", "Shows how much of a task is done." => {
         values, "Values", "The bar fills the width of its container." => |_| View;
+    }
+    prompt_input, "Prompt Input", "Field for a message to a person or to an assistant." => {
+        assistant, "With a file", "Enter sends and Shift+Enter starts a new line. The answer takes four seconds here." => View::new;
     }
     radio_group, "Radio Group", "Picks one option and shows all of them." => {
         interaction, "Selection", "Tab stops once in the group and the arrows select." => |_| View::default();

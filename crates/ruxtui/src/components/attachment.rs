@@ -41,7 +41,7 @@ pub struct Attachment {
     description: Option<SharedString>,
     icon: IconName,
     image: Option<ImageSource>,
-    state: AttachmentState,
+    pub(super) state: AttachmentState,
     remove_label: SharedString,
     on_open: Option<ClickHandler>,
     on_remove: Option<ClickHandler>,

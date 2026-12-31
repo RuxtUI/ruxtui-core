@@ -135,7 +135,7 @@ impl InputGroupAddon {
         }
     }
 
-    fn render(self, index: usize, size: ControlSize, cx: &App) -> AnyElement {
+    pub(super) fn render(self, index: usize, size: ControlSize, cx: &App) -> AnyElement {
         match self.0 {
             Kind::Icon(icon) => Icon::new(icon).into_any_element(),
             Kind::Text(text) => div()
