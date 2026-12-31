@@ -155,6 +155,9 @@ mod file_field {
 mod find_bar {
     pub mod text;
 }
+mod form {
+    pub mod account;
+}
 mod grid_layout {
     pub mod dashboard;
 }
@@ -644,6 +647,9 @@ components! {
     }
     find_bar, "Find Bar", "Searches the content of the window, like Ctrl+F in a browser." => {
         text, "In a text", "Enter goes to the next result and Shift+Enter to the previous one." => View::new;
+    }
+    form, "Form", "Builds a whole form from a list of fields, checks it and says what is wrong." => {
+        account, "Account", "Try to send it empty: the errors show, and the focus goes to the first one." => View::new;
     }
     grid_layout, "Grid Layout", "Panels that the user moves and resizes, as in a dashboard." => {
         dashboard, "Dashboard", "Drag a title to move a panel and a corner to resize it. The arrows do the same, with Shift to resize." => |_| View::default();

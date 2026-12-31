@@ -18,6 +18,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 
 | Name | Use it for |
 | --- | --- |
+| `form` | A whole form from a list of fields, with checks and errors. The fastest way when the layout is one column |
 | `field` | Label, help and error around any control. Use it for every control of a form |
 | `label` | A label alone, when `Field` does not fit |
 | `input` | One line of text |
