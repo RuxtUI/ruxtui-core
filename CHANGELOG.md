@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Chart, with bars, lines and areas, and Pie Chart.
+- The theme colors `charts`, for the series of a chart.
 - Desktop Notification, a notice from the system with its answers.
 - Tool Window, a small window with tools that belongs to another one.
 - Find Bar, which searches the content of the window, and `find_matches` to search a text.

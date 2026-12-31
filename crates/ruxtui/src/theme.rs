@@ -60,6 +60,9 @@ pub struct ThemeColors {
     pub input: Hsla,
     /// Focus ring.
     pub ring: Hsla,
+    /// Series of a chart, in order. Neighbors stay apart for people who see fewer colors,
+    /// so keep that in mind when you change them.
+    pub charts: [Hsla; 5],
 }
 
 /// Application theme. The fields are public: start from [`Theme::light`] or
@@ -105,6 +108,7 @@ impl Theme {
                 border: hex(0xE5E5E5),
                 input: hex(0xE5E5E5),
                 ring: hex(0xA1A1A1),
+                charts: [0x257DE0, 0xF47230, 0x00B894, 0xF2A600, 0xEE7FAC].map(hex),
             },
         )
     }
@@ -132,6 +136,7 @@ impl Theme {
                 border: white().opacity(0.10),
                 input: white().opacity(0.15),
                 ring: hex(0x737373),
+                charts: [0x338CED, 0xE76624, 0x00A888, 0xD28E05, 0xE24D8B].map(hex),
             },
         )
     }
@@ -195,6 +200,12 @@ impl Theme {
     /// Text of group labels in a [`Sidebar`](crate::Sidebar).
     pub(crate) fn sidebar_label(&self) -> Hsla {
         self.colors.foreground.opacity(0.7)
+    }
+
+    /// Color of a series by its place. Past the last one it is gray, not a color again.
+    pub(crate) fn chart_color(&self, index: usize) -> Hsla {
+        let colors = self.colors.charts;
+        colors.get(index).copied().unwrap_or(self.colors.ring)
     }
 
     /// Soft fill behind destructive text.

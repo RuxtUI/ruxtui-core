@@ -58,6 +58,12 @@ mod carousel {
     pub mod several;
     pub mod tour;
 }
+mod chart {
+    pub mod area;
+    pub mod bars;
+    pub mod line;
+    pub mod stacked;
+}
 mod checkbox {
     pub mod disabled;
     pub mod interaction;
@@ -205,6 +211,10 @@ mod number_input {
 }
 mod pagination {
     pub mod pages;
+}
+mod pie_chart {
+    pub mod circle;
+    pub mod ring;
 }
 mod popover {
     pub mod form;
@@ -493,6 +503,12 @@ components! {
         tour, "One at a time", "The arrow keys work while the focus is inside." => |_| View::default();
         several, "Several at a time", "The slides share the width." => |_| View::default();
     }
+    chart, "Chart", "Bars, lines or areas over a list of categories." => {
+        bars, "Bars", "Point at a month, or use the arrow keys, to see its values." => |_| View;
+        stacked, "Stacked bars", "They show the total and what it is made of." => |_| View;
+        line, "Line", "For how something changes." => |_| View;
+        area, "Area", "Like a line, with weight on the amount." => |_| View;
+    }
     checkbox, "Checkbox", "Turns an option on or off." => {
         interaction, "Interaction", "The label is part of the target. Space and Enter toggle it too." => |_| View::default();
         disabled, "Disabled", "Keeps showing its value, but takes neither focus nor clicks." => |_| View;
@@ -640,6 +656,10 @@ components! {
     }
     pagination, "Pagination", "Moves through the pages of a list." => {
         pages, "Pages", "The buttons keep their place near the ends." => |_| View::default();
+    }
+    pie_chart, "Pie Chart", "Circle that shows how a whole is divided." => {
+        ring, "Ring", "The middle has room for the total." => |_| View;
+        circle, "Circle", "The legend has the share of each part." => |_| View;
     }
     popover, "Popover", "Content that opens next to a button." => {
         form, "With controls", "Focus moves in when it opens. Escape or a click outside closes it." => View::new;
