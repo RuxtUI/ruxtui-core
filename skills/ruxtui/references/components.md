@@ -135,6 +135,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | Name | Use it for |
 | --- | --- |
 | `resizable` | Panels with a handle between them |
+| `grid-layout` | Panels that the user moves and resizes, as in a dashboard |
 | `scroll-area` | Content that does not fit |
 | `group-box` | A box with a title |
 | `separator` | A line between groups |

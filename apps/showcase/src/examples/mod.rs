@@ -147,6 +147,9 @@ mod file_field {
 mod find_bar {
     pub mod text;
 }
+mod grid_layout {
+    pub mod dashboard;
+}
 mod group_box {
     pub mod settings;
 }
@@ -622,6 +625,9 @@ components! {
     }
     find_bar, "Find Bar", "Searches the content of the window, like Ctrl+F in a browser." => {
         text, "In a text", "Enter goes to the next result and Shift+Enter to the previous one." => View::new;
+    }
+    grid_layout, "Grid Layout", "Panels that the user moves and resizes, as in a dashboard." => {
+        dashboard, "Dashboard", "Drag a title to move a panel and a corner to resize it. The arrows do the same, with Shift to resize." => |_| View::default();
     }
     group_box, "Group Box", "An outlined box with a title." => {
         settings, "Settings", "Groups controls about the same subject." => |_| View::default();
