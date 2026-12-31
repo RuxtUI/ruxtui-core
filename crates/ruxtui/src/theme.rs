@@ -50,6 +50,8 @@ pub struct ThemeColors {
     pub muted_foreground: Hsla,
     /// Destructive action and error.
     pub destructive: Hsla,
+    /// Something worth knowing.
+    pub info: Hsla,
     /// Something that worked or is available.
     pub success: Hsla,
     /// Something that may need care.
@@ -103,6 +105,7 @@ impl Theme {
                 muted_foreground: hex(0x737373),
                 // Darker than shadcn's #E7000B, which misses AA on its own tint.
                 destructive: hex(0xD4000A),
+                info: hex(0x1447E6),
                 success: hex(0x007A33),
                 warning: hex(0x9A5800),
                 border: hex(0xE5E5E5),
@@ -131,6 +134,7 @@ impl Theme {
                 muted: hex(0x262626),
                 muted_foreground: hex(0xA1A1A1),
                 destructive: hex(0xFF6467),
+                info: hex(0x51A2FF),
                 success: hex(0x05DF72),
                 warning: hex(0xFFB900),
                 border: white().opacity(0.10),
@@ -286,6 +290,9 @@ mod tests {
                     c.destructive,
                     c.background.blend(theme.destructive_tint()),
                 ),
+                ("info", c.info, c.background),
+                ("info on card", c.info, c.card),
+                ("info tint", c.info, c.background.blend(theme.tint(c.info))),
                 ("success", c.success, c.background),
                 ("success on card", c.success, c.card),
                 (

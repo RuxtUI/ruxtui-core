@@ -54,7 +54,8 @@ impl ToastVariant {
 
     fn color(self, colors: &ThemeColors) -> Option<Hsla> {
         match self {
-            Self::Default | Self::Info => None,
+            Self::Default => None,
+            Self::Info => Some(colors.info),
             Self::Success => Some(colors.success),
             Self::Warning => Some(colors.warning),
             Self::Destructive => Some(colors.destructive),

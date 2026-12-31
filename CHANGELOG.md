@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - File Field, for the path of a file or of a folder, from the dialog of the system or dropped on the field.
 - Shimmer, a text with a light that passes over it while something goes on.
 - Marker, a quiet note between messages or between the entries of a history.
-- The theme colors `success` and `warning`, and the variants of the same name in Badge and Alert.
+- The theme colors `info`, `success` and `warning`, and the variants of the same name in Badge and Alert.
 - InputOtp, a field for a code of a fixed length, in slots, that takes a pasted code at once.
 - TimeField, a field for a time of the day, edited one part at a time, with 24 or 12 hours and optional seconds. It comes with `Time`.
 - ChipGroup, short entries that the user can remove, with one Tab stop.
@@ -32,8 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
-- Toast shows the icon of a success in green and the icon of a warning in amber.
-- `ThemeColors` has two more fields, `success` and `warning`, and `Theme` has `mono_font_family`. Code that writes every field has to set them. Code that starts from `Theme::light` or `Theme::dark` does not change.
+- Toast shows the icon of a success in green, of a warning in amber and of an information in blue.
+- `ThemeColors` has more fields, `info`, `success`, `warning` and `charts`, and `Theme` has `mono_font_family`. Code that writes every field has to set them. Code that starts from `Theme::light` or `Theme::dark` does not change.
 
 ## 0.3.0 - 2026-12-30
 
