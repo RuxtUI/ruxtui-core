@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use gpui::{
-    AnyView, Context, Entity, IntoElement, ParentElement, Render, ScrollHandle, Styled, Window,
-    div, point, prelude::*, px,
+    AnyView, Context, Entity, Image, ImageFormat, IntoElement, ParentElement, Render, ScrollHandle,
+    Styled, Window, div, img, point, prelude::*, px,
 };
 use ruxtui::{
     ActiveTheme, Badge, BadgeVariant, Button, ButtonVariant, IconName, ThemeMode, Toggle, app_root,
@@ -13,8 +15,30 @@ use crate::{
     theme_panel::ThemePanel,
 };
 
+/// Screens go apart from the components, because they only show them together.
+const FIRST_SCREEN: usize = 1;
+const FIRST_COMPONENT: usize = FIRST_SCREEN + SCREENS.len();
+
+/// The logo in one color, for each theme.
+struct Logo {
+    white: Arc<Image>,
+    black: Arc<Image>,
+}
+
+impl Logo {
+    fn new() -> Self {
+        let png = |bytes: &[u8]| Arc::new(Image::from_bytes(ImageFormat::Png, bytes.into()));
+        Self {
+            white: png(include_bytes!("../assets/logo-white.png")),
+            black: png(include_bytes!("../assets/logo-black.png")),
+        }
+    }
+}
+
 pub struct Showcase {
+    /// The overview, then the screens and then the components.
     pages: Vec<(&'static str, AnyView)>,
+    logo: Logo,
     selected: usize,
     scroll: ScrollHandle,
     theme_panel: Entity<ThemePanel>,
@@ -37,6 +61,7 @@ impl Showcase {
         }));
         Self {
             pages,
+            logo: Logo::new(),
             selected: 0,
             scroll: ScrollHandle::new(),
             theme_panel: cx.new(ThemePanel::new),
@@ -51,9 +76,14 @@ impl Showcase {
     }
 
     fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let (next_mode, icon, label) = match cx.theme().mode {
+        let mode = cx.theme().mode;
+        let (next_mode, icon, label) = match mode {
             ThemeMode::Light => (ThemeMode::Dark, IconName::Moon, "Switch to dark theme"),
             ThemeMode::Dark => (ThemeMode::Light, IconName::Sun, "Switch to light theme"),
+        };
+        let logo = match mode {
+            ThemeMode::Light => &self.logo.black,
+            ThemeMode::Dark => &self.logo.white,
         };
 
         div()
@@ -63,6 +93,7 @@ impl Showcase {
             .gap(space::SM)
             .h(px(56.))
             .px(space::XL)
+            .child(img(logo.clone()).flex_none().size(px(28.)))
             .child(
                 div()
                     .text_token(text::LG)
@@ -99,9 +130,26 @@ impl Showcase {
 
     fn sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let muted = cx.theme().colors.muted_foreground;
-        let items = self.pages.iter().enumerate().map(|(index, (name, _))| {
+        let heading = |title: &'static str| {
+            div()
+                .flex_none()
+                .px(px(11.))
+                .pt(space::LG)
+                .pb(space::XS)
+                .text_token(text::SM)
+                .font_weight(weight::MEDIUM)
+                .text_color(muted)
+                .child(title)
+        };
+        let mut items = Vec::new();
+        for (index, (name, _)) in self.pages.iter().enumerate() {
+            match index {
+                FIRST_SCREEN => items.push(heading("Examples")),
+                FIRST_COMPONENT => items.push(heading("Components")),
+                _ => {}
+            }
             let selected = index == self.selected;
-            div().flex_none().debug_selector(|| (*name).into()).child(
+            let item = div().flex_none().debug_selector(|| (*name).into()).child(
                 Button::new(*name, *name)
                     .variant(if selected {
                         ButtonVariant::Secondary
@@ -110,8 +158,9 @@ impl Showcase {
                     })
                     .size(ControlSize::Sm)
                     .on_click(cx.listener(move |this, _, _, cx| this.select(index, cx))),
-            )
-        });
+            );
+            items.push(item);
+        }
 
         div()
             .id("sidebar")
@@ -125,16 +174,6 @@ impl Showcase {
             .w(px(200.))
             .pl(space::LG)
             .py(space::XL)
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(11.))
-                    .pb(space::XS)
-                    .text_token(text::SM)
-                    .font_weight(weight::MEDIUM)
-                    .text_color(muted)
-                    .child("Components"),
-            )
             .children(items)
     }
 }
@@ -206,6 +245,11 @@ mod tests {
                 index
             );
         }
+    }
+
+    #[test]
+    fn components_come_after_the_screens() {
+        assert_eq!(FIRST_COMPONENT, 5);
     }
 
     #[gpui::test]
