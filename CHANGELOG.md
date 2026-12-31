@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Desktop Notification, a notice from the system with its answers.
 - Tool Window, a small window with tools that belongs to another one.
 - Find Bar, which searches the content of the window, and `find_matches` to search a text.
 - Message and Bubble, for conversations.

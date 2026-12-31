@@ -19,6 +19,7 @@ use showcase::Showcase;
 /// Sets up the library and opens the Showcase window.
 pub fn open(cx: &mut App) -> Result<()> {
     ruxtui::init(cx)?;
+    cx.set_app_identity("com.ruxtui.Showcase", "RuxtUI Showcase");
     let bounds = Bounds::centered(None, size(px(1480.), px(920.)), cx);
     cx.open_window(
         WindowOptions {

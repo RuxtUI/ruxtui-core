@@ -99,6 +99,9 @@ mod date_picker {
 mod description_list {
     pub mod order;
 }
+mod desktop_notification {
+    pub mod export;
+}
 mod dialog {
     pub mod confirmation;
     pub mod form;
@@ -530,6 +533,9 @@ components! {
     }
     description_list, "Description List", "Names and values." => {
         order, "Details", "Long values wrap." => |_| View;
+    }
+    desktop_notification, "Desktop Notification", "Notice from the system, which the user sees outside the window too." => {
+        export, "End of a task", "A click brings the window back. The browser shows none." => |_| View::default();
     }
     dialog, "Dialog", "Asks for attention or input above the page." => {
         form, "With a form", "Focus starts on the first control and goes back to the button on close." => View::new;
