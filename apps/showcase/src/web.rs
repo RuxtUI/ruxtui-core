@@ -13,16 +13,23 @@ thread_local! {
     static APPLICATION: RefCell<Option<ApplicationHandle>> = const { RefCell::new(None) };
 }
 
-struct Preview(AnyView);
+struct Preview {
+    view: AnyView,
+    /// A complete application, which fills the window.
+    is_screen: bool,
+}
 
 impl Render for Preview {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.is_screen {
+            return app_root(cx).child(self.view.clone());
+        }
         app_root(cx).child(
             div()
                 .id("preview")
                 .size_full()
                 .overflow_y_scroll()
-                .child(centered(self.0.clone()).min_h_full().p(space::XL)),
+                .child(centered(self.view.clone()).min_h_full().p(space::XL)),
         )
     }
 }
@@ -55,8 +62,11 @@ fn start(example: Option<String>, dark: bool, cx: &mut App) -> gpui::Result<()> 
     ruxtui::init(cx)?;
     theme(dark).apply(cx);
     let view = examples::build(&id, cx).unwrap_or_else(|| panic!("unknown example: {id}"));
-    cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Preview(view)))
-        .detach_and_log_err(cx);
+    let is_screen = id.starts_with("screens/");
+    cx.open_window(WindowOptions::default(), move |_, cx| {
+        cx.new(|_| Preview { view, is_screen })
+    })
+    .detach_and_log_err(cx);
     Ok(())
 }
 

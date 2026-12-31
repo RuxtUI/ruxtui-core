@@ -3032,7 +3032,7 @@ dependencies = [
 
 [[package]]
 name = "lucide-import"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "lyon_geom"
@@ -4664,7 +4664,7 @@ dependencies = [
 
 [[package]]
 name = "ruxtui"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "gpui",
  "jiff",
@@ -4674,8 +4674,9 @@ dependencies = [
 
 [[package]]
 name = "ruxtui-showcase"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
+ "embed-resource",
  "gpui",
  "gpui_platform",
  "ruxtui",

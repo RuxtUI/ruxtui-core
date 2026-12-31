@@ -49,7 +49,7 @@ impl TextBuffer {
         }
     }
 
-    fn select(&mut self, anchor: usize, cursor: usize) {
+    pub(super) fn select(&mut self, anchor: usize, cursor: usize) {
         self.selection = anchor.min(cursor)..anchor.max(cursor);
         self.selection_reversed = cursor < anchor;
         self.history.close_step();
@@ -147,6 +147,11 @@ pub(super) trait TextEditor:
         0..self.buffer().value.len()
     }
 
+    /// Whether the user can change the text.
+    fn is_editable(&self) -> bool {
+        true
+    }
+
     /// Called after every change of the caret.
     fn caret_moved(&mut self) {}
 
@@ -218,6 +223,9 @@ pub(super) trait TextEditor:
         window: &Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.is_editable() {
+            return;
+        }
         let inserted = self.splice(range_utf16, text, cx);
         let buffer = self.buffer_mut();
         buffer.selection = inserted.end..inserted.end;
@@ -235,6 +243,9 @@ pub(super) trait TextEditor:
         window: &Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.is_editable() {
+            return;
+        }
         let inserted = self.splice(range_utf16, text, cx);
         let buffer = self.buffer_mut();
         // The selection requested by the IME is relative to the inserted text.
@@ -411,12 +422,18 @@ pub(super) trait TextEditor:
     }
 
     fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.is_editable() {
+            return;
+        }
         let current = self.buffer().snapshot();
         let step = self.buffer_mut().history.undo(current);
         self.restore(step, window, cx);
     }
 
     fn redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.is_editable() {
+            return;
+        }
         let current = self.buffer().snapshot();
         let step = self.buffer_mut().history.redo(current);
         self.restore(step, window, cx);

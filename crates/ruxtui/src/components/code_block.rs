@@ -83,7 +83,7 @@ impl Styled for CodeBlock {
 }
 
 /// GPUI panics with ranges out of order or in the middle of a letter.
-fn usable(
+pub(super) fn usable(
     code: &str,
     highlights: Vec<(Range<usize>, HighlightStyle)>,
 ) -> Vec<(Range<usize>, HighlightStyle)> {

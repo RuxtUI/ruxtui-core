@@ -2,10 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org). While the version starts with 0, a new minor version can break the API.
 
-## Unreleased
+## 0.4.0 - 2026-12-31
 
 ### Added
 
+- Code Editor, a field to write code with line numbers, indentation and the colors of any highlighter.
+- Dock, panels that the user drags between groups, splits and resizes.
 - Form, a whole form from a list of fields, which checks the values and shows the errors.
 - Data Table: cells that the user edits, in columns marked as `editable`, with `on_edit` and `edit_text`.
 - Diff, the lines that changed between two versions of a text.

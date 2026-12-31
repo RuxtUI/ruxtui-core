@@ -78,6 +78,10 @@ mod chip_group {
 mod code_block {
     pub mod file;
 }
+mod code_editor {
+    pub mod file;
+    pub mod problems;
+}
 mod collapsible {
     pub mod interaction;
 }
@@ -122,6 +126,9 @@ mod dialog {
 mod diff {
     pub mod file;
     pub mod live;
+}
+mod dock {
+    pub mod workspace;
 }
 mod document_tabs {
     pub mod editor;
@@ -280,10 +287,10 @@ mod scroll_area {
     pub mod vertical;
 }
 mod screens {
-    pub mod files;
-    pub mod monitor;
-    pub mod preferences;
-    pub mod sign_in;
+    pub mod assistant;
+    pub mod editor;
+    pub mod mail;
+    pub mod sales;
 }
 mod select {
     pub mod basic;
@@ -447,7 +454,7 @@ impl Example {
     }
 }
 
-/// A complete part of an application, built only with components of the library.
+/// A complete application, built only with components of the library.
 pub struct Screen {
     pub id: &'static str,
     pub title: &'static str,
@@ -456,31 +463,28 @@ pub struct Screen {
 
 pub const SCREENS: &[Screen] = &[
     Screen {
-        id: "screens/files",
-        title: "Files",
-        build: |cx| cx.new(screens::files::Files::new).into(),
+        id: "screens/editor",
+        title: "Code editor",
+        build: |cx| cx.new(screens::editor::Editor::new).into(),
     },
     Screen {
-        id: "screens/preferences",
-        title: "Preferences",
-        build: |cx| {
-            cx.new(|_| screens::preferences::Preferences::default())
-                .into()
-        },
+        id: "screens/mail",
+        title: "Mail",
+        build: |cx| cx.new(screens::mail::MailApp::new).into(),
     },
     Screen {
-        id: "screens/sign_in",
-        title: "Sign in",
-        build: |cx| cx.new(screens::sign_in::SignIn::new).into(),
+        id: "screens/sales",
+        title: "Sales dashboard",
+        build: |cx| cx.new(screens::sales::Sales::new).into(),
     },
     Screen {
-        id: "screens/monitor",
-        title: "System monitor",
-        build: |cx| cx.new(|_| screens::monitor::Monitor).into(),
+        id: "screens/assistant",
+        title: "AI assistant",
+        build: |cx| cx.new(screens::assistant::Assistant::new).into(),
     },
 ];
 
-/// Builds the example with this id, such as `button/sizes` or `screens/files`, or the
+/// Builds the example with this id, such as `button/sizes` or `screens/mail`, or the
 /// `overview`.
 #[cfg_attr(not(any(test, target_family = "wasm")), expect(dead_code))]
 pub fn build(id: &str, cx: &mut App) -> Option<AnyView> {
@@ -571,6 +575,10 @@ components! {
     code_block, "Code Block", "Shows code to read and copy." => {
         file, "File", "With the name of the file, line numbers and colors. A long line scrolls to the side." => |_| View;
     }
+    code_editor, "Code Editor", "Edits code, with line numbers and the colors of any highlighter." => {
+        file, "File", "Tab indents. Press Escape and then Tab to leave." => View::new;
+        problems, "Problems", "Marks go over the colors of the code." => View::new;
+    }
     collapsible, "Collapsible", "A section that opens and closes." => {
         interaction, "Open and close", "Click, Enter or Space on the title." => |_| View::default();
     }
@@ -615,6 +623,9 @@ components! {
     diff, "Diff", "Shows what changed between two versions of a text." => {
         file, "File", "With the name of the file and how many lines changed. Lines far from a change are left out." => |_| View;
         live, "While typing", "It compares again when one of the texts changes." => View::new;
+    }
+    dock, "Dock", "Panels that the user arranges, as in a code editor." => {
+        workspace, "Workspace", "Drag a tab to another row, or to an edge of a group to split it. Alt+Shift and an arrow do it with the keyboard." => |_| View::default();
     }
     document_tabs, "Document Tabs", "The open documents of an editor or a browser." => {
         editor, "Editor", "Tabs close, move and show changes that are not saved." => |_| View::default();

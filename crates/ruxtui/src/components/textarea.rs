@@ -3,7 +3,7 @@ use std::ops::Range;
 use gpui::{
     App, AvailableSpace, Bounds, ContentMask, Context, CursorStyle, Element, ElementId,
     ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle, Focusable,
-    GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, PaintQuad,
+    GlobalElementId, InspectorElementId, IntoElement, KeyBinding, LayoutId, LineLayout, PaintQuad,
     ParentElement, Pixels, Point, Rems, Render, Role, ScrollEvent, SharedString, Size, Style,
     Styled, TextAlign, TextRun, UTF16Selection, Window, WrappedLine, actions, div, fill, point,
     prelude::*, px, relative, size, transparent_black,
@@ -20,11 +20,11 @@ use crate::{
 };
 
 /// `RuxtuiInput` brings the keys that every text field has.
-const KEY_CONTEXT: &str = "RuxtuiInput RuxtuiTextarea";
+pub(super) const KEY_CONTEXT: &str = "RuxtuiInput RuxtuiTextarea";
 const MIN_HEIGHT: Rems = gpui::rems(4.);
-const CARET_WIDTH: Pixels = px(1.5);
+pub(super) const CARET_WIDTH: Pixels = px(1.5);
 /// Width that stands for a selected line break, so that empty lines show it.
-const LINE_BREAK_WIDTH: Pixels = px(4.);
+pub(super) const LINE_BREAK_WIDTH: Pixels = px(4.);
 
 actions!(
     ruxtui_textarea,
@@ -628,6 +628,16 @@ impl Typography {
     }
 }
 
+pub(super) fn closest_index(line: &LineLayout, x: Pixels) -> usize {
+    let index = line.closest_index_for_x(x);
+    // GPUI takes any point inside the last letter as the end of the line.
+    let glyphs = line.runs.iter().flat_map(|run| run.glyphs.iter());
+    match glyphs.map(|glyph| glyph.index).max() {
+        Some(last) if index == line.len && x < (line.x_for_index(last) + line.width) / 2. => last,
+        _ => index,
+    }
+}
+
 /// One line on screen.
 #[derive(Clone, Debug, PartialEq)]
 struct Row {
@@ -724,15 +734,7 @@ impl Rows {
         let row = &self.list[row];
         let line = &self.lines[row.line].unwrapped_layout;
         let x = line.x_for_index(row.range.start - row.line_start) + x;
-        let mut index = line.closest_index_for_x(x);
-        // GPUI takes any point inside the last letter as the end of the line.
-        let glyphs = line.runs.iter().flat_map(|run| run.glyphs.iter());
-        if index == line.len
-            && let Some(last) = glyphs.map(|glyph| glyph.index).max()
-            && x < (line.x_for_index(last) + line.width) / 2.
-        {
-            index = last;
-        }
+        let index = closest_index(line, x);
         (row.line_start + index).clamp(row.range.start, row.range.end)
     }
 
