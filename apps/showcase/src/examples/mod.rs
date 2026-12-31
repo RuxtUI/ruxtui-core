@@ -101,6 +101,7 @@ mod copy_button {
     pub mod command;
 }
 mod data_table {
+    pub mod editable;
     pub mod large;
     pub mod people;
 }
@@ -591,6 +592,7 @@ components! {
     }
     data_table, "Data Table", "A table for large lists, with sorting, selection and columns that resize." => {
         people, "Sort, filter and select", "Sort by a column, select rows with their checkboxes and filter with an Input." => View::new;
+        editable, "Edit the cells", "Enter, F2, a double click or typing open a field. Tab saves and goes to the next cell." => |_| View::default();
         large, "Ten thousand rows", "Only the rows on screen are built. Drag the edge of a column to resize it." => |_| View::default();
     }
     date_picker, "Date Picker", "Picks a date or a range in a calendar that opens below the field." => {

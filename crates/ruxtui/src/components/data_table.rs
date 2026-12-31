@@ -2,9 +2,9 @@ use std::{collections::BTreeSet, rc::Rc};
 
 use gpui::{
     AbsoluteLength, AnyElement, App, Axis, Bounds, CursorStyle, Div, ElementId, Entity,
-    IntoElement, KeyDownEvent, ListHorizontalSizingBehavior, ListSizingBehavior, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, RenderOnce, Role,
-    ScrollStrategy, SharedString, Stateful, StyleRefinement, Styled, Toggled,
+    FocusHandle, IntoElement, KeyDownEvent, ListHorizontalSizingBehavior, ListSizingBehavior,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, RenderOnce,
+    Role, ScrollStrategy, SharedString, Stateful, StyleRefinement, Styled, Toggled,
     UniformListScrollHandle, Window, canvas, div, prelude::*, px, rems, uniform_list,
 };
 
@@ -17,6 +17,11 @@ use crate::{
     ActiveTheme,
     tokens::{TextToken as _, space, text, weight},
 };
+
+mod edit;
+
+pub use edit::DataTableEdit;
+use edit::{EditHandler, EditText, Editing};
 
 const DEFAULT_MIN_WIDTH: f32 = 48.;
 const CHECKBOX_WIDTH: f32 = 32.;
@@ -49,6 +54,7 @@ pub struct DataTableColumn {
     min_width: Pixels,
     align_end: bool,
     sortable: bool,
+    editable: bool,
 }
 
 impl DataTableColumn {
@@ -60,6 +66,7 @@ impl DataTableColumn {
             min_width: px(DEFAULT_MIN_WIDTH),
             align_end: false,
             sortable: false,
+            editable: false,
         }
     }
 
@@ -85,6 +92,12 @@ impl DataTableColumn {
     /// Lets the user sort by this column, through [`DataTable::on_sort`].
     pub fn sortable(mut self) -> Self {
         self.sortable = true;
+        self
+    }
+
+    /// Lets the user type in the cells of this column, through [`DataTable::on_edit`].
+    pub fn editable(mut self) -> Self {
+        self.editable = true;
         self
     }
 
@@ -155,6 +168,10 @@ type ActivateHandler = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 /// a double click activate one. On the header, Enter or Space sort, and Shift with
 /// Left or Right resize the column.
 ///
+/// In an [`editable`](DataTableColumn::editable) column, Enter, F2, a double click or
+/// typing open a field in the cell. Enter saves and goes down, Tab saves and goes to the
+/// next cell that can be edited, and Escape gives up.
+///
 /// ```
 /// # use gpui::{Styled, px};
 /// # use ruxtui::{DataTable, DataTableColumn, SortDirection};
@@ -182,6 +199,8 @@ pub struct DataTable {
     on_resize: Option<ResizeHandler>,
     on_selection_change: Option<SelectionHandler>,
     on_activate: Option<ActivateHandler>,
+    on_edit: Option<EditHandler>,
+    edit_text: Option<EditText>,
     empty: Option<AnyElement>,
     style: StyleRefinement,
 }
@@ -212,6 +231,8 @@ impl DataTable {
             on_resize: None,
             on_selection_change: None,
             on_activate: None,
+            on_edit: None,
+            edit_text: None,
             empty: None,
             style: StyleRefinement::default(),
         }
@@ -280,6 +301,38 @@ impl DataTable {
         self
     }
 
+    /// Called with what the user typed in a cell of an
+    /// [`editable`](DataTableColumn::editable) column, only when the text changed. The
+    /// caller changes its data. In these columns, Enter and a double click edit instead of
+    /// calling [`on_activate`](Self::on_activate).
+    ///
+    /// ```
+    /// # use ruxtui::{DataTable, DataTableColumn, DataTableEdit};
+    /// DataTable::new("stock", "Stock", 3, |row, _, _window, _cx| format!("Item {row}"))
+    ///     .column(DataTableColumn::new("Name").editable())
+    ///     .on_edit(|DataTableEdit { row, value, .. }, _window, _cx| println!("{row}: {value}"));
+    /// ```
+    pub fn on_edit(
+        mut self,
+        handler: impl Fn(&DataTableEdit, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_edit = Some(Rc::new(handler));
+        self
+    }
+
+    /// Sets the text that the field starts with, by row and column. Without it, it is the
+    /// text of the cell. Use it when the cell shows something else, such as a price with
+    /// its currency.
+    pub fn edit_text<T: Into<SharedString>>(
+        mut self,
+        text: impl Fn(usize, usize, &mut Window, &mut App) -> T + 'static,
+    ) -> Self {
+        self.edit_text = Some(Rc::new(move |row, column, window, cx| {
+            text(row, column, window, cx).into()
+        }));
+        self
+    }
+
     /// Shown under the header while there are no rows.
     pub fn empty(mut self, content: impl IntoElement) -> Self {
         self.empty = Some(content.into_any_element());
@@ -315,6 +368,7 @@ struct State {
     /// Header cells of the last frame, which have the widths of the columns.
     cells: Vec<Bounds<Pixels>>,
     drag: Option<Drag>,
+    editing: Option<Editing>,
 }
 
 /// What the header, the rows and the event handlers need.
@@ -329,6 +383,9 @@ struct Behavior {
     on_resize: Option<ResizeHandler>,
     on_selection_change: Option<SelectionHandler>,
     on_activate: Option<ActivateHandler>,
+    on_edit: Option<EditHandler>,
+    edit_text: EditText,
+    focus: FocusHandle,
     state: Entity<State>,
     rows: UniformListScrollHandle,
     row_height: Pixels,
@@ -476,6 +533,9 @@ impl Behavior {
             (None, None) => self.toggle_all(window, cx),
             (Some(row), None) => self.toggle_row(row, window, cx),
             (Some(row), Some(_)) => {
+                if self.edit(at, None, window, cx) {
+                    return;
+                }
                 if let Some(on_activate) = &self.on_activate {
                     on_activate(&row, window, cx);
                 }
@@ -512,6 +572,13 @@ impl Behavior {
             return;
         };
         let single = modifiers.number_of_modifiers() == 1;
+        if self.is_editing(cx) {
+            if key == "escape" {
+                self.cancel_edit(window, cx);
+                cx.stop_propagation();
+            }
+            return;
+        }
 
         if modifiers.shift && single {
             if !self.step_width(key, at, window, cx) {
@@ -550,6 +617,16 @@ impl Behavior {
                 _ if event.is_held => {}
                 Some(row) if key == "space" => self.toggle_row(row, window, cx),
                 _ => self.activate(at, window, cx),
+            }
+        } else if key == "f2" {
+            if !self.edit(at, None, window, cx) {
+                return;
+            }
+        } else if let Some(typed) = &keystroke.key_char
+            && !typed.chars().any(char::is_control)
+        {
+            if !self.edit(at, Some(typed), window, cx) {
+                return;
             }
         } else {
             return;
@@ -760,6 +837,7 @@ impl Behavior {
         for column in 0..self.column_count() {
             let data = self.data_column(column);
             let content = data.map(|data| render_cell(row, data, window, cx));
+            let field = data.and_then(|data| self.field(row, data, cx));
             let at = Cursor { line, column };
             let click = self.clone();
             let cell = data
@@ -768,17 +846,19 @@ impl Behavior {
                 .role(Role::GridCell)
                 .aria_column_index(column + 1)
                 .debug_selector(move || format!("ruxtui-cell-{row}-{column}"))
-                .on_click(move |event, window, cx| {
-                    click.set_cursor(at, cx);
-                    if click.data_column(column).is_none() {
-                        return click.toggle_row(row, window, cx);
-                    }
-                    if !click.multiple && !click.selected.contains(&row) {
-                        click.toggle_row(row, window, cx);
-                    }
-                    if event.click_count() == 2 {
-                        click.activate(at, window, cx);
-                    }
+                .when(field.is_none(), |this| {
+                    this.on_click(move |event, window, cx| {
+                        click.set_cursor(at, cx);
+                        if click.data_column(column).is_none() {
+                            return click.toggle_row(row, window, cx);
+                        }
+                        if !click.multiple && !click.selected.contains(&row) {
+                            click.toggle_row(row, window, cx);
+                        }
+                        if event.click_count() == 2 {
+                            click.activate(at, window, cx);
+                        }
+                    })
                 });
             let cell = match content {
                 Some(content) => cell
@@ -790,7 +870,7 @@ impl Behavior {
                     .cursor_pointer()
                     .child(checkbox::indicator(toggled(selected), false, cx)),
             };
-            cells.push(self.mark(cell, at, focus_visible, cx));
+            cells.push(self.mark(cell, at, focus_visible, cx).children(field));
         }
 
         let colors = &cx.theme().colors;
@@ -838,6 +918,7 @@ impl RenderOnce for DataTable {
             cursor: Cursor { line: 1, column: 0 },
             cells: Vec::new(),
             drag: None,
+            editing: None,
         });
         let rows = window
             .use_keyed_state((id.clone(), "rows"), cx, |_, _| {
@@ -849,6 +930,16 @@ impl RenderOnce for DataTable {
         let scrolling = Scrolling::new(&id, ScrollAxes::Both, window, cx);
         scrolling.follow(&scroll, cx);
 
+        let focus = focus::handle(&id, window, cx).tab_stop(!self.columns.is_empty());
+        let render_cell = self.render_cell;
+        let edit_text = self.edit_text.unwrap_or_else(|| {
+            let render_cell = render_cell.clone();
+            Rc::new(move |row, column, window, cx| {
+                render_cell(row, column, window, cx)
+                    .text
+                    .unwrap_or_default()
+            })
+        });
         let behavior = Behavior {
             columns: self.columns.into(),
             count: self.count,
@@ -859,6 +950,9 @@ impl RenderOnce for DataTable {
             on_resize: self.on_resize,
             on_selection_change: self.on_selection_change,
             on_activate: self.on_activate,
+            on_edit: self.on_edit,
+            edit_text,
+            focus: focus.clone(),
             state: state.clone(),
             rows: rows.clone(),
             row_height: rems(2.25).to_pixels(window.rem_size()) + px(1.),
@@ -868,7 +962,6 @@ impl RenderOnce for DataTable {
             state.cells.resize(column_count, Bounds::default());
         });
 
-        let focus = focus::handle(&id, window, cx).tab_stop(column_count > 0);
         let focus_visible = focus::is_visible(&focus, window);
         let border = cx.theme().colors.border;
 
@@ -893,7 +986,6 @@ impl RenderOnce for DataTable {
             div().children(self.empty).into_any_element()
         } else {
             let builder = behavior.clone();
-            let render_cell = self.render_cell;
             let mut list = uniform_list("rows", self.count, move |range, window, cx| {
                 range
                     .map(|row| builder.row(row, &render_cell, focus_visible, window, cx))
@@ -1434,5 +1526,183 @@ mod tests {
         );
         probe.sort.set(Some((0, SortDirection::Ascending)));
         assert!(accessibility_tree(cx).contains("\"Sorted ascending\""));
+    }
+
+    /// Two columns that can be edited around one that cannot.
+    #[derive(Clone)]
+    struct Sheet {
+        cells: Rc<RefCell<Vec<[String; 3]>>>,
+        edits: Rc<RefCell<Vec<DataTableEdit>>>,
+        activated: Rc<Cell<usize>>,
+    }
+
+    impl Sheet {
+        fn open(rows: usize, cx: &mut TestAppContext) -> (Self, &mut VisualTestContext) {
+            let sheet = Self {
+                cells: Rc::new(RefCell::new(
+                    (0..rows)
+                        .map(|row| ["a", "b", "c"].map(|column| format!("{column}{row}")))
+                        .collect(),
+                )),
+                edits: Rc::default(),
+                activated: Rc::default(),
+            };
+            let probe = sheet.clone();
+            let cx = draw(cx, move || {
+                div()
+                    .child(probe.table())
+                    .child(Button::new("next", "Next"))
+            });
+            redraw(cx);
+            (sheet, cx)
+        }
+
+        fn table(&self) -> DataTable {
+            let (shown, raw, edited, activated) =
+                (self.clone(), self.clone(), self.clone(), self.clone());
+            DataTable::new("sheet", "Sheet", self.cells.borrow().len(), {
+                move |row, column, _, _| {
+                    let text = shown.cells.borrow()[row][column].clone();
+                    if column == 2 {
+                        format!("${text}")
+                    } else {
+                        text
+                    }
+                }
+            })
+            .column(DataTableColumn::new("A").editable())
+            .column("B")
+            .column(DataTableColumn::new("C").editable())
+            .edit_text(move |row, column, _, _| raw.cells.borrow()[row][column].clone())
+            .on_edit(move |edit, window, _| {
+                edited.cells.borrow_mut()[edit.row][edit.column] = edit.value.to_string();
+                edited.edits.borrow_mut().push(edit.clone());
+                window.refresh();
+            })
+            .on_activate(move |_, _, _| activated.activated.set(activated.activated.get() + 1))
+            .w(px(400.))
+            .h(px(HEIGHT))
+        }
+
+        fn edits(&self) -> Vec<(usize, usize, String)> {
+            self.edits
+                .borrow_mut()
+                .drain(..)
+                .map(|edit| (edit.row, edit.column, edit.value.to_string()))
+                .collect()
+        }
+    }
+
+    fn is_open(cx: &mut VisualTestContext) -> bool {
+        redraw(cx);
+        cx.debug_bounds("ruxtui-cell-field").is_some()
+    }
+
+    #[gpui::test]
+    fn enter_edits_a_cell_and_goes_down(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(3, cx);
+        press(cx, "tab enter");
+        assert!(is_open(cx));
+        // The whole text is selected.
+        cx.simulate_input("new");
+        press(cx, "enter");
+        assert!(!is_open(cx));
+        assert_eq!(sheet.edits(), [(0, 0, "new".into())]);
+        press(cx, "f2 end");
+        cx.simulate_input("!");
+        press(cx, "enter");
+        assert_eq!(sheet.edits(), [(1, 0, "a1!".into())]);
+        assert_eq!(sheet.activated.get(), 0);
+    }
+
+    #[gpui::test]
+    fn typing_takes_the_place_of_the_text(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(3, cx);
+        press(cx, "tab end x");
+        assert!(is_open(cx));
+        cx.simulate_input("yz");
+        press(cx, "enter");
+        assert_eq!(sheet.edits(), [(0, 2, "xyz".into())]);
+    }
+
+    #[gpui::test]
+    fn escape_gives_up(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(3, cx);
+        press(cx, "tab x escape");
+        assert!(!is_open(cx));
+        assert!(sheet.edits().is_empty());
+        // The table has the focus again.
+        press(cx, "down enter");
+        cx.simulate_input("z");
+        press(cx, "enter");
+        assert_eq!(sheet.edits(), [(1, 0, "z".into())]);
+    }
+
+    #[gpui::test]
+    fn an_edit_without_changes_says_nothing(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(3, cx);
+        // The field starts with the text to edit, not with the one the cell shows.
+        press(cx, "tab end enter enter");
+        assert!(sheet.edits().is_empty());
+    }
+
+    #[gpui::test]
+    fn tab_goes_through_the_cells_that_can_be_edited(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(2, cx);
+        press(cx, "tab 1 tab 2 tab 3 tab 4 tab");
+        assert_eq!(
+            sheet.edits(),
+            [
+                (0, 0, "1".into()),
+                (0, 2, "2".into()),
+                (1, 0, "3".into()),
+                (1, 2, "4".into()),
+            ]
+        );
+        press(cx, "5 shift-tab 6 shift-tab 7 shift-tab 8 shift-tab");
+        assert_eq!(
+            sheet.edits(),
+            [
+                (1, 2, "5".into()),
+                (1, 0, "6".into()),
+                (0, 2, "7".into()),
+                (0, 0, "8".into()),
+            ]
+        );
+    }
+
+    #[gpui::test]
+    fn other_columns_and_the_header_do_not_edit(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(2, cx);
+        press(cx, "tab right enter");
+        assert!(!is_open(cx));
+        assert_eq!(sheet.activated.get(), 1);
+        press(cx, "x f2 home up f2 x enter");
+        assert!(!is_open(cx));
+    }
+
+    #[gpui::test]
+    fn a_click_elsewhere_saves(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(3, cx);
+        double_click(cx, "ruxtui-cell-1-0");
+        assert!(is_open(cx));
+        cx.simulate_input("new");
+        // A click in the field does not leave it.
+        click(cx, "ruxtui-cell-field");
+        assert!(is_open(cx));
+        click(cx, "ruxtui-cell-2-1");
+        assert!(!is_open(cx));
+        assert_eq!(sheet.edits(), [(1, 0, "new".into())]);
+    }
+
+    #[gpui::test]
+    fn scrolling_the_row_away_saves(cx: &mut TestAppContext) {
+        let (sheet, cx) = Sheet::open(100, cx);
+        press(cx, "tab x");
+        wheel(cx, 0., -2000.);
+        redraw(cx);
+        assert_eq!(sheet.edits(), [(0, 0, "x".into())]);
+        press(cx, "down y enter");
+        assert_eq!(sheet.edits(), [(1, 0, "y".into())]);
     }
 }

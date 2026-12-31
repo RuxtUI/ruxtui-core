@@ -47,7 +47,7 @@ Pick by need. The API and the examples of each one are in `https://ruxtui.com/do
 | Name | Use it for |
 | --- | --- |
 | `table` | A short table |
-| `data-table` | A large table: sorting, selection and columns that resize |
+| `data-table` | A large table: sorting, selection, columns that resize and cells that the user edits |
 | `virtual-list` | Thousands of rows of any kind |
 | `list-box` | A list to select from |
 | `tree` | A hierarchy, such as folders |

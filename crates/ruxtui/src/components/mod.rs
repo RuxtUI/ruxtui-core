@@ -140,7 +140,7 @@ pub use combobox::Combobox;
 pub use command::{CommandDialog, CommandItem, CommandPalette};
 pub use context_menu::ContextMenu;
 pub use copy_button::CopyButton;
-pub use data_table::{DataTable, DataTableColumn, SortDirection};
+pub use data_table::{DataTable, DataTableColumn, DataTableEdit, SortDirection};
 pub use date_picker::DatePicker;
 pub use description_list::DescriptionList;
 pub use desktop_notification::DesktopNotification;

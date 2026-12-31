@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Data Table: cells that the user edits, in columns marked as `editable`, with `on_edit` and `edit_text`.
 - Diff, the lines that changed between two versions of a text.
 - Code Block, code to read and copy, with line numbers and the colors of any highlighter.
 - Property Grid, the properties of what is selected, in groups that open and close.
