@@ -15,7 +15,7 @@ categories = ["gui"]
 
 [dependencies]
 gpui.workspace = true
-jiff = "0.2"
+jiff = "1.1"
 pulldown-cmark = { version = "0.13", default-features = false }
 unicode-segmentation = "1"
 
